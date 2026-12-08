@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Save, FileText } from 'lucide-react';
 import { useSettingsStore } from '../store/settingsStore';
 import { arabicFontStack } from '../utils/arabicFont';
@@ -26,6 +27,7 @@ export const NoteModal: React.FC<NoteModalProps> = ({
 }) => {
     const { arabicFont } = useSettingsStore();
     const [content, setContent] = useState(initialContent);
+    const titleId = useId();
 
     useEffect(() => {
         setContent(initialContent);
@@ -33,14 +35,16 @@ export const NoteModal: React.FC<NoteModalProps> = ({
 
     if (!isOpen) return null;
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+    // Reader rows animate with transforms, which otherwise trap fixed-position
+    // dialogs in their stacking/containing block beneath the content panel.
+    return createPortal(
+        <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="w-full max-w-md bg-card rounded-2xl shadow-xl border border-border overflow-hidden">
                 {/* Modal Header */}
                 <div className="flex items-center justify-between p-4 border-b border-border">
                     <div className="flex items-center gap-2">
                         <FileText className="w-5 h-5 text-amber-500" />
-                        <h3 className="font-semibold">Not Ekle</h3>
+                        <h3 id={titleId} className="font-semibold">Not Ekle</h3>
                     </div>
                     <button
                         onClick={onClose}
@@ -91,6 +95,6 @@ export const NoteModal: React.FC<NoteModalProps> = ({
                     </button>
                 </div>
             </div>
-        </div>
+        </div>, document.body
     );
 };

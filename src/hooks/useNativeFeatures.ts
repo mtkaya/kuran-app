@@ -16,6 +16,8 @@ export function useBackButton() {
     useEffect(() => {
         // Listen for back button on Android
         const backHandler = App.addListener('backButton', ({ canGoBack }) => {
+            // Active overlays may consume Back before route navigation/exit.
+            if (!window.dispatchEvent(new Event('kuran-native-back', { cancelable: true }))) return;
             // If we're on a surah page, go back to home
             if (location.pathname.startsWith('/surah/')) {
                 navigate('/', { replace: true });

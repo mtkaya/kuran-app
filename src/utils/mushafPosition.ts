@@ -29,11 +29,3 @@ export function resolveInitialPage(
     }
     return fallbackPage;
 }
-
-// A manually placed mark acts like a physical ribbon: automatic position
-// tracking must not overwrite it. The user moves it by marking again.
-export function canAutoSavePosition(
-    lastRead: ReadingPosition | null | undefined
-): boolean {
-    return lastRead?.manual !== true;
-}

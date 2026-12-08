@@ -1,0 +1,537 @@
+.reading-center {
+    background: #f3f6fb;
+    color: #18263b;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+.dark .reading-center {
+    background: #0c1524;
+    color: #e7eef8;
+}
+.reading-masthead {
+    max-width: 1240px;
+    margin: auto;
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    border-bottom: 1px solid #d8e0eb;
+}
+.dark .reading-masthead {
+    border-color: #29374b;
+}
+.reading-logo {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    background: #152238;
+    color: #cfdef3;
+    flex-shrink: 0;
+}
+.reading-main {
+    max-width: 1180px;
+    margin: auto;
+    padding: 2.5rem 1.5rem;
+}
+.reading-intro {
+    margin-bottom: 2rem;
+}
+.reading-eyebrow {
+    color: #526780;
+    letter-spacing: 0.16em;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-bottom: 0.65rem;
+}
+.dark .reading-eyebrow {
+    color: #a0b7d4;
+}
+.reading-intro h1 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    font-weight: 650;
+    margin-bottom: 0.75rem;
+}
+.reading-intro > p:last-child {
+    color: #52627b;
+}
+.dark .reading-intro > p:last-child {
+    color: #aabbd2;
+}
+.reading-positions {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 1.25rem;
+}
+.reading-resume {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 2rem;
+    background: linear-gradient(120deg, #152238, #233c60);
+    color: #fff;
+    box-shadow: 0 14px 32px #15223815;
+}
+.reading-resume h2 {
+    position: relative;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 600;
+    margin: 1.5rem 0 0.5rem;
+}
+.reading-orbit {
+    position: absolute;
+    inset-inline-end: -4rem;
+    top: -3.5rem;
+    width: 260px;
+    height: 260px;
+    border: 1px solid #c6daf223;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+}
+.reading-orbit:after {
+    content: '';
+    position: absolute;
+    inset: 25px;
+    border: 1px solid #c6daf219;
+    border-radius: 50%;
+}
+.reading-orbit svg {
+    width: 90px;
+    height: 90px;
+    opacity: 0.07;
+    stroke-width: 1;
+}
+.reading-resume-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.8rem 1.1rem;
+    min-height: 48px;
+    background: #e2ebf8;
+    color: #152238;
+    border-radius: 12px;
+    font-weight: 650;
+}
+.reading-marker {
+    padding: 1.5rem 1.75rem;
+    border-radius: 24px;
+    background: #fff;
+    border: 1px solid #d8e0eb;
+}
+.dark .reading-marker {
+    background: #142136;
+    border-color: #293c54;
+}
+.reading-marker-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: #e2e9f3;
+    color: #304d72;
+    display: grid;
+    place-items: center;
+}
+.dark .reading-marker-icon {
+    background: #263c57;
+    color: #c1d6f3;
+}
+.reading-icon {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+.reading-icon:hover,
+.reading-icon[aria-pressed='true'] {
+    background: #dfe8f4;
+    color: #243e60;
+}
+.dark .reading-icon:hover,
+.dark .reading-icon[aria-pressed='true'] {
+    background: #2a405d;
+    color: #d6e4f7;
+}
+.reading-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1.25rem 0 2.75rem;
+}
+.reading-shortcut {
+    border: 1px solid #d8e0eb;
+    border-radius: 17px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: #ffffffa6;
+    min-height: 88px;
+}
+.reading-shortcut > span {
+    flex: 1;
+}
+.reading-shortcut strong,
+.reading-shortcut small {
+    display: block;
+}
+.reading-shortcut strong {
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+.reading-shortcut small {
+    font-size: 0.8rem;
+    color: #52627b;
+    margin-top: 0.3rem;
+}
+.dark .reading-shortcut {
+    background: #142136;
+    border-color: #293c54;
+}
+.dark .reading-shortcut small {
+    color: #aabbd2;
+}
+.reading-library {
+    background: #fff;
+    padding: 1.75rem;
+    border: 1px solid #d8e0eb;
+    border-radius: 24px;
+    margin-bottom: 1.5rem;
+}
+.dark .reading-library {
+    background: #142136;
+    border-color: #293c54;
+}
+.reading-count {
+    font-size: 0.75rem;
+    margin-inline-start: 0.65rem;
+    background: #e9eef7;
+    color: #52627b;
+    padding: 0.25rem 0.5rem;
+    border-radius: 8px;
+    vertical-align: middle;
+}
+.dark .reading-count {
+    background: #263c57;
+    color: #bed2ed;
+}
+.reading-library-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.reading-search {
+    flex: 1 1 240px;
+    display: flex;
+    gap: 0.65rem;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid #d8e0eb;
+    border-radius: 12px;
+    background: #f8fafd;
+    color: #52627b;
+}
+.reading-search input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    outline: none;
+    color: #18263b;
+}
+.reading-search:focus-within {
+    outline: 2px solid #426795;
+    outline-offset: 2px;
+}
+.dark .reading-search {
+    background: #101c2e;
+    border-color: #30435b;
+    color: #bacce3;
+}
+.dark .reading-search input {
+    color: #e7eef8;
+}
+.reading-segments {
+    display: flex;
+    padding: 4px;
+    border-radius: 12px;
+    background: #edf1f7;
+}
+.reading-segments button {
+    min-height: 40px;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 9px;
+}
+.reading-segments [aria-pressed='true'] {
+    background: #fff;
+    color: #152238;
+    box-shadow: 0 1px 5px #15223815;
+}
+.dark .reading-segments {
+    background: #0e192a;
+}
+.dark .reading-segments [aria-pressed='true'] {
+    background: #304a6a;
+    color: #fff;
+}
+.reading-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    font-size: 0.8rem;
+    color: #52627b;
+    padding: 0.4rem 0.65rem;
+}
+.dark .reading-chip {
+    color: #b0c5df;
+}
+.reading-surahs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+.reading-surah {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0.85rem;
+    border: 1px solid #e2e8f1;
+    border-radius: 13px;
+    min-height: 82px;
+    transition:
+        background 0.15s,
+        border-color 0.15s;
+}
+.reading-surah:hover {
+    background: #f3f6fb;
+    border-color: #80a3cf;
+}
+.reading-surah-number {
+    display: grid;
+    place-items: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+    width: 35px;
+    height: 35px;
+    background: #edf1f7;
+    color: #52627b;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+.reading-surah strong {
+    font-size: 0.9rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.reading-surah small {
+    display: block;
+    font-size: 0.7rem;
+    color: #52627b;
+    margin-top: 0.25rem;
+}
+.reading-surah-arabic {
+    font-family: 'Amiri Quran', serif;
+    font-size: 1.25rem;
+    margin-inline-start: auto;
+    flex-shrink: 0;
+}
+.dark .reading-surah {
+    border-color: #293c54;
+}
+.dark .reading-surah:hover {
+    background: #1b2d46;
+    border-color: #80a3cf;
+}
+.dark .reading-surah-number {
+    background: #263c57;
+    color: #b6cce9;
+}
+.dark .reading-surah small {
+    color: #aabbd2;
+}
+.reading-surahs-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.reading-surahs-grid .reading-surah {
+    flex-direction: column;
+    text-align: center;
+}
+.reading-surahs-grid .reading-surah-arabic {
+    margin-inline-start: 0;
+}
+.reading-primary,
+.reading-secondary {
+    min-height: 46px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 1rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.reading-primary {
+    background: #203b5e;
+    color: #fff;
+}
+.dark .reading-primary {
+    background: #a2bee1;
+    color: #101c2e;
+}
+.reading-secondary {
+    border: 1px solid #d8e0eb;
+    background: #f3f6fb;
+    color: #243e60;
+}
+.dark .reading-secondary {
+    border-color: #30435b;
+    background: #1b2d46;
+    color: #d2e0f3;
+}
+.reading-primary:disabled,
+.reading-backup button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.reading-center :is(a, button):focus-visible,
+.reading-backup :is(button, input):focus-visible {
+    outline: 3px solid #658cbd;
+    outline-offset: 3px;
+}
+.reading-backup input {
+    accent-color: #426795;
+}
+.reading-backup label:focus-within {
+    outline: 3px solid #658cbd;
+    outline-offset: 3px;
+}
+.reading-saved-list li {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #d8e0eb;
+    padding: 0.65rem 0;
+    gap: 0.5rem;
+}
+.dark .reading-saved-list li {
+    border-color: #293c54;
+}
+.reading-saved-list a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 48px;
+}
+.reading-saved-list a span {
+    flex: 1;
+}
+.reading-saved-list small {
+    display: block;
+    color: #52627b;
+    font-size: 0.8rem;
+}
+.dark .reading-saved-list small {
+    color: #aabbd2;
+}
+@media (max-width: 1000px) {
+    .reading-surahs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .reading-surahs-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+@media (max-width: 640px) {
+    .reading-masthead {
+        min-height: 76px;
+        padding: 0.75rem 1rem;
+        gap: 0.5rem;
+    }
+    .reading-logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+    }
+    .reading-main {
+        padding: 1.75rem 1rem;
+    }
+    .reading-intro {
+        margin-bottom: 1.5rem;
+    }
+    .reading-intro > p:last-child {
+        font-size: 0.9rem;
+    }
+    .reading-positions {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    .reading-resume {
+        padding: 1.5rem;
+    }
+    .reading-resume h2 {
+        margin-top: 1.2rem;
+    }
+    .reading-marker {
+        padding: 1.25rem 1.5rem;
+    }
+    .reading-shortcuts {
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+    }
+    .reading-shortcut {
+        flex-direction: column;
+        text-align: center;
+        padding: 1rem 0.35rem;
+        gap: 0.6rem;
+        min-width: 0;
+    }
+    .reading-shortcut > svg:last-child {
+        display: none;
+    }
+    .reading-shortcut strong {
+        font-size: 0.8rem;
+        overflow-wrap: anywhere;
+    }
+    .reading-shortcut small {
+        font-size: 0.7rem;
+    }
+    .reading-library {
+        padding: 1.25rem 1rem;
+        border-radius: 20px;
+    }
+    .reading-library-tools {
+        gap: 0.5rem;
+    }
+    .reading-search {
+        flex-basis: 100%;
+    }
+    .reading-segments {
+        flex: 1;
+    }
+    .reading-segments button {
+        flex: 1;
+        padding-inline: 0.5rem;
+    }
+    .reading-surahs {
+        grid-template-columns: 1fr;
+    }
+    .reading-surahs-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .reading-surah {
+        padding: 0.85rem;
+    }
+}

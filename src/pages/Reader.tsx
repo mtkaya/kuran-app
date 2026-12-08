@@ -1,9 +1,11 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { useQuranData } from '../hooks/useQuranData';
 import { AyahView } from '../components/AyahView';
 import { MushafView } from '../components/MushafView';
 import { MushafImageView } from '../components/MushafImageView';
-import { resolveInitialAyah, canAutoSavePosition } from '../utils/mushafPosition';
+import { resolveInitialAyah } from '../utils/mushafPosition';
+import { readingTarget } from '../utils/readingTarget';
+import { getPageForAyah } from '../data/pageMapping';
 import { MemorizationPanel } from '../components/MemorizationPanel';
 import { ensureTransliteration } from '../data/transliteration';
 import { ContentPanel } from '../components/ContentPanel';
@@ -20,6 +22,8 @@ import { Ayah } from '../types';
 
 export default function Reader() {
     const { id } = useParams();
+    const location = useLocation();
+    const entryPosition = useMemo(() => readingTarget(Number(id), location.search, useReadingStore.getState().lastRead), [id, location.key, location.search]);
     const { currentLanguage } = useLanguage();
     const { lastRead, setLastRead } = useReadingStore();
     const { currentAyahId, currentAyahNumber, isPlaying, memorization, cleanup } = useAudioStore();
@@ -39,20 +43,20 @@ export default function Reader() {
 
     // Track visible ayah for lastRead - must be before any conditional returns
     const handleAyahVisible = useCallback((ayah: { id: number; ayah_number: number }) => {
-        if (!canAutoSavePosition(useReadingStore.getState().lastRead)) return;
         if (surah) {
             setLastRead({
                 surahId: surah.id,
                 ayahId: ayah.id,
                 ayahNumber: ayah.ayah_number,
                 surahName: surah.name_turkish,
+                readingMode: 'normal',
             });
         }
     }, [surah, setLastRead]);
 
     // Setup IntersectionObserver for tracking reading position
     useEffect(() => {
-        if (!surah) return;
+        if (!surah || readingMode !== 'normal') return;
 
         observerRef.current = new IntersectionObserver(
             (entries) => {
@@ -76,21 +80,23 @@ export default function Reader() {
         return () => {
             observerRef.current?.disconnect();
         };
-    }, [surah, handleAyahVisible]);
+    }, [surah, handleAyahVisible, readingMode]);
 
-    // Scroll to ayah if hash is present or when audio changes
     useEffect(() => {
-        const hash = window.location.hash;
-        // Validate hash format to prevent XSS - only allow #ayah-{number}
-        if (hash && /^#ayah-\d+$/.test(hash)) {
-            setTimeout(() => {
-                const element = document.getElementById(hash.slice(1));
-                if (element) {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }, 100);
-        }
-    }, []);
+        const query = new URLSearchParams(location.search);
+        if (query.has('mode') && entryPosition?.readingMode) useSettingsStore.getState().setReadingMode(entryPosition.readingMode);
+        if (query.has('edition') && entryPosition?.mushafEdition) useSettingsStore.getState().setMushafEdition(entryPosition.mushafEdition);
+    }, [entryPosition, location.search]);
+
+    // Wait for actual rows; a fixed timeout on mount loses cold-load links.
+    useEffect(() => {
+        if (!surah || readingMode !== 'normal') return;
+        const hash = location.hash;
+        const target = /^#ayah-\d+$/.test(hash) ? hash.slice(1)
+            : `ayah-${surah.ayahs.find(ayah => ayah.ayah_number === entryPosition?.ayahNumber)?.id ?? surah.ayahs[0]?.id}`;
+        const frame = requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'center' }));
+        return () => cancelAnimationFrame(frame);
+    }, [surah, readingMode, location.key, location.hash, entryPosition]);
 
     // Auto-scroll to playing ayah
     useEffect(() => {
@@ -149,6 +155,7 @@ export default function Reader() {
         return <div className="p-8 text-center">{ui.surahNotFound}</div>;
     }
 
+    const initialAyah = Math.min(surah.verse_count, resolveInitialAyah(surah.id, entryPosition));
     return (
         <div className={`min-h-screen bg-background ${readingMode === 'mushaf' ? 'pb-0' : 'pb-32'}`}>
             {/* Responsive Header */}
@@ -203,8 +210,11 @@ export default function Reader() {
                 {readingMode === 'mushaf' && (
                     <div className="h-full animate-fade-in">
                         <MushafImageView
+                            key={location.key}
                             surahId={surah.id}
-                            initialAyah={resolveInitialAyah(surah.id, lastRead)}
+                            initialAyah={initialAyah}
+                            initialPage={entryPosition?.page ?? getPageForAyah(surah.id, initialAyah)}
+                            followAudioInitially={!entryPosition}
                             onOpenSettings={() => setIsSettingsOpen(true)}
                         />
                     </div>
@@ -214,7 +224,10 @@ export default function Reader() {
                 {readingMode === 'digital' && (
                     <div className="animate-fade-in">
                         <MushafView
+                            key={location.key}
                             surahId={surah.id}
+                            initialPage={entryPosition?.page ?? getPageForAyah(surah.id, initialAyah)}
+                            followAudioInitially={!entryPosition}
                             initialAyahId={currentAyahId || undefined}
                             onAyahSelect={(ayah) => setSelectedAyah(ayah)}
                         />

@@ -33,85 +33,77 @@
 
 @layer base {
   :root {
-    /* AU LAIT Theme - Light Mode */
-    /* AU LAIT #DCD7C9 - Light background */
-    --background: 44 26% 82%;
-    --foreground: 195 13% 20%;
-    /* INKWELL for text */
+    /* Midnight blue — light mode */
+    --background: 218 50% 97%;
+    --foreground: 216 42% 16%;
 
-    --card: 44 25% 94%;
-    --card-foreground: 195 13% 20%;
+    --card: 0 0% 100%;
+    --card-foreground: 216 42% 16%;
 
-    --popover: 44 20% 88%;
-    --popover-foreground: 195 13% 20%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 216 42% 16%;
 
-    /* CREME BRULEE #A27B5B - Primary accent */
-    --primary: 25 31% 53%;
-    --primary-foreground: 44 26% 95%;
+    --primary: 214 49% 27%;
+    --primary-foreground: 0 0% 100%;
 
-    /* LUNAR ECLIPSE for secondary */
-    --secondary: 174 11% 85%;
-    --secondary-foreground: 195 13% 20%;
+    --secondary: 215 41% 92%;
+    --secondary-foreground: 216 42% 16%;
 
-    --muted: 44 15% 75%;
-    --muted-foreground: 174 11% 35%;
+    --muted: 215 41% 94%;
+    --muted-foreground: 216 20% 40%;
 
-    /* CREME BRULEE for accent */
-    --accent: 25 31% 53%;
-    --accent-foreground: 44 26% 95%;
+    --accent: 214 49% 27%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 42%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 44 18% 70%;
-    --input: 44 18% 70%;
-    --ring: 25 31% 53%;
+    --border: 215 32% 88%;
+    --input: 215 32% 88%;
+    --ring: 214 49% 40%;
 
     --radius: 0.75rem;
 
     /* Glow colors */
-    --glow-primary: 25 35% 55%;
-    --glow-gold: 25 40% 60%;
+    --glow-primary: 214 45% 55%;
+    --glow-gold: 214 45% 65%;
   }
 
   .dark {
-    /* Dark mode background - much darker for contrast */
-    --background: 195 15% 12%;
-    --foreground: 44 26% 88%;
+    --background: 218 50% 9%;
+    --foreground: 215 55% 94%;
 
     /* Cards - significantly lighter than background for clear distinction */
-    --card: 195 12% 20%;
-    --card-foreground: 44 26% 92%;
+    --card: 217 46% 14%;
+    --card-foreground: 215 55% 94%;
 
-    --popover: 195 12% 22%;
-    --popover-foreground: 44 26% 92%;
+    --popover: 217 46% 14%;
+    --popover-foreground: 215 55% 94%;
 
-    /* CREME BRULEE #A27B5B - Primary in dark mode - brighter */
-    --primary: 25 35% 55%;
-    --primary-foreground: 195 15% 10%;
+    --primary: 214 51% 76%;
+    --primary-foreground: 217 48% 12%;
 
     /* Secondary - visible against background */
-    --secondary: 195 12% 25%;
-    --secondary-foreground: 44 26% 90%;
+    --secondary: 214 39% 23%;
+    --secondary-foreground: 215 55% 94%;
 
     /* Muted - more contrast */
-    --muted: 195 10% 18%;
-    --muted-foreground: 44 20% 60%;
+    --muted: 217 40% 18%;
+    --muted-foreground: 215 30% 73%;
 
-    /* CREME BRULEE for accent - brighter */
-    --accent: 25 35% 55%;
-    --accent-foreground: 195 15% 10%;
+    --accent: 214 51% 76%;
+    --accent-foreground: 217 48% 12%;
 
-    --destructive: 0 62.8% 50%;
+    --destructive: 0 85% 72%;
     --destructive-foreground: 210 40% 98%;
 
     /* Borders - more visible */
-    --border: 195 10% 28%;
-    --input: 195 10% 28%;
-    --ring: 25 35% 55%;
+    --border: 214 34% 25%;
+    --input: 214 34% 25%;
+    --ring: 214 51% 76%;
 
-    --glow-primary: 25 40% 50%;
-    --glow-gold: 25 45% 55%;
+    --glow-primary: 214 45% 55%;
+    --glow-gold: 214 45% 65%;
   }
 }
 

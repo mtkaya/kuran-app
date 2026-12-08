@@ -7,7 +7,7 @@ export const Notes: React.FC = () => {
     const navigate = useNavigate();
 
     const handleNavigateToAyah = (surahId: number, ayahNumber: number) => {
-        navigate(`/surah/${surahId}?ayah=${ayahNumber}`);
+        navigate(`/surah/${surahId}?ayah=${ayahNumber}&mode=normal`);
     };
 
     const handleBack = () => {

@@ -30,11 +30,17 @@ vi.mock('./MushafTextView', () => ({
 describe('Mushaf audio following', () => {
     beforeEach(() => {
         useAudioStore.setState({ currentSurahId: 1, currentAyahId: 1, currentAyahNumber: 1, isPlaying: false });
-        useReadingStore.setState({ lastRead: null });
+        useReadingStore.setState({ lastRead: null, readingMarker: null });
     });
     afterEach(cleanup);
 
     const open = () => render(<MemoryRouter><MushafView surahId={1} /></MemoryRouter>);
+
+    it('respects an explicit resume page while audio is playing elsewhere', () => {
+        useAudioStore.setState({ isPlaying: true });
+        render(<MemoryRouter><MushafView surahId={1} initialPage={7} followAudioInitially={false} /></MemoryRouter>);
+        expect(screen.getByTestId('page')).toHaveTextContent('7');
+    });
 
     it('allows page turns while audio is paused', () => {
         open();

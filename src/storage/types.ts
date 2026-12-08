@@ -1,5 +1,5 @@
 // Storage Types for Kuran App
-// Version: 2
+// Version: 3
 
 export interface Bookmark {
     surahId: number;
@@ -18,9 +18,11 @@ export interface ReadingPosition {
     // Marker position as percentage (0-100) for custom placement on Mushaf
     markerX?: number;
     markerY?: number;
-    // Set when the user explicitly saved this position (flag button or
-    // long-press marker); automatic tracking must not overwrite such a record
+    // Legacy v2 discriminator, retained on fixed markers for compatibility.
+    // v3 stores automatic lastRead and fixed readingMarker independently.
     manual?: boolean;
+    readingMode?: ReadingMode;
+    mushafEdition?: string;
     timestamp?: number;
 }
 
@@ -56,6 +58,7 @@ export interface StorageSchema {
     bookmarks: Bookmark[];
     notes: Note[];
     lastRead: ReadingPosition | null;
+    readingMarker: ReadingPosition | null;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -72,10 +75,11 @@ export const DEFAULT_SETTINGS: UserSettings = {
 };
 
 export const DEFAULT_STORAGE: StorageSchema = {
-    version: 2,
+    version: 3,
     settings: DEFAULT_SETTINGS,
     bookmarks: [],
     notes: [],
     lastRead: null,
+    readingMarker: null,
 };
 

@@ -12,6 +12,24 @@ bitince güncellenir. Tekrar eden sürüm çıkarma tuzakları burada değil
 [CLAUDE.md](../CLAUDE.md) içinde — orası her birini gerekçesiyle tutuyor,
 burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
 
+## Meal aktarımı — 8 Aralık 2026
+
+`codex/fix-ali-imran-177-178` dalı güncel `main` (`53fea52`) üzerinden açıldı.
+
+- Yalnızca Âl-i İmrân 177–178'in Türkçe meal `text` alanları, doğrulanmış
+  [Tanzil tr.diyanet](https://tanzil.net/trans/tr.diyanet) metniyle birebir
+  değiştirildi; yazım veya noktalama normalizasyonu yapılmadı. Düzeltmenin
+  kaynak geçmişi [Tanzil günlüğünde](https://tanzil.net/trans/log/tr.diyanet/2).
+- İki ayet için kaynak URL'si, indirme tarihi ve SHA-256 içeren çevrimdışı
+  test fikstürü eklendi. Kaynak metin ve okuyucu veri yükleyicisi testleri,
+  eski veride başarısız olup düzeltmeden sonra geçti.
+- Bakara'nın 286 ayeti ve hedef dışındaki 6.234 meal kaydı, `main` özetleriyle
+  korunuyor. Arapça metin, okunuş ve diğer dil dosyaları değiştirilmedi;
+  başka bir Diyanet edisyonuna geçiş yapılmadı.
+- Doğrulama: temiz `npm ci --no-audit`, `npm run build` ve `npm run test:run`
+  başarılı; **18 dosya / 134 test**, bunların 7'si yeni regresyon testi.
+  Mağaza yayını veya native arşiv üretilmedi.
+
 ## Geliştirme — 8 Aralık 2026
 
 `codex/reading-reliability` dalında ilk güvenilirlik paketi hazır:

@@ -1,6 +1,6 @@
 ---
 tags: [proje/kuran, durum]
-guncelleme: 2026-09-02
+guncelleme: 2026-12-08
 ios: "1.0.9 build 8 — gonderim bekliyor"
 android: "1.0.9 versionCode 9 — Google incelemesinde"
 ---
@@ -11,6 +11,23 @@ Açık işler ve her platformun hangi aşamada olduğu. Oturum başında okunur,
 bitince güncellenir. Tekrar eden sürüm çıkarma tuzakları burada değil
 [CLAUDE.md](../CLAUDE.md) içinde — orası her birini gerekçesiyle tutuyor,
 burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
+
+## Geliştirme — 8 Aralık 2026
+
+`codex/reading-reliability` dalında ilk güvenilirlik paketi hazır:
+
+- Kişisel notlar mevcut `kuran-app-notes` anahtarından kayıt bazında
+  doğrulanıyor; bozuk veri `kuran-app-notes-corrupt` anahtarında yedekleniyor,
+  geçerli notlar korunuyor.
+- Görsel ve dijital Mushaf'ta **Sesi takip et** kontrolü var. Elle sayfa
+  çevirmek takibi durduruyor; duraklatılmış ses okunan sayfayı değiştirmiyor.
+- Aramada eski sorgu/dil/filtre istekleri iptal ediliyor; kısa sorgular eski
+  sonuçları temizliyor. Türkçe büyük İ ve birleşik Unicode harfleri eşleşiyor.
+- Doğrulama: `npm run build` başarılı, `npm run test:run` **17 dosya / 127 test**
+  başarılı. Kur'an, meal ve okunuş veri dosyalarında değişiklik yok.
+
+Aşağıdaki mağaza durumları 2 Eylül 2026 kaydıdır; bu geliştirmede mağaza
+konsolları yeniden kontrol edilmedi.
 
 ## Açık işler
 

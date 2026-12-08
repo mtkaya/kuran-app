@@ -23,7 +23,12 @@ interface SearchState {
     setFilter: (filter: SearchFilter) => void;
     search: (language: LanguageCode) => void;
     clearSearch: () => void;
+    cancelSearch: () => void;
 }
+
+// Query equality alone cannot identify a search: filters/languages can change,
+// and a reader can clear a query then type the same text again.
+let searchGeneration = 0;
 
 export const useSearchStore = create<SearchState>((set, get) => ({
     query: '',
@@ -32,21 +37,23 @@ export const useSearchStore = create<SearchState>((set, get) => ({
     isSearching: false,
 
     setQuery: (query) => {
-        set({ query });
+        if (get().query === query) return;
+        searchGeneration++;
+        set({ query, results: [], isSearching: false });
     },
 
     setFilter: (filter) => {
-        set({ filter });
+        if (get().filter === filter) return;
+        searchGeneration++;
+        set({ filter, results: [], isSearching: false });
     },
 
     search: (language) => {
         const { query, filter } = get();
+        const generation = ++searchGeneration;
+        const isCurrentSearch = () => generation === searchGeneration;
 
-        // Cancel any pending search if possible? 
-        // In a real app we might use an AbortController or a ref to the current search ID.
-        // For now, simpler implementation:
-
-        if (!query.trim() || query.length < 2) {
+        if (query.trim().length < 2) {
             set({ results: [], isSearching: false });
             return;
         }
@@ -55,16 +62,14 @@ export const useSearchStore = create<SearchState>((set, get) => ({
 
         // Load data asynchronously
         getQuranDataAsync(language).then((quranData) => {
-            // Verify query hasn't changed
-            if (get().query !== query) return;
+            if (!isCurrentSearch()) return;
 
             const results: SearchResult[] = [];
             let surahIndex = 0;
 
             // Time-slicing search
             const processBatch = () => {
-                // Check if search was cancelled or query changed (basic check)
-                if (get().query !== query) return;
+                if (!isCurrentSearch()) return;
 
                 const startTime = performance.now();
 
@@ -73,7 +78,7 @@ export const useSearchStore = create<SearchState>((set, get) => ({
                     const surah = quranData[surahIndex];
 
                     // Search in surah name
-                    if (matchesQuery(surah.name_turkish, query) || matchesQuery(surah.name_arabic, query)) {
+                    if (filter === 'all' && (matchesQuery(surah.name_turkish, query) || matchesQuery(surah.name_arabic, query))) {
                         if (surah.ayahs.length > 0) {
                             results.push({
                                 surah,
@@ -131,13 +136,19 @@ export const useSearchStore = create<SearchState>((set, get) => ({
             setTimeout(processBatch, 0);
         }).catch(() => {
             // Data failed to load — never leave the UI stuck in "searching"
-            if (get().query === query) {
+            if (isCurrentSearch()) {
                 set({ results: [], isSearching: false });
             }
         });
     },
 
     clearSearch: () => {
+        searchGeneration++;
         set({ query: '', results: [], isSearching: false });
+    },
+
+    cancelSearch: () => {
+        searchGeneration++;
+        set({ results: [], isSearching: false });
     },
 }));

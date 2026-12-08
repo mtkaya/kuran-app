@@ -1,0 +1,29 @@
+{
+  "source": {
+    "edition": "tr.diyanet",
+    "url": "https://tanzil.net/trans/tr.diyanet",
+    "sha256": "a9be7b4f291d8cf6f72dbd22dbc4b58f4716c137e56dbdc562aee3fc8c4bc4af",
+    "retrievedAt": "2026-12-08T12:29:50.307Z",
+    "correctionLogUrl": "https://tanzil.net/trans/log/tr.diyanet/2",
+    "correctionLogDate": "2012-01-01"
+  },
+  "unchangedBaseline": {
+    "mainCommit": "53fea522956ff36988600e6dd40c30ff371602bb",
+    "nonTargetAyahsSha256": "8cf249a7bffdd9f06980bfeea3da4477b074ffb65d5774c3dbd60aad6596e325",
+    "bakaraAyahsSha256": "d90e55455ceb149da4aa925b991bf824b008bb001f153023255e8469a397ee23"
+  },
+  "ayahs": [
+    {
+      "surah": 3,
+      "ayah": 177,
+      "globalNumber": 470,
+      "text": "İmanı inkara değişenler, şüphesiz Allah’a bir zarar veremiyeceklerdir. Elem verici azab onlaradır."
+    },
+    {
+      "surah": 3,
+      "ayah": 178,
+      "globalNumber": 471,
+      "text": "İnkar edenler, kendilerine vermiş olduğumuz mühletin sakın kendileri için hayırlı olduğunu sanmasınlar. Biz onlara ancak, günahları çoğalsın diye mühlet veriyoruz. Küçültücü azab onlaradır."
+    }
+  ]
+}

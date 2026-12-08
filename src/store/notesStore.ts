@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { Note } from '../storage/types';
-
-const NOTES_STORAGE_KEY = 'kuran-app-notes';
+import { getNotes, saveNotes } from '../storage/storage';
 
 interface NotesState {
     notes: Note[];
@@ -18,28 +17,6 @@ interface NotesState {
 // Generate unique ID using cryptographically secure method
 const generateId = (): string => {
     return crypto.randomUUID();
-};
-
-// Save to localStorage
-const saveNotes = (notes: Note[]) => {
-    try {
-        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
-    } catch (error) {
-        console.error('Error saving notes:', error);
-    }
-};
-
-// Load from localStorage
-const loadNotesFromStorage = (): Note[] => {
-    try {
-        const stored = localStorage.getItem(NOTES_STORAGE_KEY);
-        if (stored) {
-            return JSON.parse(stored);
-        }
-    } catch (error) {
-        console.error('Error loading notes:', error);
-    }
-    return [];
 };
 
 export const useNotesStore = create<NotesState>((set, get) => ({
@@ -93,7 +70,7 @@ export const useNotesStore = create<NotesState>((set, get) => ({
     },
 
     loadNotes: () => {
-        const notes = loadNotesFromStorage();
+        const notes = getNotes();
         set({ notes });
     },
 }));

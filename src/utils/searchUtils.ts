@@ -6,9 +6,9 @@
  */
 export function normalizeTurkish(text: string): string {
     return text
-        .toLowerCase()
-        .replace(/İ/g, 'i')
-        .replace(/I/g, 'ı')
+        .normalize('NFC')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/\u0307/g, '')
         .replace(/ı/g, 'i')
         .replace(/ş/g, 's')
         .replace(/ğ/g, 'g')

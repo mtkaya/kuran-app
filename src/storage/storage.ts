@@ -2,6 +2,8 @@
 import { StorageSchema, DEFAULT_STORAGE, DEFAULT_SETTINGS, Bookmark, Note, ReadingPosition, UserSettings } from './types';
 
 const STORAGE_KEY = 'kuran-app-data';
+const NOTES_STORAGE_KEY = 'kuran-app-notes';
+export const NOTES_CORRUPT_BACKUP_KEY = 'kuran-app-notes-corrupt';
 // One-slot backup of an unreadable payload, kept so recovery can never
 // destroy user data beyond retrieval
 export const CORRUPT_BACKUP_KEY = 'kuran-app-data-corrupt';
@@ -79,13 +81,49 @@ function freshDefaults(): StorageSchema {
     };
 }
 
-function backupCorruptPayload(raw: string): void {
+function backupCorruptPayload(raw: string, key = CORRUPT_BACKUP_KEY): void {
     try {
-        if (!localStorage.getItem(CORRUPT_BACKUP_KEY)) {
-            localStorage.setItem(CORRUPT_BACKUP_KEY, raw);
+        if (!localStorage.getItem(key)) {
+            localStorage.setItem(key, raw);
         }
     } catch {
         // Quota exceeded — nothing else we can do
+    }
+}
+
+// Notes have always lived in their own key. Keep that format compatible while
+// applying the same per-entry recovery as the rest of the storage layer.
+export function getNotes(): Note[] {
+    let raw: string | null;
+    try {
+        raw = localStorage.getItem(NOTES_STORAGE_KEY);
+    } catch {
+        return [];
+    }
+    if (raw === null) return [];
+
+    try {
+        const parsed: unknown = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+            backupCorruptPayload(raw, NOTES_CORRUPT_BACKUP_KEY);
+            return [];
+        }
+        const notes = parsed.filter(isValidNote);
+        if (notes.length !== parsed.length) {
+            backupCorruptPayload(raw, NOTES_CORRUPT_BACKUP_KEY);
+        }
+        return notes;
+    } catch {
+        backupCorruptPayload(raw, NOTES_CORRUPT_BACKUP_KEY);
+        return [];
+    }
+}
+
+export function saveNotes(notes: Note[]): void {
+    try {
+        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+    } catch (error) {
+        console.error('Error saving notes:', error);
     }
 }
 

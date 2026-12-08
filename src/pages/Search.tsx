@@ -10,7 +10,7 @@ export default function Search() {
     const { currentLanguage } = useLanguage();
     const ui = getUIStrings(currentLanguage);
 
-    const { query, filter, results, isSearching, setQuery, setFilter, search, clearSearch } = useSearchStore();
+    const { query, filter, results, isSearching, setQuery, setFilter, search, clearSearch, cancelSearch } = useSearchStore();
 
     // Debounced search
     useEffect(() => {
@@ -20,8 +20,11 @@ export default function Search() {
             }
         }, 300);
 
-        return () => clearTimeout(timer);
-    }, [query, filter, currentLanguage, search]);
+        return () => {
+            clearTimeout(timer);
+            cancelSearch();
+        };
+    }, [query, filter, currentLanguage, search, cancelSearch]);
 
     const handleClear = useCallback(() => {
         clearSearch();

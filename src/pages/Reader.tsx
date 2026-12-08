@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import { useQuranData } from '../hooks/useQuranData';
-import { AyahView } from '../components/AyahView';
+import { NormalReader } from '../components/NormalReader';
 import { MushafView } from '../components/MushafView';
 import { MushafImageView } from '../components/MushafImageView';
 import { resolveInitialAyah, canAutoSavePosition } from '../utils/mushafPosition';
@@ -22,12 +22,15 @@ export default function Reader() {
     const { id } = useParams();
     const { currentLanguage } = useLanguage();
     const { lastRead, setLastRead } = useReadingStore();
-    const { currentAyahId, currentAyahNumber, isPlaying, memorization, cleanup } = useAudioStore();
+    const currentAyahId = useAudioStore(state => state.currentAyahId);
+    const currentAyahNumber = useAudioStore(state => state.currentAyahNumber);
+    const isPlaying = useAudioStore(state => state.isPlaying);
+    const memorization = useAudioStore(state => state.memorization);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isMemorizationOpen, setIsMemorizationOpen] = useState(false);
     // Bumped when the transliteration corpus finishes loading, so the ayah
     // rows re-read it
-    const [, setCorpusVersion] = useState(0);
+    const [corpusVersion, setCorpusVersion] = useState(0);
     const [selectedAyah, setSelectedAyah] = useState<Ayah | null>(null);
     const { toast, showToast, hideToast } = useToast();
     const observerRef = useRef<IntersectionObserver | null>(null);
@@ -52,7 +55,7 @@ export default function Reader() {
 
     // Setup IntersectionObserver for tracking reading position
     useEffect(() => {
-        if (!surah) return;
+        if (!surah || readingMode === 'normal') return;
 
         observerRef.current = new IntersectionObserver(
             (entries) => {
@@ -76,38 +79,33 @@ export default function Reader() {
         return () => {
             observerRef.current?.disconnect();
         };
-    }, [surah, handleAyahVisible]);
+    }, [surah, handleAyahVisible, readingMode]);
 
     // Scroll to ayah if hash is present or when audio changes
     useEffect(() => {
+        if (readingMode === 'normal') return;
         const hash = window.location.hash;
         // Validate hash format to prevent XSS - only allow #ayah-{number}
         if (hash && /^#ayah-\d+$/.test(hash)) {
-            setTimeout(() => {
+            const timer = setTimeout(() => {
                 const element = document.getElementById(hash.slice(1));
                 if (element) {
                     element.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             }, 100);
+            return () => clearTimeout(timer);
         }
-    }, []);
+    }, [readingMode, surah?.id]);
 
     // Auto-scroll to playing ayah
     useEffect(() => {
-        if (isPlaying && currentAyahId) {
+        if (readingMode !== 'normal' && isPlaying && currentAyahId) {
             const element = document.getElementById(`ayah-${currentAyahId}`);
             if (element) {
                 element.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         }
-    }, [currentAyahId, isPlaying]);
-
-    // Cleanup audio when leaving page
-    useEffect(() => {
-        return () => {
-            // Don't cleanup if navigating - let the audio continue
-        };
-    }, [cleanup]);
+    }, [currentAyahId, isPlaying, readingMode]);
 
     // Pull in the transliteration corpus only when the reader actually needs it
     useEffect(() => {
@@ -148,6 +146,20 @@ export default function Reader() {
     if (!surah) {
         return <div className="p-8 text-center">{ui.surahNotFound}</div>;
     }
+
+    if (readingMode === 'normal') return (
+        <div className="reader-theme">
+            <NormalReader key={`${surah.id}:${currentLanguage}`} surah={surah} surahs={quranData} corpusVersion={corpusVersion}
+                onSelect={setSelectedAyah} onSettings={() => setIsSettingsOpen(true)}
+                onMemorization={() => setIsMemorizationOpen(true)} onMessage={showToast} />
+            <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
+            <MemorizationPanel isOpen={isMemorizationOpen} onClose={() => setIsMemorizationOpen(false)}
+                surahId={surah.id} surahName={surah.name_turkish} totalAyahs={surah.verse_count}
+                surahFirstAyahId={surah.ayahs[0]?.id ?? 1}
+                suggestedAyah={selectedAyah?.surah_id === surah.id ? selectedAyah.ayah_number : 1} />
+            <Toast message={toast.message} isVisible={toast.isVisible} onHide={hideToast} />
+        </div>
+    );
 
     return (
         <div className={`min-h-screen bg-background ${readingMode === 'mushaf' ? 'pb-0' : 'pb-32'}`}>
@@ -221,74 +233,6 @@ export default function Reader() {
                     </div>
                 )}
 
-                {/* Normal Mode - Ayah by Ayah */}
-                {readingMode === 'normal' && (
-                    <>
-                        {/* Besmele Banner (not for Surah 9 - Tawbah) */}
-                        {surah.id !== 9 && (
-                            <div className="besmele-banner rounded-2xl mb-6 animate-fade-in">
-                                <p className="font-arabic text-2xl sm:text-3xl text-primary" dir="rtl">
-                                    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-                                </p>
-                                <p className="text-sm text-muted-foreground mt-2">
-                                    Rahman ve Rahim olan Allah'ın adıyla
-                                </p>
-                            </div>
-                        )}
-
-                        {/* Surah Info Card */}
-                        <div className="glass rounded-2xl p-4 mb-6 text-center animate-fade-in" style={{ animationDelay: '100ms' }}>
-                            <div className="flex items-center justify-center gap-3 mb-2">
-                                <span className="w-8 h-0.5 bg-gradient-to-r from-transparent to-primary/50"></span>
-                                <span className="font-arabic text-xl text-primary">{surah.name_arabic}</span>
-                                <span className="w-8 h-0.5 bg-gradient-to-l from-transparent to-primary/50"></span>
-                            </div>
-                            <h2 className="font-semibold text-lg">{surah.name_turkish}</h2>
-                            <p className="text-sm text-muted-foreground">{surah.verse_count} ayet</p>
-                        </div>
-
-                        {/* Ayahs with Ornamental Dividers */}
-                        {surah.ayahs.map((ayah, index) => (
-                            <div
-                                key={ayah.id}
-                                data-ayah-id={ayah.id}
-                                data-ayah-number={ayah.ayah_number}
-                                className="animate-fade-in"
-                                style={{ animationDelay: `${Math.min(index * 50, 500)}ms` }}
-                            >
-                                <AyahView
-                                    ayah={ayah}
-                                    surahName={surah.name_turkish}
-                                    totalAyahs={surah.verse_count}
-                                    onCopy={showToast}
-                                    onSelect={(a) => setSelectedAyah(a)}
-                                    isSelected={selectedAyah?.id === ayah.id}
-                                />
-                                {/* Ornamental Divider (not after last ayah) */}
-                                {index < surah.ayahs.length - 1 && (
-                                    <div className="ornament-divider py-2">
-                                        <span className="text-primary/30">✦</span>
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-
-                        {/* End of Surah Decoration */}
-                        <div className="text-center py-8 mt-4">
-                            <div className="flex items-center justify-center gap-3 mb-4">
-                                <span className="w-16 h-0.5 bg-gradient-to-r from-transparent to-primary/30"></span>
-                                <span className="text-2xl">☪</span>
-                                <span className="w-16 h-0.5 bg-gradient-to-l from-transparent to-primary/30"></span>
-                            </div>
-                            <p className="text-sm text-muted-foreground">
-                                صَدَقَ اللَّهُ الْعَظِيمُ
-                            </p>
-                            <p className="text-xs text-muted-foreground mt-1">
-                                Yüce Allah doğru söyledi
-                            </p>
-                        </div>
-                    </>
-                )}
             </div>
 
             {/* Settings Panel */}

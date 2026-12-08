@@ -19,12 +19,16 @@ interface VerseCardSheetProps {
     onClose: () => void;
     ayah: Ayah | null;
     surahName: string;
+    /** Whole reviewed range when the card contains a shared translation. */
+    referenceOverride?: string;
+    /** Keep every original Arabic word and fit a complete reviewed passage. */
+    preserveText?: boolean;
     /** Copy the verse as plain text — the behaviour the share button used to have */
     onCopyText?: () => void;
 }
 
 export const VerseCardSheet: React.FC<VerseCardSheetProps> = ({
-    isOpen, onClose, ayah, surahName, onCopyText,
+    isOpen, onClose, ayah, surahName, referenceOverride, preserveText = false, onCopyText,
 }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const { currentLanguage } = useLanguage();
@@ -49,7 +53,7 @@ export const VerseCardSheet: React.FC<VerseCardSheetProps> = ({
         return () => { alive = false; };
     }, [isOpen]);
 
-    const reference = ayah ? `${surahName} ${ayah.surah_id}:${ayah.ayah_number}` : '';
+    const reference = ayah ? referenceOverride ?? `${surahName} ${ayah.surah_id}:${ayah.ayah_number}` : '';
 
     const render = useCallback(() => {
         const canvas = canvasRef.current;
@@ -58,6 +62,7 @@ export const VerseCardSheet: React.FC<VerseCardSheetProps> = ({
             arabic: ayah.text_arabic,
             translation: ayah.text_meal,
             reference,
+            preserveText,
             background,
             format,
             showTranslation,
@@ -65,7 +70,7 @@ export const VerseCardSheet: React.FC<VerseCardSheetProps> = ({
             showFrame,
             signature: ui.appTitle,
         });
-    }, [ayah, reference, background, format, showTranslation, showSignature, showFrame, ui.appTitle]);
+    }, [ayah, reference, preserveText, background, format, showTranslation, showSignature, showFrame, ui.appTitle]);
 
     useEffect(() => {
         if (isOpen) render();

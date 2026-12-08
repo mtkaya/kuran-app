@@ -283,6 +283,8 @@ export interface VerseCardOptions {
     showSignature: boolean;
     showFrame: boolean;
     signature?: string;
+    /** Opt-in for complete reading passages; legacy single-card behaviour is unchanged. */
+    preserveText?: boolean;
 }
 
 export function drawVerseCard(
@@ -313,23 +315,32 @@ export function drawVerseCard(
         ctx.restore();
     }
 
-    const arabic = stripBasmala(options.arabic);
-    const arSize = arabicFontSize(w, arabic.length);
-    const trSize = w * 0.036;
-    const arLead = arSize * 1.85;
-    const trLead = trSize * 1.62;
-
-    ctx.font = `${arSize}px ${CARD_ARABIC_FONT}`;
-    const arLines = wrapText(arabic, inner, (s) => ctx.measureText(s).width);
-
+    const arabic = options.preserveText ? options.arabic : stripBasmala(options.arabic);
+    let arSize = arabicFontSize(w, arabic.length);
+    let trSize = w * 0.036;
+    let arLead = 0, trLead = 0, dividerGap = 0, blockH = 0;
+    let arLines: string[] = [];
     let trLines: string[] = [];
-    if (options.showTranslation && options.translation) {
-        ctx.font = `${trSize}px ${CARD_LATIN_FONT}`;
-        trLines = wrapText(options.translation, inner * 0.94, (s) => ctx.measureText(s).width);
+    // Reviewed ranges can span many ayahs. Reflow all words at a smaller
+    // size instead of clipping the passage or adding an ellipsis. Leave room
+    // for both the frame and the complete range reference/signature below.
+    for (let attempt = 0; attempt < 80; attempt++) {
+        arLead = arSize * 1.85;
+        trLead = trSize * 1.62;
+        ctx.font = `${arSize}px ${CARD_ARABIC_FONT}`;
+        arLines = (options.preserveText ? arabic.split(/\n\n/) : [arabic])
+            .flatMap(paragraph => wrapText(paragraph, inner, s => ctx.measureText(s).width));
+        trLines = [];
+        if (options.showTranslation && options.translation) {
+            ctx.font = `${trSize}px ${CARD_LATIN_FONT}`;
+            trLines = wrapText(options.translation, inner * 0.94, s => ctx.measureText(s).width);
+        }
+        dividerGap = trLines.length ? arSize * 1.15 : 0;
+        blockH = arLines.length * arLead + dividerGap + trLines.length * trLead;
+        if (!options.preserveText || blockH <= h - pad * 3.2) break;
+        arSize *= 0.92;
+        trSize *= 0.92;
     }
-
-    const dividerGap = trLines.length ? arSize * 1.15 : 0;
-    const blockH = arLines.length * arLead + dividerGap + trLines.length * trLead;
     let y = (h - blockH) / 2 + arLead * 0.74;
 
     ctx.save();

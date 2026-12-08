@@ -24,6 +24,7 @@ const onMessage = vi.fn();
 const scrollIntoView = vi.fn();
 const disconnect = vi.fn();
 const originalObserver = globalThis.IntersectionObserver;
+let observerCallback: IntersectionObserverCallback;
 beforeAll(async () => { data = await getQuranDataAsync('tr'); });
 beforeEach(() => {
     localStorage.clear();
@@ -34,14 +35,15 @@ beforeEach(() => {
     useSettingsStore.setState({ ...DEFAULT_SETTINGS });
     useBookmarkStore.setState({ bookmarks: [] });
     useNotesStore.setState({ notes: [] });
-    useReadingStore.setState({ lastRead: null });
+    useReadingStore.setState({ lastRead: null, readingMarker: null });
     useAudioStore.setState({ currentSurahId: null, currentAyahId: null, isPlaying: false, isLoading: false,
         surahName: '', memorization: null, play, pause, resume });
     globalThis.IntersectionObserver = class {
+        constructor(callback: IntersectionObserverCallback) { observerCallback = callback; }
         observe = vi.fn(); disconnect = disconnect;
     } as unknown as typeof IntersectionObserver;
 });
-afterEach(() => { cleanup(); globalThis.IntersectionObserver = originalObserver; });
+afterEach(() => { cleanup(); globalThis.IntersectionObserver = originalObserver; vi.useRealTimers(); });
 function mount(number = 2, target = '?ayah=45') {
     return render(<MemoryRouter initialEntries={[`/surah/${number}${target}`]}>
         <NormalReader surah={data[number - 1]} surahs={data} corpusVersion={0} onSelect={onSelect}
@@ -73,15 +75,28 @@ describe('compact reader navigation and individual actions', () => {
         expect(play).toHaveBeenCalledWith(2, 53, 46, 'Bakara', 286);
     });
 
-    it('bookmarks the selected ayah without overwriting a protected Mushaf position', () => {
+    it('separates the fixed flag, automatic progress and ordinary bookmarks', async () => {
         const manual = { surahId: 1, ayahId: 2, ayahNumber: 2, surahName: 'Fatiha', manual: true, page: 1, markerX: 22, markerY: 55 };
-        useReadingStore.setState({ lastRead: manual });
+        useReadingStore.setState({ readingMarker: manual });
         mount(2, '?ayah=46');
-        fireEvent.click(controls().getByRole('button', { name: ui.addBookmark }));
-        expect(useBookmarkStore.getState().bookmarks).toEqual([expect.objectContaining({ surahId: 2, ayahId: 53, ayahNumber: 46 })]);
-        expect(useReadingStore.getState().lastRead).toEqual(manual);
-        fireEvent.click(controls().getByRole('button', { name: ui.removeBookmark }));
+        await waitFor(() => expect(useReadingStore.getState().lastRead?.ayahNumber).toBe(46));
+        expect(useReadingStore.getState().readingMarker).toEqual(manual);
+        fireEvent.click(controls().getByRole('button', { name: 'Buraya sabit işaret koy' }));
+        expect(useReadingStore.getState().readingMarker).toMatchObject({ surahId: 2, ayahId: 53, ayahNumber: 46, readingMode: 'normal' });
         expect(useBookmarkStore.getState().bookmarks).toEqual([]);
+        fireEvent.click(controls().getByRole('button', { name: ui.nextAyah }));
+        expect(useReadingStore.getState().lastRead?.ayahNumber).toBe(47);
+        expect(useReadingStore.getState().readingMarker?.ayahNumber).toBe(46);
+        fireEvent.click(controls().getByRole('button', { name: ui.prevAyah }));
+        fireEvent.click(controls().getByRole('button', { name: 'Diğer' }));
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: ui.addBookmark }));
+        expect(useBookmarkStore.getState().bookmarks).toEqual([expect.objectContaining({ surahId: 2, ayahId: 53, ayahNumber: 46 })]);
+        fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: ui.removeBookmark }));
+        expect(useBookmarkStore.getState().bookmarks).toEqual([]);
+        fireEvent.keyDown(document, { key: 'Escape' });
+        fireEvent.click(controls().getByRole('button', { name: 'Sabit işareti kaldır' }));
+        expect(useReadingStore.getState().readingMarker).toBeNull();
+        expect(useReadingStore.getState().lastRead?.ayahNumber).toBe(46);
     });
 
     it('writes a note against 46, never against the shared range or its first ayah', () => {
@@ -126,7 +141,7 @@ describe('compact reader navigation and individual actions', () => {
         expect(close).toHaveFocus();
         fireEvent.change(input, { target: { value: 'zzzzzz' } });
         expect(within(dialog).getByText(ui.notFound)).toBeInTheDocument();
-        input.focus();
+        within(dialog).getByRole('link', { name: 'Okuma merkezim' }).focus();
         fireEvent.keyDown(document, { key: 'Tab' });
         expect(close).toHaveFocus();
         fireEvent.keyDown(document, { key: 'Escape' });
@@ -135,7 +150,7 @@ describe('compact reader navigation and individual actions', () => {
     });
 
     it('follows only playing audio from the open surah, and disconnects its observer', async () => {
-        const { unmount } = mount();
+        const { unmount } = mount(2, '');
         await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
         scrollIntoView.mockClear();
         act(() => useAudioStore.setState({ currentSurahId: 3, currentAyahId: 300, isPlaying: true }));
@@ -147,6 +162,19 @@ describe('compact reader navigation and individual actions', () => {
         expect(onSelect).toHaveBeenLastCalledWith(data[1].ayahs[45]);
         unmount();
         expect(disconnect).toHaveBeenCalled();
+    });
+
+    it('keeps an explicit marker target while audio advances until following is requested', async () => {
+        useAudioStore.setState({ currentSurahId: 2, currentAyahId: 54, isPlaying: true });
+        mount(2, '?ayah=46');
+        await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+        expect(onSelect).toHaveBeenLastCalledWith(data[1].ayahs[45]);
+        scrollIntoView.mockClear();
+        act(() => useAudioStore.setState({ currentAyahId: 55 }));
+        expect(scrollIntoView).not.toHaveBeenCalled();
+        fireEvent.click(controls().getByRole('button', { name: 'Diğer' }));
+        fireEvent.click(screen.getByRole('button', { name: ui.followAudio }));
+        expect(onSelect).toHaveBeenLastCalledWith(data[1].ayahs[47]);
     });
 
     it('reanchors the selected ayah when rotating or changing font size', async () => {
@@ -164,5 +192,21 @@ describe('compact reader navigation and individual actions', () => {
         act(() => useSettingsStore.setState({ arabicFontSize: 48, mealFontSize: 28 }));
         expect(scrollIntoView).toHaveBeenCalled();
         expect(onSelect).toHaveBeenLastCalledWith(data[1].ayahs[45]);
+    });
+
+    it('does not let intermediate smooth-scroll intersections overwrite an explicit navigation target', () => {
+        vi.useFakeTimers();
+        const { container } = mount(2, '?ayah=45');
+        act(() => vi.advanceTimersByTime(250));
+        fireEvent.click(controls().getByRole('button', { name: ui.nextAyah }));
+        const earlier = container.querySelector('#ayah-52')!;
+        const entries = [{ target: earlier, isIntersecting: true }] as IntersectionObserverEntry[];
+        act(() => observerCallback(entries, {} as IntersectionObserver));
+        expect(useReadingStore.getState().lastRead?.ayahNumber).toBe(46);
+        expect(onSelect).toHaveBeenLastCalledWith(data[1].ayahs[45]);
+        // A real manual wheel gesture interrupts navigation and resumes tracking.
+        fireEvent.wheel(screen.getByRole('main'));
+        act(() => observerCallback(entries, {} as IntersectionObserver));
+        expect(useReadingStore.getState().lastRead?.ayahNumber).toBe(45);
     });
 });

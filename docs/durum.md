@@ -12,6 +12,32 @@ bitince güncellenir. Tekrar eden sürüm çıkarma tuzakları burada değil
 [CLAUDE.md](../CLAUDE.md) içinde — orası her birini gerekçesiyle tutuyor,
 burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
 
+## Kişisel okuma merkezi ve yedekleme — 8 Aralık 2026
+
+`codex/reading-hub-backup`, güncel `main` (`0856e75`, PR #19 sonrası) üzerinden
+ayrı çalışma ağacında hazırlandı. Eski PR #17 birleştirilmedi; ilgili parçalar
+güncel okuyucuya uyarlandı.
+
+- Gece mavisi okuma merkezi ana sayfaya alındı. PR #19'un mobil/tablet
+  okuyucusu ve ortak meal sunumu korunuyor; not, yer imi ve dosya yedeğine
+  merkezden ulaşılabiliyor.
+- v3 şeması otomatik `lastRead` ile sabit `readingMarker` alanını ayırıyor.
+  Eski elle konmuş işaret/koordinatlar ve ayrı not anahtarı güvenle taşınıyor;
+  silinen v3 notları eski anahtardan geri gelmiyor.
+- Doğrulanan JSON dosyası için önizleme, varsayılan birleştirme, ek onaylı
+  değiştirme, isteğe bağlı ayar/dil geri yükleme ve önceki veriyi kurtarma
+  dosyası olarak indirme eklendi. Dosyalar şifreli değil; internete yüklenmiyor.
+- Temiz kurulum, **31 dosya / 270 test**, üretim derlemesi, Capacitor sync ve
+  iOS plist/proje kontrolü başarılı. Üretim tarayıcısında gerçek indirme ve
+  geri yükleme akışları doğrulandı.
+- Mevcut 15 veri JSON'u ve Bakara'nın tüm Arapça/Türkçe kayıtları main ile
+  aynı. Kur'an, meal veya okunuş metni değiştirilmedi.
+- PR incelemesi için hazır; henüz main'e birleştirilmedi. Fiziksel cihaz testi,
+  native arşiv ve mağaza yayını yapılmadı.
+
+Ayrıntı, migration davranışı ve sınırlar:
+[Kişisel okuma merkezi](personal-reading-center.md).
+
 ## Mobil/tablet okuyucu — 8 Aralık 2026
 
 `codex/shared-meal-reader`, güncel `main` (`be472e2`, PR #18 sonrası) üzerinden

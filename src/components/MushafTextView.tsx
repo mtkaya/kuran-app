@@ -7,7 +7,7 @@ import { useReadingStore } from '../store/readingStore';
 import { getPageFirstAyah } from '../data/pageMapping';
 import { useQuranData } from '../hooks/useQuranData';
 import { useLanguage } from '../context/LanguageContext';
-import { canAutoSavePosition } from '../utils/mushafPosition';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { arabicFontStack } from '../utils/arabicFont';
 
 interface MushafTextViewProps {
@@ -35,22 +35,12 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
 
     const { arabicFont, arabicFontSize } = useSettingsStore();
     const { currentSurahId, currentAyahNumber, isPlaying } = useAudioStore();
-    const { lastRead, setLastRead } = useReadingStore();
+    const { readingMarker, setLastRead, setReadingMarker } = useReadingStore();
     const { currentLanguage } = useLanguage();
+    const strings = getReadingCenterStrings(currentLanguage);
     const { quranData } = useQuranData(currentLanguage);
 
-    // Track initial last read page (captured once on mount)
-    const [initialLastReadPage, setInitialLastReadPage] = useState<number | null>(null);
-
-    // Capture the initial last read page on first render
-    useEffect(() => {
-        if (initialLastReadPage === null && lastRead?.page) {
-            setInitialLastReadPage(lastRead.page);
-        }
-    }, [lastRead, initialLastReadPage]);
-
-    // Check if current page is the initial last read page (only show badge once, on that specific page)
-    const isLastReadPage = initialLastReadPage !== null && initialLastReadPage === currentPage;
+    const isLastReadPage = readingMarker?.page === currentPage && readingMarker.readingMode === 'digital';
 
     const containerRef = useRef<HTMLDivElement>(null);
     const onPageChangeRef = useRef(onPageChange);
@@ -61,10 +51,8 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
         onPageChangeRef.current = onPageChange;
     }, [onPageChange]);
 
-    // Save last read position when page changes — unless the user placed a
-    // manual mark, which acts like a physical ribbon and must survive flips
+    // Automatic progress never moves the independent fixed marker.
     useEffect(() => {
-        if (!canAutoSavePosition(useReadingStore.getState().lastRead)) return;
         const pageInfo = getPageFirstAyah(currentPage);
         if (pageInfo) {
             const surah = quranData.find(s => s.id === pageInfo.surah);
@@ -75,6 +63,7 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                     ayahNumber: pageInfo.ayah,
                     surahName: surah.name_turkish,
                     page: currentPage,
+                    readingMode: 'digital',
                 });
             }
         }
@@ -464,15 +453,15 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                             if (pageInfo) {
                                 const surah = quranData.find(s => s.id === pageInfo.surah);
                                 if (surah) {
-                                    setLastRead({
+                                    setReadingMarker({
                                         surahId: pageInfo.surah,
                                         ayahId: 0,
                                         ayahNumber: pageInfo.ayah,
                                         surahName: surah.name_turkish,
                                         page: currentPage,
                                         manual: true,
+                                        readingMode: 'digital',
                                     });
-                                    setInitialLastReadPage(currentPage);
 
                                     // Haptic feedback
                                     if (navigator.vibrate) {
@@ -485,7 +474,8 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                             ? 'bg-red-500 text-white hover:bg-red-600'
                             : 'bg-primary/10 text-primary hover:bg-primary/20'
                             }`}
-                        title="Son okunan yeri kaydet"
+                        title={strings.pinHere}
+                        aria-label={strings.pinHere}
                     >
                         <Flag className={`w-5 h-5 ${isLastReadPage ? 'fill-white' : ''}`} />
                     </button>

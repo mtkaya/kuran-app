@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveInitialAyah, resolveInitialPage, canAutoSavePosition } from './mushafPosition';
+import { resolveInitialAyah, resolveInitialPage } from './mushafPosition';
 import { ReadingPosition } from '../storage/types';
 
 const mark: ReadingPosition = {
@@ -29,10 +29,4 @@ describe('mushaf position helpers', () => {
         expect(resolveInitialPage(2, null, 4)).toBe(4);
     });
 
-    it('blocks automatic saves while a manual mark is set', () => {
-        expect(canAutoSavePosition(mark)).toBe(false);
-        expect(canAutoSavePosition({ ...mark, manual: undefined })).toBe(true);
-        expect(canAutoSavePosition(null)).toBe(true);
-        expect(canAutoSavePosition(undefined)).toBe(true);
-    });
 });

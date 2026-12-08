@@ -28,8 +28,12 @@ ayrı çalışma ağacında geliştirildi.
 - `npm ci --no-audit`, `npm run test:run` (**23 dosya / 199 test**),
   `npm run build` ve canlı kaynak doğrulaması başarılı. Mobil/tablet,
   320 px büyük yazı ve Urduca RTL tarayıcı kontrolü tamamlandı.
-- Bu dal inceleme içindir; henüz `main`'e birleştirilmedi veya mağazaya
-  gönderilmedi. Native cihaz/arka plan ses testi yapılmadı.
+- [PR #19](https://github.com/mtkaya/kuran-app/pull/19): son inceleme onaylandı.
+  Güncel `main` ile 14 mevcut veri JSON'u bayt düzeyinde aynı; Bakara'nın
+  286 Arapça ve 286 Türkçe kaydı ayrıca birebir karşılaştırıldı. Temiz kurulum,
+  199 test, üretim derlemesi ve kaynak doğrulaması tekrar geçti. Ardışık ayet
+  seçimi ve yer imi hedefi tarayıcıda doğrulandı. Mağazaya gönderilmedi;
+  native cihaz/arka plan ses testi yapılmadı.
 
 Ayrıntı ve kaynak tekrar kontrol komutu:
 [Ortak meal okuyucusu](shared-translation-reader.md).

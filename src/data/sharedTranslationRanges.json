@@ -1,0 +1,303 @@
+{
+  "edition": "tr.diyanet",
+  "language": "tr",
+  "verifiedAt": "2026-12-08T13:05:43.079Z",
+  "sources": [
+    {
+      "id": "tanzil-corpus",
+      "url": "https://tanzil.net/trans/tr.diyanet",
+      "sha256": "a9be7b4f291d8cf6f72dbd22dbc4b58f4716c137e56dbdc562aee3fc8c4bc4af"
+    },
+    {
+      "id": "tanzil-change-log",
+      "url": "https://tanzil.net/trans/log/tr.diyanet/2",
+      "sha256": "158df9b45b6f218129170c9e0afaa1cedad64e8479ebf8aab95769e88ccc6951"
+    },
+    {
+      "id": "old-diyanet-20-25",
+      "url": "https://www.kuranvemeali.com/taha-suresi/25-ayeti-meali",
+      "sha256": "6d38df6ed1354d12b299981ee8c904aa62074dc3936aed791576082d2f0361bc"
+    },
+    {
+      "id": "old-diyanet-26-124",
+      "url": "https://www.kuranvemeali.com/suara-suresi/124-ayeti-meali",
+      "sha256": "7ff5799d3426c136062ca3f416f146e729276c52227b336a28d55866c5baf4df"
+    },
+    {
+      "id": "old-diyanet-37-45",
+      "url": "https://www.kuranvemeali.com/saffat-suresi/45-ayeti-meali",
+      "sha256": "8a6d1637aef9237fac95c511a283aeb184425ca8f0777574f95097908bcb31aa"
+    },
+    {
+      "id": "old-diyanet-113-1",
+      "url": "https://www.kuranvemeali.com/felak-suresi/1-ayeti-meali",
+      "sha256": "b25dc6022a7ba4e706c59953cb4471e3ed89d33658ee6fd6d86608aee2d9aedd"
+    },
+    {
+      "id": "old-diyanet-114-1",
+      "url": "https://www.kuranvemeali.com/nas-suresi/1-ayeti-meali",
+      "sha256": "e85d1053b28fe6f79b606213bc130a3f8769d225fc3f43db4d255851fdb9de66"
+    }
+  ],
+  "ranges": [
+    {
+      "surah": 2,
+      "start": 26,
+      "end": 27,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "3b278ceb730441b06c8016a71bba6df84caa3d29ea1749fcb06ddec2f4d19713"
+    },
+    {
+      "surah": 2,
+      "start": 45,
+      "end": 46,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "0fb77ac8613998db0f818d035c03d85999f08fb52bcf8ce332c2a8df362f497d"
+    },
+    {
+      "surah": 2,
+      "start": 159,
+      "end": 160,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "ca239ab384e95712604011e7341fcaf9fbbdccb2bdde490470d166c6226aa191"
+    },
+    {
+      "surah": 2,
+      "start": 183,
+      "end": 184,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "5973ab440b18c6f1ed33bdd3839895d2f9529433e5df5f21f7126b0a802b0715"
+    },
+    {
+      "surah": 2,
+      "start": 204,
+      "end": 205,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "02f670d5c10d39998f5d0710c56488e2b80703987541d14615e39151cde3ae2b"
+    },
+    {
+      "surah": 3,
+      "start": 16,
+      "end": 17,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "58f0017f6560b65948f508396cad5cd43e3e56f5f6725bf9fff7d6f15fc36db3"
+    },
+    {
+      "surah": 3,
+      "start": 33,
+      "end": 34,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "69c73e8f981eec11e7684eb223826ea7e179926344bd64af8fd08553ba97ade4"
+    },
+    {
+      "surah": 3,
+      "start": 48,
+      "end": 49,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "3409c7f87a0468bddd1a11447048cd66049a9f08d0cccd92965b243d193c1783"
+    },
+    {
+      "surah": 3,
+      "start": 50,
+      "end": 51,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "4af1c3d7d3faea91e3b5149fa0e17c4905ea6977ca508b5b2d5f8b919abe7ad4"
+    },
+    {
+      "surah": 3,
+      "start": 55,
+      "end": 56,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "d54137021df279e98e988b9cfede9ec2f4b2963eebf05b0f981c0a06ab1514e7"
+    },
+    {
+      "surah": 3,
+      "start": 72,
+      "end": 73,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "07e25d18b3f26359387253329511bf184924e2972c703bb1a9876f52e616ade4"
+    },
+    {
+      "surah": 3,
+      "start": 105,
+      "end": 106,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "75e1a9fbd5863bc07183f1b533952bf64bcc37de511c883d7e1302aece45a992"
+    },
+    {
+      "surah": 3,
+      "start": 113,
+      "end": 114,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "28e56d2726580077cfe94063c0b0a3e80cb642e178586c095659c0ac4e1b1132"
+    },
+    {
+      "surah": 3,
+      "start": 124,
+      "end": 125,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "f983becbba261f9667e7b58292952683e663a393407ac1019d799cdfb220e280"
+    },
+    {
+      "surah": 3,
+      "start": 126,
+      "end": 127,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "23429a1a8c772392d610529c1c829a3c5db355a44dd128fe14d26bbd209375d3"
+    },
+    {
+      "surah": 3,
+      "start": 166,
+      "end": 167,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "db461daf10a1e3c0b78bd3a403547fa645b85ec9be00b43ecfff983900fc6f38"
+    },
+    {
+      "surah": 3,
+      "start": 169,
+      "end": 170,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "19e0bfe615957877edf172b516636d5c0c4499892101947d5ce92a1dbc596ee3"
+    },
+    {
+      "surah": 3,
+      "start": 196,
+      "end": 197,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "3b2f862f72c290f73896fd8732e1b7d33fff0c67f35541c9dc683fb6badd3fb8"
+    },
+    {
+      "surah": 4,
+      "start": 55,
+      "end": 56,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "6d1af5df0f67b45a834d0dc8376f7733bcc1f2b6df6168dfb7d3d1fa96d45a92"
+    },
+    {
+      "surah": 4,
+      "start": 67,
+      "end": 68,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "788016211067888da1ff819fa2963c84faea199cf8c64d66d01af312b242a10a"
+    },
+    {
+      "surah": 4,
+      "start": 95,
+      "end": 96,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "d315cac8dff881f2db12fddd7b099b5d0c79e0a5cae1a634459e5ea08fc42e06"
+    },
+    {
+      "surah": 4,
+      "start": 117,
+      "end": 119,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "38dec6cf88ff45ee252a7ad5734df656b5b16e065ff36f54340b650b309fd8af"
+    },
+    {
+      "surah": 4,
+      "start": 142,
+      "end": 143,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "aa1862ed0420eee9a0ab6dc6fee3b17e639889aa5411b3fce27ebffd233ec7df"
+    },
+    {
+      "surah": 4,
+      "start": 150,
+      "end": 151,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "2bb9806a5da449b84e885bfcd8317c9d79c1b7b12706e5f9b7f3b32f99416268"
+    },
+    {
+      "surah": 4,
+      "start": 153,
+      "end": 154,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "23e3f4aea2779dc2a64cc5c1b31b91c5ac305d9f6fa101117eb180ebce47c54d"
+    },
+    {
+      "surah": 4,
+      "start": 156,
+      "end": 158,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "b1c50869d32b807a7401e5ddb6174579d4b8fb1e18ea8a3139803bbaaf2fe6d7"
+    },
+    {
+      "surah": 4,
+      "start": 164,
+      "end": 165,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "1622d99eda7fe4b483a60a72e5bcf0b1559ab3f9a6057b67a60ccee0e23a5af4"
+    },
+    {
+      "surah": 4,
+      "start": 168,
+      "end": 169,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "345af7b0d18ab51b70b4cbcfc72b2692029b6d0a1c4feeea193e1d3b138841a9"
+    },
+    {
+      "surah": 5,
+      "start": 83,
+      "end": 84,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "e4b0481610285e1441416c0960dac5d1364ee2de64f10ecfe36d1e7761f2c427"
+    },
+    {
+      "surah": 5,
+      "start": 116,
+      "end": 117,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "cb96f86285c770ebe2d035133f7d6996ec27eec5b101b375ed85dbc390b4be73"
+    },
+    {
+      "surah": 6,
+      "start": 61,
+      "end": 62,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "02e9046ae21b30022deee5ca9f8db6264160bfaa2e5611b1ec8c67e712b90f5d"
+    },
+    {
+      "surah": 6,
+      "start": 71,
+      "end": 72,
+      "sourceId": "tanzil-change-log",
+      "textSha256": "c801b9fe2841e85dbafaf799f67c705ad9f59229402bc97e0f67acddf9d342e1"
+    },
+    {
+      "surah": 20,
+      "start": 25,
+      "end": 35,
+      "sourceId": "old-diyanet-20-25",
+      "textSha256": "f186dea6bcf78dafe80e8f4709b268f22ab182703d82f5575bddcaa5a6a7f222"
+    },
+    {
+      "surah": 26,
+      "start": 124,
+      "end": 135,
+      "sourceId": "old-diyanet-26-124",
+      "textSha256": "f321902c601acf31ed443e9f990e0c5e914ae93eb25981d8de9448032b8e9c7e"
+    },
+    {
+      "surah": 37,
+      "start": 45,
+      "end": 47,
+      "sourceId": "old-diyanet-37-45",
+      "textSha256": "31ca4060433b185e2d4a27b2b3d641189c6fbb824a9767ad040a607e444eb140"
+    },
+    {
+      "surah": 113,
+      "start": 1,
+      "end": 5,
+      "sourceId": "old-diyanet-113-1",
+      "textSha256": "50f91b1d368aaafff9cd6fdac086d6e538ab56bae19627b01e5c411fced72741"
+    },
+    {
+      "surah": 114,
+      "start": 1,
+      "end": 6,
+      "sourceId": "old-diyanet-114-1",
+      "textSha256": "1b85491d383cc7185ccb7d20365dfb40f45eeb881edfdbc9233d687d68efe62d"
+    }
+  ]
+}

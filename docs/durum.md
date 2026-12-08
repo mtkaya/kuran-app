@@ -12,6 +12,28 @@ bitince güncellenir. Tekrar eden sürüm çıkarma tuzakları burada değil
 [CLAUDE.md](../CLAUDE.md) içinde — orası her birini gerekçesiyle tutuyor,
 burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
 
+## Mobil/tablet okuyucu — 8 Aralık 2026
+
+`codex/shared-meal-reader`, güncel `main` (`be472e2`, PR #18 sonrası) üzerinden
+ayrı çalışma ağacında geliştirildi.
+
+- Gece mavisi normal okuyucu: ferah ayet alanı, tek kompakt alt çubuk,
+  yatay tablette içindekiler sütunu; dikey/nar ekranda çekmece.
+- Kaynakta açıkça etiketlenmiş 37 `tr.diyanet` aralığının ortak meali bir kez
+  gösteriliyor. Benzer metinler kendiliğinden gruplanmıyor. Arapça, meal,
+  tefsir ve okunuş korpusları değişmedi; Bakara kayıtları da aynen korundu.
+- Ses/not/yer imi ayet bazında; kopya/kart tüm aralığı doğru referansla
+  taşıyor. İşaretle mevcut yer imidir, otomatik konumdan ayrıdır. Ekran ve
+  yazı boyutu değişimlerinde seçili ayet korunur.
+- `npm ci --no-audit`, `npm run test:run` (**23 dosya / 199 test**),
+  `npm run build` ve canlı kaynak doğrulaması başarılı. Mobil/tablet,
+  320 px büyük yazı ve Urduca RTL tarayıcı kontrolü tamamlandı.
+- Bu dal inceleme içindir; henüz `main`'e birleştirilmedi veya mağazaya
+  gönderilmedi. Native cihaz/arka plan ses testi yapılmadı.
+
+Ayrıntı ve kaynak tekrar kontrol komutu:
+[Ortak meal okuyucusu](shared-translation-reader.md).
+
 ## Meal aktarımı — 8 Aralık 2026
 
 `codex/fix-ali-imran-177-178` dalı güncel `main` (`53fea52`) üzerinden açıldı.

@@ -1,4 +1,4 @@
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import { SurahCard } from './components/SurahCard'
 import { useQuranData } from './hooks/useQuranData'
 import { Search as SearchIcon, Settings, BookOpen, ScrollText, List, Grid3X3, FileText, ArrowDownUp, Layers, ChevronDown } from 'lucide-react'
@@ -31,6 +31,8 @@ function App() {
     const [isHydrated, setIsHydrated] = useState(false)
     const [isSettingsOpen, setIsSettingsOpen] = useState(false)
     const { readingMode, setReadingMode } = useSettingsStore()
+    const location = useLocation()
+    const normalReaderRoute = readingMode === 'normal' && /^\/surah\/\d+\/?$/.test(location.pathname)
     const [surahViewMode, setSurahViewMode] = useState<'list' | 'grid'>('list')
     const [showSplash, setShowSplash] = useState(true)
     const [showDigitalMenu, setShowDigitalMenu] = useState(false)
@@ -334,11 +336,11 @@ function App() {
                 onClose={() => setIsSettingsOpen(false)}
             />
 
-            {/* Global Audio Player - visible on all pages except Mushaf mode */}
-            {readingMode !== 'mushaf' && <AudioPlayer />}
+            {/* Normal reader owns its compact controls; other pages keep the global player. */}
+            {readingMode !== 'mushaf' && !normalReaderRoute && <AudioPlayer />}
 
             {/* PWA Components */}
-            <PWAInstallBanner />
+            {!normalReaderRoute && <PWAInstallBanner />}
             <PWAUpdateBanner />
             <OfflineIndicator />
             <TutorialOverlay />

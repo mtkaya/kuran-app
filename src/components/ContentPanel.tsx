@@ -26,6 +26,7 @@ interface ContentPanelProps {
     currentAyah: Ayah | null;
     surahName?: string;
     isVisible?: boolean;
+    embedded?: boolean;
 }
 
 // Tab configuration
@@ -38,6 +39,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
     currentAyah,
     surahName,
     isVisible = true,
+    embedded = false,
 }) => {
     const { arabicFont } = useSettingsStore();
     const {
@@ -237,6 +239,8 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                 return null;
         }
     };
+
+    if (embedded) return <div className="reader-embedded-content">{renderContent()}</div>;
 
     return (
         <div

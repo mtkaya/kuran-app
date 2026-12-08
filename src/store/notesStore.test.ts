@@ -38,19 +38,23 @@ describe('notes recovery', () => {
         expect(localStorage.getItem(BACKUP_KEY)).toBe(raw);
 
         useNotesStore.getState().addNote(1, 1, 1, 'Test', 'New note');
-        const persisted = JSON.parse(localStorage.getItem(KEY)!);
+        const persisted = JSON.parse(localStorage.getItem('kuran-app-data')!).notes;
         expect(persisted).toHaveLength(2);
         expect(persisted[0]).toEqual(note);
+        expect(localStorage.getItem(KEY)).toBe(raw);
         expect(localStorage.getItem(BACKUP_KEY)).toBe(raw);
     });
 
-    it('updates and deletes recovered notes using the original storage format', () => {
+    it('migrates recovered notes without modifying the original and never resurrects deletions', () => {
         localStorage.setItem(KEY, JSON.stringify([note, {}]));
         useNotesStore.getState().loadNotes();
         useNotesStore.getState().updateNote(note.id, 'Edited note');
-        expect(JSON.parse(localStorage.getItem(KEY)!)[0].content).toBe('Edited note');
+        expect(JSON.parse(localStorage.getItem('kuran-app-data')!).notes[0].content).toBe('Edited note');
         useNotesStore.getState().deleteNote(note.id);
-        expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([]);
+        expect(JSON.parse(localStorage.getItem('kuran-app-data')!).notes).toEqual([]);
+        expect(JSON.parse(localStorage.getItem(KEY)!)).toEqual([note, {}]);
+        useNotesStore.getState().loadNotes();
+        expect(useNotesStore.getState().notes).toEqual([]);
     });
 
     it('preserves the existing recovery backup on subsequent reads', () => {

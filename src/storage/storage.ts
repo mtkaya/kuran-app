@@ -4,12 +4,13 @@ import { StorageSchema, DEFAULT_STORAGE, DEFAULT_SETTINGS, Bookmark, Note, Readi
 const STORAGE_KEY = 'kuran-app-data';
 const NOTES_STORAGE_KEY = 'kuran-app-notes';
 export const NOTES_CORRUPT_BACKUP_KEY = 'kuran-app-notes-corrupt';
+export const PRE_RESTORE_BACKUP_KEY = 'kuran-app-before-restore';
 // One-slot backup of an unreadable payload, kept so recovery can never
 // destroy user data beyond retrieval
 export const CORRUPT_BACKUP_KEY = 'kuran-app-data-corrupt';
 
 // Validation helper functions
-function isValidBookmark(obj: unknown): obj is Bookmark {
+export function isValidBookmark(obj: unknown): obj is Bookmark {
     if (!obj || typeof obj !== 'object') return false;
     const b = obj as Record<string, unknown>;
     return (
@@ -21,7 +22,7 @@ function isValidBookmark(obj: unknown): obj is Bookmark {
     );
 }
 
-function isValidNote(obj: unknown): obj is Note {
+export function isValidNote(obj: unknown): obj is Note {
     if (!obj || typeof obj !== 'object') return false;
     const n = obj as Record<string, unknown>;
     return (
@@ -36,7 +37,7 @@ function isValidNote(obj: unknown): obj is Note {
     );
 }
 
-function isValidReadingPosition(obj: unknown): obj is ReadingPosition {
+export function isValidReadingPosition(obj: unknown): obj is ReadingPosition {
     if (!obj || typeof obj !== 'object') return false;
     const p = obj as Record<string, unknown>;
     return (
@@ -52,7 +53,7 @@ const READING_MODES: ReadonlyArray<UserSettings['readingMode']> = ['normal', 'mu
 // Field-by-field settings recovery: every valid field survives, everything
 // else falls back to its default. Also migrates the legacy v1 `mushafMode`
 // flag to the v2 `readingMode` enum.
-function sanitizeSettings(obj: unknown): UserSettings {
+export function sanitizeSettings(obj: unknown): UserSettings {
     const s = (obj && typeof obj === 'object' ? obj : {}) as Record<string, unknown>;
     const legacyDigital = s.mushafMode === true;
     return {
@@ -78,6 +79,7 @@ function freshDefaults(): StorageSchema {
         bookmarks: [],
         notes: [],
         lastRead: null,
+        readingMarker: null,
     };
 }
 
@@ -91,9 +93,8 @@ function backupCorruptPayload(raw: string, key = CORRUPT_BACKUP_KEY): void {
     }
 }
 
-// Notes have always lived in their own key. Keep that format compatible while
-// applying the same per-entry recovery as the rest of the storage layer.
-export function getNotes(): Note[] {
+// Recover the old notes key without changing it; v3 writes are canonical.
+function getLegacyNotes(): Note[] {
     let raw: string | null;
     try {
         raw = localStorage.getItem(NOTES_STORAGE_KEY);
@@ -120,11 +121,13 @@ export function getNotes(): Note[] {
 }
 
 export function saveNotes(notes: Note[]): void {
-    try {
-        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
-    } catch (error) {
-        console.error('Error saving notes:', error);
-    }
+    const data = loadStorage();
+    data.notes = notes;
+    saveStorage(data);
+}
+
+export function getNotes(): Note[] {
+    return loadStorage().notes;
 }
 
 // Load data from localStorage. Recovery is per-field: one corrupt bookmark
@@ -137,38 +140,82 @@ function loadStorage(): StorageSchema {
     } catch {
         return freshDefaults();
     }
-    if (!raw) return freshDefaults();
+    if (!raw) return { ...freshDefaults(), notes: getLegacyNotes() };
 
     let parsed: unknown;
     try {
         parsed = JSON.parse(raw);
     } catch {
         backupCorruptPayload(raw);
-        return freshDefaults();
+        return { ...freshDefaults(), notes: getLegacyNotes() };
     }
     if (!parsed || typeof parsed !== 'object') {
         backupCorruptPayload(raw);
-        return freshDefaults();
+        return { ...freshDefaults(), notes: getLegacyNotes() };
     }
 
     const data = parsed as Record<string, unknown>;
+    if (data.version === 3 && !Array.isArray(data.notes)) {
+        backupCorruptPayload(raw);
+    }
     const bookmarks = Array.isArray(data.bookmarks) ? data.bookmarks.filter(isValidBookmark) : [];
-    const notes = Array.isArray(data.notes) ? data.notes.filter(isValidNote) : [];
+    const embeddedNotes = Array.isArray(data.notes) ? data.notes.filter(isValidNote) : [];
+    // v1/v2 saved notes separately. The original key remains untouched for
+    // recovery; once v3 is persisted its notes array is authoritative.
+    const notes = data.version === 3
+        ? embeddedNotes
+        : mergeNotes(embeddedNotes, getLegacyNotes());
 
     const droppedEntries =
         (Array.isArray(data.bookmarks) ? data.bookmarks.length - bookmarks.length : 0) +
-        (Array.isArray(data.notes) ? data.notes.length - notes.length : 0);
+        (Array.isArray(data.notes) ? data.notes.length - embeddedNotes.length : 0);
     if (droppedEntries > 0) {
         backupCorruptPayload(raw);
     }
 
+    const position = isValidReadingPosition(data.lastRead) ? data.lastRead : null;
+    const settings = sanitizeSettings(data.settings);
+    const withMode = (value: ReadingPosition) => ({ ...value,
+        readingMode: value.readingMode ?? (value.markerX !== undefined || value.markerY !== undefined ? 'mushaf' as const : settings.readingMode),
+        mushafEdition: value.mushafEdition ?? settings.mushafEdition,
+    });
+    const legacyMarker = data.version !== 3 && position &&
+        (position.manual === true || position.markerX !== undefined || position.markerY !== undefined)
+        ? position : null;
     return {
         version: DEFAULT_STORAGE.version,
-        settings: sanitizeSettings(data.settings),
+        settings,
         bookmarks,
         notes,
-        lastRead: isValidReadingPosition(data.lastRead) ? data.lastRead : null,
+        lastRead: position ? asAutomaticPosition(withMode(position)) : null,
+        readingMarker: isValidReadingPosition(data.readingMarker)
+            ? { ...withMode(data.readingMarker), manual: true } : legacyMarker ? { ...withMode(legacyMarker), manual: true } : null,
     };
+}
+
+function mergeNotes(first: Note[], second: Note[]): Note[] {
+    const notes = new Map(first.map(note => [note.id, note]));
+    for (const note of second) {
+        const previous = notes.get(note.id);
+        if (!previous || note.updatedAt > previous.updatedAt) notes.set(note.id, note);
+    }
+    return [...notes.values()];
+}
+
+export function asAutomaticPosition(position: ReadingPosition): ReadingPosition {
+    const { manual: _manual, markerX: _x, markerY: _y, ...automatic } = position;
+    return automatic;
+}
+
+export function getPersonalData(): StorageSchema {
+    return loadStorage();
+}
+
+// Restores are a single authoritative write. If either the recovery snapshot
+// or the new state cannot be saved, throw so the UI cannot claim success.
+export function restorePersonalData(data: StorageSchema): void {
+    localStorage.setItem(PRE_RESTORE_BACKUP_KEY, JSON.stringify(loadStorage()));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
 // Save data to localStorage
@@ -209,11 +256,22 @@ export function getLastRead(): ReadingPosition | null {
 
 export function saveLastRead(position: ReadingPosition | null): void {
     const data = loadStorage();
-    data.lastRead = position;
+    data.lastRead = position ? asAutomaticPosition(position) : null;
+    saveStorage(data);
+}
+
+export function getReadingMarker(): ReadingPosition | null {
+    return loadStorage().readingMarker;
+}
+
+export function saveReadingMarker(position: ReadingPosition | null): void {
+    const data = loadStorage();
+    data.readingMarker = position ? { ...position, manual: true } : null;
     saveStorage(data);
 }
 
 // Clear all data
 export function clearAllData(): void {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(NOTES_STORAGE_KEY);
 }

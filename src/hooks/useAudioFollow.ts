@@ -5,9 +5,10 @@ import { useCallback, useEffect, useState } from 'react';
 export function useAudioFollow(
     audioPage: number | null,
     isPlaying: boolean,
-    onFollowPage: (page: number) => void
+    onFollowPage: (page: number) => void,
+    initiallyFollowing = true
 ) {
-    const [isFollowing, setIsFollowing] = useState(true);
+    const [isFollowing, setIsFollowing] = useState(initiallyFollowing);
     const stopFollowing = useCallback(() => setIsFollowing(false), []);
 
     useEffect(() => {

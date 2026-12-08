@@ -1,6 +1,6 @@
 // Storage recovery tests: a single corrupt record must never wipe the rest
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getBookmarks, getSettings, getLastRead, saveSettings, CORRUPT_BACKUP_KEY } from './storage';
+import { getBookmarks, getSettings, getLastRead, getReadingMarker, saveSettings, CORRUPT_BACKUP_KEY } from './storage';
 import { DEFAULT_SETTINGS } from './types';
 
 const KEY = 'kuran-app-data';
@@ -9,6 +9,15 @@ const validBookmark = { surahId: 2, ayahId: 10, surahName: 'Bakara', ayahNumber:
 const validPosition = { surahId: 2, ayahId: 0, ayahNumber: 5, surahName: 'Bakara', page: 50, manual: true };
 
 describe('storage recovery', () => {
+    it('backs up malformed canonical v3 notes without resurrecting stale legacy notes', () => {
+        const raw = JSON.stringify({ version: 3, settings: DEFAULT_SETTINGS, notes: { broken: true }, bookmarks: [validBookmark], lastRead: null });
+        localStorage.setItem(KEY, raw);
+        localStorage.setItem('kuran-app-notes', JSON.stringify([{ id: 'old', surahId: 1, ayahId: 1, ayahNumber: 1, surahName: 'Test', content: 'old', createdAt: 1, updatedAt: 1 }]));
+        expect(getBookmarks()).toEqual([validBookmark]);
+        saveSettings(DEFAULT_SETTINGS);
+        expect(localStorage.getItem(CORRUPT_BACKUP_KEY)).toBe(raw);
+        expect(JSON.parse(localStorage.getItem(KEY)!).notes).toEqual([]);
+    });
     beforeEach(() => {
         localStorage.clear();
     });
@@ -24,7 +33,9 @@ describe('storage recovery', () => {
 
         expect(getBookmarks()).toEqual([validBookmark]);
         expect(getSettings().theme).toBe('dark');
-        expect(getLastRead()).toMatchObject({ surahId: 2, page: 50, manual: true });
+        expect(getLastRead()).toMatchObject({ surahId: 2, page: 50 });
+        expect(getLastRead()).not.toHaveProperty('manual');
+        expect(getReadingMarker()).toMatchObject({ surahId: 2, page: 50, manual: true });
     });
 
     it('does not wipe other fields when settings are corrupt', () => {
@@ -85,7 +96,9 @@ describe('storage recovery', () => {
 
         const persisted = JSON.parse(localStorage.getItem(KEY)!);
         expect(persisted.bookmarks).toEqual([validBookmark]);
-        expect(persisted.lastRead).toMatchObject({ page: 50, manual: true });
+        expect(persisted.lastRead).toMatchObject({ page: 50 });
+        expect(persisted.lastRead).not.toHaveProperty('manual');
+        expect(persisted.readingMarker).toMatchObject({ page: 50, manual: true });
         expect(persisted.settings.theme).toBe('dark');
     });
 

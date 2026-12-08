@@ -13,13 +13,15 @@ import { getPageFirstAyah } from '../data/pageMapping';
 import { getJuzForAyah } from '../data/juzData';
 import { useQuranData } from '../hooks/useQuranData';
 import { useLanguage } from '../context/LanguageContext';
-import { canAutoSavePosition } from '../utils/mushafPosition';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { useAudioFollow } from '../hooks/useAudioFollow';
 import { AudioFollowButton } from './AudioFollowButton';
 
 interface MushafImageViewProps {
     surahId: number;
     initialAyah?: number;
+    initialPage?: number;
+    followAudioInitially?: boolean;
     onOpenSettings?: () => void;
 }
 
@@ -28,8 +30,8 @@ const MAX_ZOOM = 3;
 const ZOOM_STEP = 0.25;
 const LONG_PRESS_DURATION = 600; // ms
 
-export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initialAyah, onOpenSettings }) => {
-    const [currentPage, setCurrentPage] = useState(() => getPageForAyah(surahId, initialAyah || 1));
+export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initialAyah, initialPage, followAudioInitially = true, onOpenSettings }) => {
+    const [currentPage, setCurrentPage] = useState(() => initialPage ?? getPageForAyah(surahId, initialAyah || 1));
     const [isLoading, setIsLoading] = useState(true);
     const [imageError, setImageError] = useState(false);
 
@@ -46,11 +48,11 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const [isNavigatorOpen, setIsNavigatorOpen] = useState(false);
 
     // Marker position state (percentage based)
-    const [markerPosition, setMarkerPosition] = useState<{ x: number; y: number } | null>(null);
     const [showMarkerFeedback, setShowMarkerFeedback] = useState(false);
 
     // Context for data
     const { currentLanguage } = useLanguage();
+    const strings = getReadingCenterStrings(currentLanguage);
     const { quranData } = useQuranData(currentLanguage);
 
     // Orientation detection
@@ -61,31 +63,27 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const imageRef = useRef<HTMLImageElement>(null);
     const lastTouchDistance = useRef<number>(0);
     const longPressTimer = useRef<NodeJS.Timeout | null>(null);
+    const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const longPressPosition = useRef<{ x: number; y: number } | null>(null);
+    const showFeedback = useCallback(() => {
+        if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+        setShowMarkerFeedback(true);
+        feedbackTimer.current = setTimeout(() => setShowMarkerFeedback(false), 1500);
+    }, []);
+    useEffect(() => () => {
+        if (longPressTimer.current) clearTimeout(longPressTimer.current);
+        if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
+    }, [currentPage]);
 
     const { currentSurahId, currentAyahNumber, isPlaying } = useAudioStore();
     const { mushafEdition, setMushafEdition } = useSettingsStore();
-    const { lastRead, setLastRead } = useReadingStore();
+    const { readingMarker, setLastRead, setReadingMarker } = useReadingStore();
     const currentEdition = getMushafEdition(mushafEdition) || MUSHAF_EDITIONS[0];
 
-    // Track initial last read page and marker position (captured once on mount)
-    const [initialLastReadPage, setInitialLastReadPage] = useState<number | null>(null);
-    const [initialMarkerPosition, setInitialMarkerPosition] = useState<{ x: number; y: number } | null>(null);
-
-    // Capture the initial last read page and marker position on first render
-    useEffect(() => {
-        if (initialLastReadPage === null && lastRead?.page) {
-            setInitialLastReadPage(lastRead.page);
-            // Also capture initial marker position if available
-            if (lastRead.markerX !== undefined && lastRead.markerY !== undefined) {
-                setInitialMarkerPosition({ x: lastRead.markerX, y: lastRead.markerY });
-                setMarkerPosition({ x: lastRead.markerX, y: lastRead.markerY });
-            }
-        }
-    }, [lastRead, initialLastReadPage]);
-
-    // Check if current page is the initial last read page (only show ribbon once, on that specific page)
-    const isLastReadPage = initialLastReadPage !== null && initialLastReadPage === currentPage;
+    const isLastReadPage = readingMarker?.page === currentPage &&
+        readingMarker.readingMode === 'mushaf' && readingMarker.mushafEdition === mushafEdition;
+    const markerPosition = isLastReadPage && readingMarker?.markerX !== undefined && readingMarker.markerY !== undefined
+        ? { x: readingMarker.markerX, y: readingMarker.markerY } : null;
 
     // Auto-enable dual page mode in landscape on tablets/desktop
     useEffect(() => {
@@ -104,10 +102,8 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const displayRightPage = Math.max(1, Math.min(PAGE_COUNT, rightPage));
     const displayLeftPage = Math.min(PAGE_COUNT, leftPage);
 
-    // Save last read position when page changes — unless the user placed a
-    // manual mark, which acts like a physical ribbon and must survive flips
+    // Automatic progress never moves the independent fixed marker.
     useEffect(() => {
-        if (!canAutoSavePosition(useReadingStore.getState().lastRead)) return;
         const pageInfo = getPageFirstAyah(currentPage);
         if (pageInfo) {
             const surah = quranData.find(s => s.id === pageInfo.surah);
@@ -118,14 +114,16 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                     ayahNumber: pageInfo.ayah,
                     surahName: surah.name_turkish,
                     page: currentPage,
+                    readingMode: 'mushaf',
+                    mushafEdition,
                 });
             }
         }
-    }, [currentPage, quranData, setLastRead]);
+    }, [currentPage, quranData, setLastRead, mushafEdition]);
 
     const audioPage = currentSurahId && currentAyahNumber
         ? getPageForAyah(currentSurahId, currentAyahNumber) : null;
-    const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying, setCurrentPage);
+    const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying, setCurrentPage, followAudioInitially);
 
     // Reset loading state and zoom when page changes
     useEffect(() => {
@@ -218,15 +216,14 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
             longPressTimer.current = setTimeout(() => {
                 if (longPressPosition.current && zoom === 1) {
                     // Long press triggered - place marker
-                    setMarkerPosition(longPressPosition.current);
-                    setShowMarkerFeedback(true);
+                    showFeedback();
 
                     // Save marker position to storage
                     const pageInfo = getPageFirstAyah(currentPage);
                     if (pageInfo) {
                         const surah = quranData.find(s => s.id === pageInfo.surah);
                         if (surah) {
-                            setLastRead({
+                            setReadingMarker({
                                 surahId: pageInfo.surah,
                                 ayahId: 0,
                                 ayahNumber: pageInfo.ayah,
@@ -235,6 +232,8 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                                 markerX: longPressPosition.current.x,
                                 markerY: longPressPosition.current.y,
                                 manual: true,
+                                readingMode: 'mushaf',
+                                mushafEdition,
                             });
                         }
                     }
@@ -244,8 +243,6 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         navigator.vibrate(50);
                     }
 
-                    // Hide feedback after animation
-                    setTimeout(() => setShowMarkerFeedback(false), 1500);
                 }
             }, LONG_PRESS_DURATION);
 
@@ -258,7 +255,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                 });
             }
         }
-    }, [zoom, position, currentPage, quranData, setLastRead]);
+    }, [zoom, position, currentPage, quranData, setReadingMarker, mushafEdition, showFeedback]);
 
     const handleTouchMove = useCallback((e: React.TouchEvent) => {
         // Cancel long press on move
@@ -406,7 +403,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                                 const surah = quranData.find(s => s.id === pageInfo.surah);
                                 if (surah) {
                                     // Save current position as last read
-                                    setLastRead({
+                                    setReadingMarker({
                                         surahId: pageInfo.surah,
                                         ayahId: 0,
                                         ayahNumber: pageInfo.ayah,
@@ -414,17 +411,12 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                                         page: currentPage,
                                         markerX: markerPosition?.x,
                                         markerY: markerPosition?.y,
+                                        readingMode: 'mushaf',
+                                        mushafEdition,
                                     });
 
-                                    // Update initial values so ribbon shows immediately
-                                    setInitialLastReadPage(currentPage);
-                                    if (markerPosition) {
-                                        setInitialMarkerPosition(markerPosition);
-                                    }
-
                                     // Show feedback
-                                    setShowMarkerFeedback(true);
-                                    setTimeout(() => setShowMarkerFeedback(false), 1500);
+                                    showFeedback();
 
                                     // Haptic feedback
                                     if (navigator.vibrate) {
@@ -437,7 +429,8 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                             ? 'bg-red-500 text-white hover:bg-red-600'
                             : 'bg-black/40 text-white hover:bg-black/60'
                             }`}
-                        title="Son okunan yeri kaydet"
+                        title={strings.pinHere}
+                        aria-label={strings.pinHere}
                     >
                         <Flag className={`w-6 h-6 ${isLastReadPage ? 'fill-white' : ''}`} />
                     </button>
@@ -591,9 +584,9 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         className="absolute z-30 pointer-events-none animate-in fade-in slide-in-from-top duration-500"
                         style={{
                             // Use custom marker position if available, otherwise default to top-right
-                            ...(markerPosition || initialMarkerPosition ? {
-                                left: `${(markerPosition || initialMarkerPosition)!.x}%`,
-                                top: `${(markerPosition || initialMarkerPosition)!.y}%`,
+                            ...(markerPosition ? {
+                                left: `${markerPosition.x}%`,
+                                top: `${markerPosition.y}%`,
                                 transform: 'translate(-50%, -100%)'
                             } : {
                                 // Clear the header: it is z-50 over this z-30
@@ -612,7 +605,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                             <div className="bg-gradient-to-b from-red-500 to-red-600 text-white px-3 py-2 rounded-t-lg shadow-lg border-l-2 border-r-2 border-t-2 border-red-400/50">
                                 <div className="flex items-center gap-1.5">
                                     <Flag className="w-3.5 h-3.5 fill-white" />
-                                    <span className="text-[10px] font-bold tracking-wide">SON OKUNAN</span>
+                                    <span className="text-[10px] font-bold tracking-wide">{strings.fixedMarker}</span>
                                 </div>
                             </div>
                             {/* Ribbon tail */}

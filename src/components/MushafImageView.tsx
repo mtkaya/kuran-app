@@ -14,6 +14,8 @@ import { getJuzForAyah } from '../data/juzData';
 import { useQuranData } from '../hooks/useQuranData';
 import { useLanguage } from '../context/LanguageContext';
 import { canAutoSavePosition } from '../utils/mushafPosition';
+import { useAudioFollow } from '../hooks/useAudioFollow';
+import { AudioFollowButton } from './AudioFollowButton';
 
 interface MushafImageViewProps {
     surahId: number;
@@ -121,15 +123,9 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
         }
     }, [currentPage, quranData, setLastRead]);
 
-    // Sync page with audio playback
-    useEffect(() => {
-        if (isPlaying && currentSurahId && currentAyahNumber) {
-            const targetPage = getPageForAyah(currentSurahId, currentAyahNumber);
-            if (targetPage !== currentPage) {
-                setCurrentPage(targetPage);
-            }
-        }
-    }, [currentSurahId, currentAyahNumber, isPlaying, currentPage]);
+    const audioPage = currentSurahId && currentAyahNumber
+        ? getPageForAyah(currentSurahId, currentAyahNumber) : null;
+    const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying, setCurrentPage);
 
     // Reset loading state and zoom when page changes
     useEffect(() => {
@@ -311,6 +307,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const goToPrevPage = () => {
         const step = isDualPageMode ? 2 : 1;
         if (currentPage > 1) {
+            stopFollowing();
             setCurrentPage(Math.max(1, currentPage - step));
         }
     };
@@ -318,6 +315,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const goToNextPage = () => {
         const step = isDualPageMode ? 2 : 1;
         if (currentPage < PAGE_COUNT) {
+            stopFollowing();
             setCurrentPage(Math.min(PAGE_COUNT, currentPage + step));
         }
     };
@@ -349,6 +347,12 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
 
     return (
         <div className="flex flex-col h-full bg-background relative">
+            <div
+                className={`absolute left-4 z-50 ${showControls ? '' : 'hidden'}`}
+                style={{ top: 'calc(env(safe-area-inset-top, 0px) + 6rem)' }}
+            >
+                <AudioFollowButton isFollowing={isFollowing} onToggle={() => setIsFollowing(value => !value)} />
+            </div>
             {/* Floating Toggle Button - Always visible when controls hidden */}
             {/* Floating Toggle Button removed - Use tap to toggle */}
 
@@ -504,6 +508,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                 onClose={() => setIsNavigatorOpen(false)}
                 currentPage={currentPage}
                 onPageChange={(page) => {
+                    stopFollowing();
                     setCurrentPage(page);
                     // Also close controls after navigating
                     setShowControls(false);

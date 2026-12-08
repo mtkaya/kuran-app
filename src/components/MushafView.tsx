@@ -10,12 +10,15 @@ import { resolveInitialPage } from '../utils/mushafPosition';
 import { useLanguage } from '../context/LanguageContext';
 import { useQuranData } from '../hooks/useQuranData';
 import { getUIStrings } from '../i18n/strings';
+import { useAudioFollow } from '../hooks/useAudioFollow';
+import { AudioFollowButton } from './AudioFollowButton';
+import { Ayah } from '../types';
 
 interface MushafViewProps {
     surahId: number;
     initialAyahId?: number;
     onPageChange?: (page: number) => void;
-    onAyahSelect?: (ayah: any) => void;
+    onAyahSelect?: (ayah: Ayah) => void;
 }
 
 export const MushafView: React.FC<MushafViewProps> = ({ surahId, onPageChange, onAyahSelect }) => {
@@ -23,16 +26,16 @@ export const MushafView: React.FC<MushafViewProps> = ({ surahId, onPageChange, o
         currentAyahId,
         currentSurahId,
         currentAyahNumber,
+        isPlaying,
         play,
     } = useAudioStore();
 
     const { currentLanguage } = useLanguage();
 
     // State
-    const [currentPage, setCurrentPage] = useState<number>(1);
-
-    // Page Content State for translation panel
-    const [pageAyahs, setPageAyahs] = useState<any[]>([]);
+    const [currentPage, setCurrentPage] = useState(() =>
+        resolveInitialPage(surahId, useReadingStore.getState().lastRead, getPageForAyah(surahId, 1))
+    );
 
     // Get full Quran data for lookups
     const { quranData } = useQuranData(currentLanguage);
@@ -47,45 +50,24 @@ export const MushafView: React.FC<MushafViewProps> = ({ surahId, onPageChange, o
         }
     }, [surahId]);
 
-    // Sync with Audio
-    useEffect(() => {
-        if (currentSurahId && currentAyahNumber) {
-            const surah = quranData.find(s => s.id === currentSurahId);
-            const ayah = surah?.ayahs.find(a => a.ayah_number === currentAyahNumber);
-
-            if (ayah?.page && ayah.page !== currentPage) {
-                setCurrentPage(ayah.page);
-            }
-        }
-    }, [currentSurahId, currentAyahNumber, quranData, currentPage]);
+    const audioPage = quranData.find(s => s.id === currentSurahId)
+        ?.ayahs.find(a => a.ayah_number === currentAyahNumber)?.page ?? null;
+    const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying, setCurrentPage);
 
     // Handle page change from MushafTextView
     const handlePageChange = (page: number) => {
         setCurrentPage(page);
         onPageChange?.(page);
-
-        // Load translations for this page
-        loadPageTranslations(page);
     };
 
-    // Load translations for page
-    const loadPageTranslations = async (page: number) => {
-        // Try to get ayahs for this page from our local data
-        const ayahs: any[] = [];
-        for (const surah of quranData) {
-            const surahAyahs = surah.ayahs.filter(a => a.page === page);
-            ayahs.push(...surahAyahs);
-        }
-        setPageAyahs(ayahs);
-    };
-
-    useEffect(() => {
-        loadPageTranslations(currentPage);
+    const pageAyahs = useMemo(() => {
+        return quranData.flatMap(surah => surah.ayahs.filter(ayah => ayah.page === currentPage));
     }, [currentPage, quranData]);
 
-    const handleAyahClick = (ayah: any) => {
+    const handleAyahClick = (ayah: Ayah) => {
         const surah = quranData.find(s => s.id === ayah.surah_id);
         if (surah) {
+            setIsFollowing(true);
             play(ayah.surah_id, ayah.id, ayah.ayah_number, surah.name_turkish, surah.verse_count);
         }
         // Notify parent about ayah selection for ContentPanel
@@ -112,11 +94,16 @@ export const MushafView: React.FC<MushafViewProps> = ({ surahId, onPageChange, o
                 </Link>
             </div>
 
+            <div>
+                <AudioFollowButton isFollowing={isFollowing} onToggle={() => setIsFollowing(value => !value)} />
+            </div>
+
             {/* Mushaf Text View */}
             <div className="relative">
                 <MushafTextView
                     initialPage={currentPage}
                     onPageChange={handlePageChange}
+                    onManualPageChange={stopFollowing}
                 />
             </div>
 

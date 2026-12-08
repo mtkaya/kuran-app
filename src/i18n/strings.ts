@@ -117,10 +117,12 @@ interface UIStrings {
     sources: string;
     sourceTransliteration: string;
     sourceTransliterationConvention: string;
+    followAudio: string;
 }
 
 const translations: Record<LanguageCode, UIStrings> = {
     tr: {
+        followAudio: 'Sesi takip et',
         appTitle: "Kur'an-ı Kerim",
         appSubtitle: 'İndeksli Kuran Meali',
         searchPlaceholder: 'Sure ara...',
@@ -228,6 +230,7 @@ const translations: Record<LanguageCode, UIStrings> = {
         sourceTransliterationConvention: 'Latin yazım geleneği:',
     },
     en: {
+        followAudio: 'Follow audio',
         appTitle: 'Holy Quran',
         appSubtitle: 'Indexed Quran Translation',
         searchPlaceholder: 'Search surah...',
@@ -335,6 +338,7 @@ const translations: Record<LanguageCode, UIStrings> = {
         sourceTransliterationConvention: 'Latin spelling convention:',
     },
     de: {
+        followAudio: 'Audio folgen',
         appTitle: 'Koran App',
         appSubtitle: 'Indizierte Koran-Übersetzung',
         searchPlaceholder: 'Sure suchen...',
@@ -442,6 +446,7 @@ const translations: Record<LanguageCode, UIStrings> = {
         sourceTransliterationConvention: 'Lateinische Schreibkonvention:',
     },
     fr: {
+        followAudio: 'Suivre la récitation',
         appTitle: 'Coran App',
         appSubtitle: 'Traduction du Coran indexée',
         searchPlaceholder: 'Rechercher une sourate...',
@@ -549,6 +554,7 @@ const translations: Record<LanguageCode, UIStrings> = {
         sourceTransliterationConvention: 'Convention orthographique latine :',
     },
     zh: {
+        followAudio: '跟随诵读',
         appTitle: '古兰经应用',
         appSubtitle: '索引古兰经翻译',
         searchPlaceholder: '搜索章节...',
@@ -656,6 +662,7 @@ const translations: Record<LanguageCode, UIStrings> = {
         sourceTransliterationConvention: '拉丁拼写规范：',
     },
     ar: {
+        followAudio: 'متابعة التلاوة',
         appTitle: 'تطبيق القرآن',
         appSubtitle: 'ترجمة القرآن المفهرسة',
         searchPlaceholder: 'بحث عن سورة...',
@@ -763,6 +770,7 @@ const translations: Record<LanguageCode, UIStrings> = {
         sourceTransliterationConvention: 'قواعد الكتابة اللاتينية:',
     },
     id: {
+        followAudio: 'Ikuti audio',
         appTitle: 'Al-Quran',
         appSubtitle: 'Terjemahan Al-Quran',
         searchPlaceholder: 'Cari surah...',
@@ -870,6 +878,7 @@ const translations: Record<LanguageCode, UIStrings> = {
         sourceTransliterationConvention: 'Konvensi ejaan Latin:',
     },
     ur: {
+        followAudio: 'تلاوت کی پیروی کریں',
         appTitle: 'قرآن کریم',
         appSubtitle: 'قرآن ترجمہ',
         searchPlaceholder: 'سورہ تلاش کریں...',
@@ -977,6 +986,7 @@ const translations: Record<LanguageCode, UIStrings> = {
         sourceTransliterationConvention: 'لاطینی املا کا اصول:',
     },
     bn: {
+        followAudio: 'তিলাওয়াত অনুসরণ করুন',
         appTitle: 'পবিত্র কুরআন',
         appSubtitle: 'কুরআন অনুবাদ',
         searchPlaceholder: 'সূরা খুঁজুন...',

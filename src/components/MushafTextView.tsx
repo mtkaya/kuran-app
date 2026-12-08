@@ -13,11 +13,13 @@ import { arabicFontStack } from '../utils/arabicFont';
 interface MushafTextViewProps {
     initialPage?: number;
     onPageChange?: (page: number) => void;
+    onManualPageChange?: () => void;
 }
 
 export const MushafTextView: React.FC<MushafTextViewProps> = ({
     initialPage = 1,
     onPageChange,
+    onManualPageChange,
 }) => {
     const [currentPage, setCurrentPage] = useState(initialPage);
     const [pageData, setPageData] = useState<MushafPageData | null>(null);
@@ -154,12 +156,14 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
     // Navigation handlers
     const goToNextPage = () => {
         if (currentPage < 604) {
+            onManualPageChange?.();
             setCurrentPage(prev => prev + 1);
         }
     };
 
     const goToPrevPage = () => {
         if (currentPage > 1) {
+            onManualPageChange?.();
             setCurrentPage(prev => prev - 1);
         }
     };

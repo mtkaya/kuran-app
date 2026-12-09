@@ -15,8 +15,9 @@ burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
 ## Kaydedilemeyen değişiklik uyarısı — 9 Aralık 2026
 
 `codex/unsaved-changes-warning`, güncel `main` (`a768a71`, PR #20 sonrası)
-üzerinden ayrı çalışma ağacında hazırlandı; PR incelemesine hazır, henüz
-main'e birleştirilmedi.
+üzerinden ayrı çalışma ağacında hazırlandı.
+[PR #21](https://github.com/mtkaya/kuran-app/pull/21) son incelemesi tamamlandı;
+uygulama kodunda ek düzeltme gerektiren birleştirme engeli bulunmadı.
 
 - Not, yer imi, ayarlar, otomatik/sabit konum ve dil tercihi yazılamazsa
   kaybolmayan bir uyarı ve **Yeniden kaydet** düğmesi gösteriliyor. Ayarlar,
@@ -34,6 +35,15 @@ main'e birleştirilmedi.
   yazı ve RTL için üretim tarayıcısı kontrolü yapıldı; fiziksel cihaz testi yok.
 - Şema/kayıt anahtarları, mevcut 15 veri JSON'u, Bakara ve kaynak/lisans
   atfı değişmedi. Yeni bağımlılık veya mağaza sürümü eklenmedi.
+- Son kontrolde temiz kurulum, 336 test ve derleme tekrar geçti. Gerçek
+  tarayıcıda not yazılıp dilin yazılamadığı ve dil yazılıp notun yazılamadığı
+  iki kısmi yeniden denemede de uyarı kaldı. Okunamayan/bozuk ana kayıtta
+  sıfır yazım doğrulandı; son düzenleme başarılı yeniden deneme ve sayfa
+  yenilemesinden sonra korundu. İndirilen yedek güncel düzenlemeyi içerirken
+  cihazdaki uyarı kaldı. 15 veri JSON'u ve Bakara ayrıca main ile karşılaştırıldı.
+- Tarayıcı kontrolündeki iki harici KFGQPC font 404'ü `src/index.css:23-24`
+  içinde main'de de bulunan isteklere ait; bu PR font tanımını değiştirmiyor.
+  Bu mevcut CDN sorunu ayrı iş olarak takip edilmeli; fiziksel cihaz testi yok.
 
 Ayrıntı ve sınırlar: [Kaydetme durumu](unsaved-changes.md).
 

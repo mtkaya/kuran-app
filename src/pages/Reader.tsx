@@ -1,4 +1,4 @@
-import { useParams, Link, useLocation } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { useQuranData } from '../hooks/useQuranData';
 import { NormalReader } from '../components/NormalReader';
 import { MushafView } from '../components/MushafView';
@@ -8,13 +8,10 @@ import { readingTarget } from '../utils/readingTarget';
 import { getPageForAyah } from '../data/pageMapping';
 import { MemorizationPanel } from '../components/MemorizationPanel';
 import { ensureTransliteration } from '../data/transliteration';
-import { ContentPanel } from '../components/ContentPanel';
-import { ArrowLeft, Settings, GraduationCap } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useMemo, useState, useEffect, useLayoutEffect } from 'react';
 import { getUIStrings } from '../i18n/strings';
 import { useReadingStore } from '../store/readingStore';
-import { useAudioStore } from '../store/audioStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { SettingsPanel } from '../components/SettingsPanel';
 import { Toast, useToast } from '../components/Toast';
@@ -28,9 +25,6 @@ export default function Reader() {
         useReadingStore.getState().lastRead), [id, location.key, location.search]);
     const [appliedNavigation, setAppliedNavigation] = useState<string | null>(null);
     const { currentLanguage } = useLanguage();
-    const currentAyahId = useAudioStore(state => state.currentAyahId);
-    const currentAyahNumber = useAudioStore(state => state.currentAyahNumber);
-    const memorization = useAudioStore(state => state.memorization);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isMemorizationOpen, setIsMemorizationOpen] = useState(false);
     // Bumped when the transliteration corpus finishes loading, so the ayah
@@ -109,122 +103,31 @@ export default function Reader() {
         </div>
     );
 
-    return (
-        <div className={`min-h-screen bg-background ${readingMode === 'mushaf' ? 'pb-0' : 'pb-32'}`}>
-            {/* Responsive Header */}
-            {/* Responsive Header - Hidden in Mushaf Mode for Immersive View */}
-            {readingMode !== 'mushaf' && (
-                <div
-                    className="sticky top-0 z-10 bg-card/95 backdrop-blur-md border-b px-4 lg:px-8 py-3 flex items-center justify-between"
-                    style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1.5rem)' }}
-                >
-                    <div className="flex items-center gap-4">
-                        <Link to="/" className="p-2 -ml-2 hover:bg-accent rounded-full text-foreground/80">
-                            <ArrowLeft className="w-6 h-6" />
-                        </Link>
-                        <div>
-                            <h1 className="font-bold text-lg lg:text-xl">{surah.name_turkish}</h1>
-                            <p className="text-xs lg:text-sm text-muted-foreground">{surah.name_arabic} • {surah.verse_count} ayet</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        {/* Desktop: Show reading mode info */}
-                        <span className="hidden lg:inline text-sm text-muted-foreground capitalize">{readingMode} Mod</span>
-                        <button
-                            onClick={() => setIsMemorizationOpen(true)}
-                            className={`p-2 lg:px-3 lg:py-2 rounded-full lg:rounded-lg flex items-center gap-2 transition-colors ${memorization
-                                ? 'bg-primary/15 text-primary'
-                                : 'hover:bg-accent text-foreground/80'
-                                }`}
-                            aria-label={ui.memorizationDrill}
-                            title={ui.memorizationDrill}
-                        >
-                            <GraduationCap className="w-5 h-5" />
-                            <span className="hidden lg:inline text-sm">{ui.memorizationDrill}</span>
-                        </button>
-                        <button
-                            onClick={() => setIsSettingsOpen(true)}
-                            className="p-2 lg:px-3 lg:py-2 hover:bg-accent rounded-full lg:rounded-lg text-foreground/80 flex items-center gap-2"
-                            aria-label={ui.settings}
-                        >
-                            <Settings className="w-5 h-5" />
-                            <span className="hidden lg:inline text-sm">Ayarlar</span>
-                        </button>
-                    </div>
-                </div>
-            )}
+    if (readingMode === 'digital') {
+        const target = surah.ayahs.find(ayah => ayah.ayah_number === initialAyah);
+        const memorizationSurah = quranData.find(item => item.id === selectedAyah?.surah_id) ?? surah;
+        return <div className="reader-theme">
+            <MushafView key={location.key + ':' + surah.id} surahId={surah.id}
+                initialPage={entryPosition?.page ?? target?.page ?? getPageForAyah(surah.id, initialAyah)}
+                initialAyahId={target?.id} followAudioInitially={!entryPosition}
+                onAyahSelect={setSelectedAyah} onOpenSettings={() => setIsSettingsOpen(true)}
+                onMemorization={ayah => { setSelectedAyah(ayah); setIsMemorizationOpen(true); }} onMessage={showToast} />
+            <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
+            <MemorizationPanel isOpen={isMemorizationOpen} onClose={() => setIsMemorizationOpen(false)}
+                surahId={memorizationSurah.id} surahName={memorizationSurah.name_turkish} totalAyahs={memorizationSurah.verse_count}
+                surahFirstAyahId={memorizationSurah.ayahs[0]?.id ?? 1} suggestedAyah={selectedAyah?.ayah_number ?? initialAyah} />
+            <Toast message={toast.message} isVisible={toast.isVisible} onHide={hideToast} />
+        </div>;
+    }
 
-            {/* Content - Responsive Layout */}
-            <div className={readingMode === 'mushaf'
-                ? 'h-[100dvh] w-full'
-                : 'max-w-2xl lg:max-w-4xl xl:max-w-5xl mx-auto px-4 lg:px-8 pb-4 pt-4 lg:pt-6'
-            }>
-                {/* Mushaf Mode - Real Page Images */}
-                {readingMode === 'mushaf' && (
-                    <div className="h-full animate-fade-in">
-                        <MushafImageView
-                            key={`${location.key}:${surah.id}`}
-                            surahId={surah.id}
-                            initialAyah={initialAyah}
-                            initialPage={entryPosition?.page ?? getPageForAyah(surah.id, initialAyah)}
-                            followAudioInitially={!entryPosition}
-                            onOpenSettings={() => setIsSettingsOpen(true)}
-                        />
-                    </div>
-                )}
-
-                {/* Digital Mode - Styled Mushaf Text */}
-                {readingMode === 'digital' && (
-                    <div className="animate-fade-in">
-                        <MushafView
-                            key={`${location.key}:${surah.id}`}
-                            surahId={surah.id}
-                            initialPage={entryPosition?.page ?? getPageForAyah(surah.id, initialAyah)}
-                            followAudioInitially={!entryPosition}
-                            initialAyahId={currentAyahId || undefined}
-                            onAyahSelect={(ayah) => setSelectedAyah(ayah)}
-                        />
-                    </div>
-                )}
-
-            </div>
-
-            {/* Settings Panel */}
-            <SettingsPanel
-                isOpen={isSettingsOpen}
-                onClose={() => setIsSettingsOpen(false)}
-            />
-
-            {/* Memorization drill setup */}
-            <MemorizationPanel
-                isOpen={isMemorizationOpen}
-                onClose={() => setIsMemorizationOpen(false)}
-                surahId={surah.id}
-                surahName={surah.name_turkish}
-                totalAyahs={surah.verse_count}
-                surahFirstAyahId={surah.ayahs[0]?.id ?? 1}
-                suggestedAyah={
-                    memorization?.fromAyah ??
-                    selectedAyah?.ayah_number ??
-                    currentAyahNumber ??
-                    initialAyah
-                }
-            />
-
-            {/* Toast */}
-            <Toast
-                message={toast.message}
-                isVisible={toast.isVisible}
-                onHide={hideToast}
-            />
-
-            {/* Content Panel - Expandable Tefsir/Meal - Hidden in Mushaf Mode */}
-            {readingMode !== 'mushaf' && (
-                <ContentPanel
-                    currentAyah={selectedAyah || (currentAyahId ? surah.ayahs.find(a => a.id === currentAyahId) || null : null)}
-                    surahName={surah.name_turkish}
-                />
-            )}
-        </div>
-    );
+    // Image Mushaf is intentionally unchanged by the digital-reader package.
+    return <div className="min-h-screen bg-background pb-0">
+        <div className="h-[100dvh] w-full"><div className="h-full animate-fade-in">
+            <MushafImageView key={location.key + ':' + surah.id} surahId={surah.id}
+                initialAyah={initialAyah} initialPage={entryPosition?.page ?? getPageForAyah(surah.id, initialAyah)}
+                followAudioInitially={!entryPosition} onOpenSettings={() => setIsSettingsOpen(true)} />
+        </div></div>
+        <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
+        <Toast message={toast.message} isVisible={toast.isVisible} onHide={hideToast} />
+    </div>;
 }

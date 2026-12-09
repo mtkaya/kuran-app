@@ -12,6 +12,8 @@
   "scripts": {
     "prayer:server": "node server/prayer-api.mjs",
     "huawei:prepare": "node scripts/prepare-huawei-watch.mjs",
+    "huawei:ios:prepare": "node scripts/prepare-huawei-ios.mjs",
+    "test:ios:prayer": "swift test --package-path ios/HuaweiPrayerCore",
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",

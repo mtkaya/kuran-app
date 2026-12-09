@@ -58,3 +58,11 @@ wearables/huawei/entry/src/main/config.json
 wearables/huawei/entry/src/main/js/default/common/wearengine.js
 wearables/huawei/entry/src/main/js/default/common/peer.js
 .cache/
+ios/Vendor/
+ios/HuaweiPrayerCore/.build/
+ios/App/App/HuaweiResources/*.local.plist
+*.p7b
+*.pfx
+*.csr
+*.hap
+wearables/huawei/signing/

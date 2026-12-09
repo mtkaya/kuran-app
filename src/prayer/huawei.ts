@@ -13,12 +13,12 @@ export interface HuaweiTransport {
 const native = registerPlugin<HuaweiTransport>('HuaweiPrayer');
 export const huaweiTransport: HuaweiTransport = {
     async availability() {
-        if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return {available:false, reason:'android-required'};
+        if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'ios') return {available:false, reason:'iphone-required'};
         try { return await native.availability(); } catch { return {available:false, reason:'configuration-required'}; }
     },
     devices: () => native.devices(),
     sync: options => native.sync(options),
-    async cancelSync() { if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') await native.cancelSync(); },
+    async cancelSync() { if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios') await native.cancelSync(); },
 };
 
 export async function syncToHuawei(transport: HuaweiTransport, deviceId: string, packet: PrayerSchedule, now = Date.now()): Promise<void> {

@@ -1,7 +1,7 @@
 import storage from '@system.storage';
 import device from '@system.device';
 import { P2pClient, Message, Builder } from '../../common/wearengine.js';
-import { PHONE_PACKAGE, PHONE_SHA256 } from '../../common/peer.js';
+import { PHONE_PACKAGE, PHONE_IDENTITY } from '../../common/peer.js';
 import { createInbox } from '../../common/inbox.js';
 import { scheduleView, clockTime, countdown } from '../../common/protocol.js';
 
@@ -11,7 +11,7 @@ export default {
   onInit() {
     this.alive = true; this.visible = false; this.ready = false; this.registered = false; this.registering = false;
     this.packet = null; this.storageError = null;
-    this.client = new P2pClient(); this.client.setPeerPkgName(PHONE_PACKAGE); this.client.setPeerFingerPrint(PHONE_SHA256);
+    this.client = new P2pClient(); this.client.setPeerPkgName(PHONE_PACKAGE); this.client.setPeerFingerPrint(PHONE_IDENTITY);
     this.inbox = createInbox(storage, text => this.send(text), (packet, error) => { if(this.alive) { this.packet = packet; this.storageError = error; this.update(); } });
     device.getInfo({success:info => { if(this.alive) this.round = info.screenShape !== 'rect'; }});
     this.inbox.load(() => { this.ready = true; if(this.visible) this.register(); });

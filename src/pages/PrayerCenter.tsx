@@ -49,7 +49,7 @@ export default function PrayerCenter({base = configuredBase(), transport}: {base
             </div>
             <section className="prayer-watch" aria-labelledby="prayer-watch-title">
                 <div className="prayer-watch-heading"><div><Watch size={23}/><h2 id="prayer-watch-title">{s.watch}</h2></div><button onClick={() => void p.connect()} disabled={!p.availability.available || p.connecting}>{p.connecting ? s.loading : s.connect}</button></div>
-                {!p.availability.available && <p className="prayer-muted">{p.availability.reason === 'android-required' ? s.android : s.configureWatch}</p>}
+                {!p.availability.available && <p className="prayer-muted">{p.availability.reason === 'iphone-required' ? s.iphone : s.configureWatch}</p>}
                 <p className="prayer-muted">{s.openWatch}</p>
                 {p.devices.length > 0 && <label className="prayer-device-select">{s.device}<select value={p.deviceId} onChange={event=>p.setDeviceId(event.target.value)}><option value="">{s.choose}</option>{p.devices.map(device=><option value={device.id} key={device.id}>{device.name}</option>)}</select></label>}
                 {p.deviceError && <p role="alert" className="prayer-error">{s.noDevices}</p>}

@@ -9,8 +9,9 @@ import { execFileSync } from 'node:child_process';
 const sdkUrl = 'https://appfile1.hicloud.com/FileServer/getFile/app/011/111/111/0000000000011111111.20220209161346.43522763262440395126943714914431%3A20471231000000%3A0001%3A8EDF4876685B8F87BCACBB9324B8D8323327254529AC2EC0D784E297D66CA9CD.zip?needInitFileName=true';
 const sha256 = '64130a347647f00d734662523b5a26daca015e87ece7d5d916f19753759a1b56';
 const sdkOnly = process.argv.includes('--sdk-only');
-const fingerprint = (process.env.HUAWEI_PHONE_SHA256 || '').replaceAll(':','').toUpperCase();
-if (!sdkOnly && !/^[A-F0-9]{64}$/.test(fingerprint)) throw new Error('Set the public HUAWEI_PHONE_SHA256 signing fingerprint first. Never use private signing keys.');
+// iOS has no signing fingerprint in Wear Engine. Both peers use this public identity,
+// not an Apple certificate hash or a secret (Huawei iOS P2P guide).
+const fingerprint = 'quran-ios-prayer-v1';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const output = join(root, 'wearables/huawei/entry/src/main/js/default/common');
 const temporary = await mkdtemp(join(tmpdir(), 'quran-wearengine-'));
@@ -30,9 +31,9 @@ try {
   const code = execFileSync('unzip', ['-p', zip, paths[0]]);
   await mkdir(output, {recursive:true}); await writeFile(join(output, 'wearengine.js'), code);
   if (!sdkOnly) {
-    await writeFile(join(output,'peer.js'), `export const PHONE_PACKAGE = 'com.arfhause.holyquran.indexed';\nexport const PHONE_SHA256 = '${fingerprint}';\n`);
+    await writeFile(join(output,'peer.js'), `export const PHONE_PACKAGE = 'com.arfhause.kuran.multilang';\nexport const PHONE_IDENTITY = '${fingerprint}';\n`);
     const config = JSON.parse(await readFile(join(root,'wearables/huawei/entry/src/main/config.template.json'),'utf8'));
-    config.module.metaData.customizeData[0].value = 'com.arfhause.holyquran.indexed:' + fingerprint;
+    config.module.metaData.customizeData[0].value = 'com.arfhause.kuran.multilang:' + fingerprint;
     await writeFile(join(root,'wearables/huawei/entry/src/main/config.json'), JSON.stringify(config,null,2) + '\n');
   }
   console.log(sdkOnly ? 'Huawei Lite Wearable SDK checksum verified; signing configuration not generated.' : 'Huawei watch SDK and public peer configuration prepared. Open the source in a DevEco API 10 Lite Wearable project.');

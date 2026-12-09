@@ -34,7 +34,7 @@ function App() {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false)
     const { readingMode, setReadingMode } = useSettingsStore()
     const location = useLocation()
-    const normalReaderRoute = readingMode === 'normal' && /^\/surah\/\d+\/?$/.test(location.pathname)
+    const compactReaderRoute = (readingMode === 'normal' || readingMode === 'digital') && /^\/surah\/\d+\/?$/.test(location.pathname)
     const [surahViewMode, setSurahViewMode] = useState<'list' | 'grid'>('list')
     const [showSplash, setShowSplash] = useState(true)
     const [showDigitalMenu, setShowDigitalMenu] = useState(false)
@@ -70,7 +70,7 @@ function App() {
 
     // Show splash screen on initial load
     if (showSplash) {
-        return <SplashScreen onComplete={handleSplashComplete} minDisplayTime={2500} />;
+        return <SplashScreen onComplete={handleSplashComplete} minDisplayTime={900} />;
     }
 
     // Data failed to load (offline, cache mismatch…): show the error and a
@@ -343,11 +343,11 @@ function App() {
                 onClose={() => setIsSettingsOpen(false)}
             />
 
-            {/* Normal reader owns its compact controls; other pages keep the global player. */}
-            {readingMode !== 'mushaf' && !normalReaderRoute && <AudioPlayer />}
+            {/* Normal and digital readers own their compact controls. */}
+            {readingMode !== 'mushaf' && !compactReaderRoute && <AudioPlayer />}
 
             {/* PWA Components */}
-            {!normalReaderRoute && <PWAInstallBanner />}
+            {!compactReaderRoute && <PWAInstallBanner />}
             <PWAUpdateBanner />
             <OfflineIndicator />
             <TutorialOverlay />

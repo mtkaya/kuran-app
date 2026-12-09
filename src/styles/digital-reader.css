@@ -1,0 +1,57 @@
+/* Approved digital Mushaf: original verse strings, no card per ayah. */
+.digital-reader { --digital-rule: hsl(var(--border) / .65); min-height: 0; }
+.digital-header { grid-template-columns: 70px minmax(0, 1fr) 92px; min-height: calc(68px + env(safe-area-inset-top, 0px)); }
+.digital-heading { min-width: 0; text-align: center; }
+.digital-heading h1 { font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
+.digital-heading button { display: inline-flex; width: 100%; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; border-radius: 6px; }
+.digital-heading small { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 11px; font-weight: 400; color: hsl(var(--muted-foreground)); }
+.digital-header-actions { display: flex; justify-content: end; }
+.digital-header-actions .reader-icon-button { min-width: 44px; }
+.digital-workspace { display: flex; flex: 1; min-height: 0; }
+.digital-scroll { flex: 1; min-height: 0; min-width: 0; overflow: auto; overflow-anchor: none; overscroll-behavior: contain; touch-action: pan-y; padding: 22px max(24px, env(safe-area-inset-right, 0px)) 32px max(24px, env(safe-area-inset-left, 0px)); }
+.digital-measure { max-width: 820px; margin-inline: auto; }
+.digital-surah-heading { margin-bottom: 26px; }
+.digital-surah-heading > p { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: hsl(var(--muted-foreground)); font-size: 11px; margin-bottom: 20px; }
+.digital-surah-heading h2 { font-family: var(--digital-arabic-font); font-size: 28px; font-weight: 400; line-height: 2; color: hsl(var(--primary)); text-align: center; padding-block: 6px; }
+.digital-passage { margin: 0; padding: 0; }
+.digital-ayah { margin: 0; padding: 0; scroll-margin-top: 20px; }
+.digital-verse-button { position: relative; display: block; width: 100%; min-height: 44px; text-align: right; border-radius: 6px; padding: 8px 5px; color: hsl(var(--foreground)); overflow-wrap: break-word; }
+.digital-verse-button:hover { background: hsl(var(--accent) / .35); }
+.digital-arabic { font-family: var(--digital-arabic-font); font-size: var(--digital-arabic-size); font-weight: 400; font-synthesis: none; line-height: 2.2; letter-spacing: normal; white-space: normal; }
+.digital-end { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; position: relative; isolation: isolate; width: 31px; height: 31px; margin: 0 8px 5px; font: 500 12px/1 system-ui; color: hsl(var(--primary)); }
+.digital-end::before, .digital-end::after { content: ''; position: absolute; inset: 3px; border: 1px solid hsl(var(--primary) / .65); border-radius: 6px; z-index: -1; }
+.digital-end::after { transform: rotate(45deg); border-color: hsl(var(--primary) / .35); }
+.digital-end.is-pinned::before { background: hsl(var(--primary) / .18); }
+.digital-ayah.is-selected .digital-verse-button { box-shadow: 2px 0 0 hsl(var(--primary) / .75); }
+.digital-ayah.is-playing .digital-verse-button { background: hsl(var(--primary) / .09); box-shadow: 2px 0 0 hsl(var(--primary)); }
+.digital-verse-indicators { display: flex; gap: 8px; justify-content: end; color: hsl(var(--primary)); padding-block: 4px; }
+.digital-ayah + .digital-ayah::before, .digital-passage + .digital-passage::before { content: ''; display: block; width: 46%; height: 1px; margin: 24px auto; background: var(--digital-rule); }
+.digital-passage + .digital-surah-heading { border-top: 1px solid var(--digital-rule); margin-top: 28px; padding-top: 20px; }
+.digital-inline-meal { margin-top: 10px; padding-bottom: 4px; }
+.digital-inline-meal > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; width: fit-content; padding: 4px; border-radius: 8px; font-size: 12px; color: hsl(var(--muted-foreground)); list-style: none; cursor: pointer; }
+.digital-inline-meal > summary::-webkit-details-marker { display: none; }
+.digital-inline-meal > summary:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+.digital-inline-meal[open] > summary svg { transform: rotate(180deg); }
+.digital-inline-meal .digital-meal { padding-top: 8px; border: 0; margin: 0; }
+.digital-inline-meal .digital-meal h3 { display: none; }
+.digital-meal { padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--digital-rule); }
+.digital-meal:last-child { border-bottom: 0; margin-bottom: 0; }
+.digital-meal h3 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 12px; font-weight: 500; color: hsl(var(--primary)); margin-bottom: 12px; }
+.digital-meal h3 > span { font-size: 11px; font-weight: 400; color: hsl(var(--muted-foreground)); }
+.digital-meal-text { font-size: var(--digital-meal-size); line-height: 1.9; overflow-wrap: anywhere; }
+.digital-source { display: inline-flex; align-items: center; min-height: 44px; color: hsl(var(--muted-foreground)); text-decoration: underline; font-size: 11px; margin-top: 6px; }
+.digital-translation-panel { display: flex; flex-direction: column; min-height: 0; flex: none; width: min(34%, 340px); min-width: 280px; overflow: hidden; padding: 28px 24px; background: hsl(var(--card) / .4); border-inline-start: 1px solid var(--digital-rule); }
+.digital-translation-panel > h2 { font-size: 16px; font-weight: 500; margin-bottom: 30px; }
+.digital-meal-scroll { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; overscroll-behavior: contain; }
+.digital-action-target { color: hsl(var(--muted-foreground)); padding-block: 8px; font-size: 13px; }
+.digital-zoom { display: flex; align-items: center; gap: 8px; padding-block: 12px; margin-block: 8px; border-block: 1px solid var(--digital-rule); }
+.digital-zoom output { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+.digital-page-form { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.digital-page-form > label { display: grid; gap: 6px; flex: 1; min-width: 100px; }
+.digital-page-form input, .digital-surah-picker select { width: 100%; min-width: 0; min-height: 44px; padding: 10px; color: hsl(var(--foreground)); background: hsl(var(--secondary)); border-radius: 8px; }
+.digital-page-form > button { min-height: 44px; padding: 8px 20px; border-radius: 8px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.digital-surah-picker { display: grid; gap: 8px; margin-top: 24px; }
+.digital-empty { padding: 40px 16px; text-align: center; color: hsl(var(--muted-foreground)); }
+@media(min-width:768px) { .digital-scroll { padding-inline: 36px; } }
+@media(min-width:1024px) and (orientation:landscape) { .digital-arabic { font-size: calc(var(--digital-arabic-size) * 1.12); } }
+@media(max-width:360px) { .digital-header { grid-template-columns: 44px minmax(0,1fr) 88px; } .digital-scroll { padding-inline: 20px; } }

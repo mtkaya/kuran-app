@@ -18,7 +18,7 @@ import {
     PersonalBackup,
     planRestore,
 } from '../storage/backup';
-import { getPersonalData, restorePersonalData, PRE_RESTORE_BACKUP_KEY } from '../storage/storage';
+import { getPersonalDataSnapshot, restorePersonalData, PRE_RESTORE_BACKUP_KEY } from '../storage/storage';
 import { exportBackupFile } from '../services/backupFile';
 import { useReadingStore } from '../store/readingStore';
 import { useNotesStore } from '../store/notesStore';
@@ -94,7 +94,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
         setMessage('');
         try {
             await exportBackupFile(
-                recovery ? createRecoveryBackup(currentLanguage) : createBackup(getPersonalData(), currentLanguage),
+                recovery ? createRecoveryBackup(currentLanguage) : createBackup(getPersonalDataSnapshot(), currentLanguage),
             );
             setMessage('exported');
         } catch (reason) {
@@ -113,7 +113,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
             // Use current data, including edits made after selecting the file.
             restorePersonalData(
                 planRestore(
-                    getPersonalData(),
+                    getPersonalDataSnapshot(),
                     backup.data,
                     mode,
                     includeSettings,

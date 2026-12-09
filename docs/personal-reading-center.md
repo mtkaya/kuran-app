@@ -81,6 +81,28 @@ düğmesi, bu kopyayı doğrulanmış yedek olarak indirmeye ve normal önizleme
 akışından geri getirmeye imkân verir. Tarayıcı verisini temizlemek yerel
 kopyayı da siler; kalıcı yedek kullanıcının sakladığı dosyadır.
 
+### Son incelemede giderilen iki güvenlik sorunu — 9 Aralık 2026
+
+Kota/izin hatasıyla diske yazılamayan kişisel değişiklikler oturum belleğinde
+bekletilir. Not düzenleme/silme, yer imi, ayarlar ve iki konum bu kapsamdadır.
+Normal okumalar/hydrate, dışa aktarma, varsayılan birleştirme ve geri yükleme
+öncesi kurtarma kopyası bekleyen değişiklikleri de görür. Sonraki başarılı
+alan yazımı tüm bekleyen alanları birlikte kaydeder; başarılı geri yükleme
+bunları ancak kanonik yazım tamamlandıktan sonra temizler.
+
+Yedekleme ve geri yükleme ayrı, hata bildiren bir anlık görüntü okuması
+kullanır. Ana kayıt veya gereken eski not anahtarı okunamıyorsa işlem durur:
+boş dosya/başarı mesajı üretilmez, geri yükleme yazım/hydrate yapmaz. Bozuk
+JSON, geçersiz koleksiyon/kayıt ve desteklenmeyen şema da sessizce kısmi
+yedeğe dönüşmez. Gerçekten bulunmayan anahtar boş kurulum sayılır; v1/v2
+geçişi ve v3'ün eski notları yeniden diriltmeme kuralı korunur. Normal alan
+yazımı da okuma hatasında varsayılanlarla mevcut kaydı ezmez.
+
+Bu mekanizma bellek içidir; depolama kotasını artırmaz. Başarılı kalıcı yazım
+veya dosyaya aktarım olmadan uygulamayı kapatmak/yenilemek bekleyen
+değişiklikleri kaybettirebilir. Çoklu sekmede eşzamanlı düzenleme için yeni
+bir uzlaştırma protokolü bu düzeltmenin kapsamına alınmadı.
+
 Web/Electron'da Blob indirmesi; native'de uygulamanın cache klasöründen
 dosya paylaşımı kullanılır. Bir günden eski geçici paylaşım dosyaları yalnız
 bu özelliğe ait `reading-backups` klasöründen temizlenir; alıcı dosyayı
@@ -95,13 +117,21 @@ iOS'ta FileTimestamp/C617.1 privacy manifesti kaynaklara eklendi.
 - Temiz `npm ci --no-audit`: başarılı. Var olan lockfile paketleri değişmedi;
   Filesystem, Share ve bunların Synapse bağımlılığı eklendi. Paket sürümü
   yükseltilmedi; lockfile kök sürümü mevcut `1.0.9` ile hizalandı.
-- `npm run test:run`: **31 dosya / 270 test**, hepsi başarılı.
+- `npm run test:run`: **32 dosya / 301 test**, hepsi başarılı. Son güvenlik
+  düzeltmesine 31 regresyon senaryosu eklendi; ilk altı arayüz senaryosu
+  düzeltme öncesi hataları yakaladı.
 - `npm run build`, `npx cap sync` ve iOS plist/proje sözdizimi kontrolü başarılı.
 - Mevcut 15 veri JSON'u güncel main ile bayt düzeyinde aynı; Bakara'nın
   286 Arapça ve 286 Türkçe kaydı ayrıca birebir karşılaştırıldı.
 - Tarayıcıda üretim derlemesinden gerçek dosya indirme/seçme, yazmayan
   önizleme, sonradan eklenen notun korunması, birleştirme, onaylı değiştirme,
   bozuk/desteklenmeyen dosya reddi ve kurtarma dosyası indirimi kontrol edildi.
+- Son güvenlik kontrolünde gerçek tarayıcıya kota ve `SecurityError` hataları
+  enjekte edildi: diskte eski not varken indirilen JSON güncel düzenlemeyi
+  içerdi. Başarısız geri yükleme belleği/ana kaydı korudu; yeniden denemede
+  boş dosyayla birleştirme ve kurtarma JSON'u düzenlemeyi korudu. Okuma
+  hatasında dışa aktarma dosya üretmedi; birleştir/değiştir sıfır yazımla
+  durdu ve önceki kurtarma kopyasını da değiştirmedi.
 - 45'teki sabit işaret korunurken otomatik konum 47'ye ilerledi. Ara kaydırma
   olaylarıyla konumun 46'ya dönmesi yeniden üretildi, düzeltildi ve testlendi.
 - Üretim önizlemesinde ayet adresinin doğrudan açılması ve yenilenmesi geçti.

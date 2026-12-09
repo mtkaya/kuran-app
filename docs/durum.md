@@ -1,6 +1,6 @@
 ---
 tags: [proje/kuran, durum]
-guncelleme: 2026-12-08
+guncelleme: 2026-12-09
 ios: "1.0.9 build 8 — gonderim bekliyor"
 android: "1.0.9 versionCode 9 — Google incelemesinde"
 ---
@@ -12,7 +12,7 @@ bitince güncellenir. Tekrar eden sürüm çıkarma tuzakları burada değil
 [CLAUDE.md](../CLAUDE.md) içinde — orası her birini gerekçesiyle tutuyor,
 burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
 
-## Kişisel okuma merkezi ve yedekleme — 8 Aralık 2026
+## Kişisel okuma merkezi ve yedekleme — 9 Aralık 2026
 
 `codex/reading-hub-backup`, güncel `main` (`0856e75`, PR #19 sonrası) üzerinden
 ayrı çalışma ağacında hazırlandı. Eski PR #17 birleştirilmedi; ilgili parçalar
@@ -27,12 +27,25 @@ güncel okuyucuya uyarlandı.
 - Doğrulanan JSON dosyası için önizleme, varsayılan birleştirme, ek onaylı
   değiştirme, isteğe bağlı ayar/dil geri yükleme ve önceki veriyi kurtarma
   dosyası olarak indirme eklendi. Dosyalar şifreli değil; internete yüklenmiyor.
-- Temiz kurulum, **31 dosya / 270 test**, üretim derlemesi, Capacitor sync ve
+- Temiz kurulum, **32 dosya / 301 test**, üretim derlemesi, Capacitor sync ve
   iOS plist/proje kontrolü başarılı. Üretim tarayıcısında gerçek indirme ve
   geri yükleme akışları doğrulandı.
 - Mevcut 15 veri JSON'u ve Bakara'nın tüm Arapça/Türkçe kayıtları main ile
   aynı. Kur'an, meal veya okunuş metni değiştirilmedi.
-- PR incelemesi için hazır; henüz main'e birleştirilmedi. Fiziksel cihaz testi,
+- [PR #20](https://github.com/mtkaya/kuran-app/pull/20) son incelemesindeki iki
+  güvenlik engeli aynı dalda giderildi. Kaydedilemeyen kişisel değişiklikler
+  oturum belleğinde tutuluyor; dışa aktarma, birleştirme ve kurtarma kopyası
+  bunları içeriyor. Başarılı yazımda tekrar kaydediliyor; başarısız geri
+  yükleme bekleyen değişiklikleri silmiyor.
+- Yedekleme/geri yükleme, okunamayan kaydı boş veri saymıyor. Ana/eski not
+  anahtarının okuma hatası işlemi durduruyor; bozuk JSON/koleksiyon veya
+  desteklenmeyen sürümden başarılı kısmi yedek üretilmiyor. Normal yazım da
+  okuma hatasında varsayılanlarla mevcut veriyi ezmiyor.
+- 31 yeni regresyon senaryosu ve üretim tarayıcısında kota/okuma hatası
+  enjeksiyonu geçti. İndirilen güncel ve kurtarma JSON'larında düzenleme
+  korundu; okuma hatasında dosya/başarı yok, geri yüklemede yazım yok.
+- Bekleyen değişiklikler kalıcı yazım/dosya yedeği tamamlanana kadar yalnız
+  bellektedir; yenileme/kapanma bu belleği korumaz. Fiziksel cihaz testi,
   native arşiv ve mağaza yayını yapılmadı.
 
 Ayrıntı, migration davranışı ve sınırlar:

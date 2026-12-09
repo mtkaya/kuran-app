@@ -9,6 +9,16 @@ export const PRE_RESTORE_BACKUP_KEY = 'kuran-app-before-restore';
 // destroy user data beyond retrieval
 export const CORRUPT_BACKUP_KEY = 'kuran-app-data-corrupt';
 
+type PersonalPatch = Partial<Omit<StorageSchema, 'version'>>;
+type ReadOptions = { strictRead?: boolean; strictData?: boolean };
+// Optimistic store edits must remain part of the current personal data when
+// persistence fails. A later successful write retries all pending fields.
+let pendingChanges: PersonalPatch = {};
+
+function unreadableData(): Error {
+    return new Error('Current personal data could not be read safely');
+}
+
 // Validation helper functions
 export function isValidBookmark(obj: unknown): obj is Bookmark {
     if (!obj || typeof obj !== 'object') return false;
@@ -94,67 +104,82 @@ function backupCorruptPayload(raw: string, key = CORRUPT_BACKUP_KEY): void {
 }
 
 // Recover the old notes key without changing it; v3 writes are canonical.
-function getLegacyNotes(): Note[] {
+function getLegacyNotes(options: ReadOptions = {}): Note[] {
     let raw: string | null;
     try {
         raw = localStorage.getItem(NOTES_STORAGE_KEY);
     } catch {
+        if (options.strictRead) throw unreadableData();
         return [];
     }
     if (raw === null) return [];
-
-    try {
-        const parsed: unknown = JSON.parse(raw);
-        if (!Array.isArray(parsed)) {
-            backupCorruptPayload(raw, NOTES_CORRUPT_BACKUP_KEY);
-            return [];
-        }
-        const notes = parsed.filter(isValidNote);
-        if (notes.length !== parsed.length) {
-            backupCorruptPayload(raw, NOTES_CORRUPT_BACKUP_KEY);
-        }
-        return notes;
-    } catch {
-        backupCorruptPayload(raw, NOTES_CORRUPT_BACKUP_KEY);
-        return [];
-    }
-}
-
-export function saveNotes(notes: Note[]): void {
-    const data = loadStorage();
-    data.notes = notes;
-    saveStorage(data);
-}
-
-export function getNotes(): Note[] {
-    return loadStorage().notes;
-}
-
-// Load data from localStorage. Recovery is per-field: one corrupt bookmark
-// must never wipe settings, notes, or the reading position, and a later
-// write must never persist that loss.
-function loadStorage(): StorageSchema {
-    let raw: string | null = null;
-    try {
-        raw = localStorage.getItem(STORAGE_KEY);
-    } catch {
-        return freshDefaults();
-    }
-    if (!raw) return { ...freshDefaults(), notes: getLegacyNotes() };
 
     let parsed: unknown;
     try {
         parsed = JSON.parse(raw);
     } catch {
-        backupCorruptPayload(raw);
-        return { ...freshDefaults(), notes: getLegacyNotes() };
+        if (options.strictData) throw unreadableData();
+        backupCorruptPayload(raw, NOTES_CORRUPT_BACKUP_KEY);
+        return [];
     }
-    if (!parsed || typeof parsed !== 'object') {
+    if (!Array.isArray(parsed)) {
+        if (options.strictData) throw unreadableData();
+        backupCorruptPayload(raw, NOTES_CORRUPT_BACKUP_KEY);
+        return [];
+    }
+    const notes = parsed.filter(isValidNote);
+    if (notes.length !== parsed.length) {
+        if (options.strictData) throw unreadableData();
+        backupCorruptPayload(raw, NOTES_CORRUPT_BACKUP_KEY);
+    }
+    return notes;
+}
+
+export function saveNotes(notes: Note[]): void {
+    savePersonalPatch({ notes });
+}
+
+export function getNotes(): Note[] {
+    return getPersonalData().notes;
+}
+
+// Load data from localStorage. Recovery is per-field: one corrupt bookmark
+// must never wipe settings, notes, or the reading position, and a later
+// write must never persist that loss.
+function loadStorage(options: ReadOptions = {}): StorageSchema {
+    let raw: string | null = null;
+    try {
+        raw = localStorage.getItem(STORAGE_KEY);
+    } catch {
+        if (options.strictRead) throw unreadableData();
+        return freshDefaults();
+    }
+    if (raw === null) return { ...freshDefaults(), notes: getLegacyNotes(options) };
+
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(raw);
+    } catch {
+        if (options.strictData) throw unreadableData();
         backupCorruptPayload(raw);
-        return { ...freshDefaults(), notes: getLegacyNotes() };
+        return { ...freshDefaults(), notes: getLegacyNotes(options) };
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        if (options.strictData) throw unreadableData();
+        backupCorruptPayload(raw);
+        return { ...freshDefaults(), notes: getLegacyNotes(options) };
     }
 
     const data = parsed as Record<string, unknown>;
+    if (options.strictData && (
+        (data.version !== undefined && ![1, 2, 3].includes(data.version as number)) ||
+        !data.settings || typeof data.settings !== 'object' || Array.isArray(data.settings) ||
+        !Array.isArray(data.bookmarks) ||
+        (data.notes !== undefined && !Array.isArray(data.notes)) ||
+        (data.version === 3 && !Array.isArray(data.notes)) ||
+        (data.lastRead != null && !isValidReadingPosition(data.lastRead)) ||
+        (data.readingMarker != null && !isValidReadingPosition(data.readingMarker))
+    )) throw unreadableData();
     if (data.version === 3 && !Array.isArray(data.notes)) {
         backupCorruptPayload(raw);
     }
@@ -164,12 +189,13 @@ function loadStorage(): StorageSchema {
     // recovery; once v3 is persisted its notes array is authoritative.
     const notes = data.version === 3
         ? embeddedNotes
-        : mergeNotes(embeddedNotes, getLegacyNotes());
+        : mergeNotes(embeddedNotes, getLegacyNotes(options));
 
     const droppedEntries =
         (Array.isArray(data.bookmarks) ? data.bookmarks.length - bookmarks.length : 0) +
         (Array.isArray(data.notes) ? data.notes.length - embeddedNotes.length : 0);
     if (droppedEntries > 0) {
+        if (options.strictData) throw unreadableData();
         backupCorruptPayload(raw);
     }
 
@@ -209,22 +235,34 @@ export function asAutomaticPosition(position: ReadingPosition): ReadingPosition 
 }
 
 export function getPersonalData(): StorageSchema {
-    return loadStorage();
+    return { ...loadStorage(), ...pendingChanges };
+}
+
+// Export and restore must distinguish missing data from an inaccessible or
+// malformed record. Never report a recovered/empty fallback as a full backup.
+export function getPersonalDataSnapshot(): StorageSchema {
+    return { ...loadStorage({ strictRead: true, strictData: true }), ...pendingChanges };
 }
 
 // Restores are a single authoritative write. If either the recovery snapshot
 // or the new state cannot be saved, throw so the UI cannot claim success.
 export function restorePersonalData(data: StorageSchema, previousLanguage?: string): void {
-    localStorage.setItem(PRE_RESTORE_BACKUP_KEY, JSON.stringify({ ...loadStorage(),
+    const previous = getPersonalDataSnapshot();
+    localStorage.setItem(PRE_RESTORE_BACKUP_KEY, JSON.stringify({ ...previous,
         ...(previousLanguage ? { backupLanguage: previousLanguage } : {}),
     }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    pendingChanges = {};
 }
 
-// Save data to localStorage
-function saveStorage(data: StorageSchema): void {
+// A read error must not turn a normal field write into an overwrite with
+// defaults. Retain failed edits, including deletions, until they persist.
+function savePersonalPatch(patch: PersonalPatch): void {
+    pendingChanges = { ...pendingChanges, ...patch };
     try {
+        const data = { ...loadStorage({ strictRead: true }), ...pendingChanges };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        pendingChanges = {};
     } catch (e) {
         console.error('Failed to save storage:', e);
     }
@@ -232,49 +270,42 @@ function saveStorage(data: StorageSchema): void {
 
 // Settings
 export function getSettings(): UserSettings {
-    return loadStorage().settings;
+    return getPersonalData().settings;
 }
 
 export function saveSettings(settings: UserSettings): void {
-    const data = loadStorage();
-    data.settings = settings;
-    saveStorage(data);
+    savePersonalPatch({ settings });
 }
 
 // Bookmarks
 export function getBookmarks(): Bookmark[] {
-    return loadStorage().bookmarks;
+    return getPersonalData().bookmarks;
 }
 
 export function saveBookmarks(bookmarks: Bookmark[]): void {
-    const data = loadStorage();
-    data.bookmarks = bookmarks;
-    saveStorage(data);
+    savePersonalPatch({ bookmarks });
 }
 
 // Last Read Position
 export function getLastRead(): ReadingPosition | null {
-    return loadStorage().lastRead;
+    return getPersonalData().lastRead;
 }
 
 export function saveLastRead(position: ReadingPosition | null): void {
-    const data = loadStorage();
-    data.lastRead = position ? asAutomaticPosition(position) : null;
-    saveStorage(data);
+    savePersonalPatch({ lastRead: position ? asAutomaticPosition(position) : null });
 }
 
 export function getReadingMarker(): ReadingPosition | null {
-    return loadStorage().readingMarker;
+    return getPersonalData().readingMarker;
 }
 
 export function saveReadingMarker(position: ReadingPosition | null): void {
-    const data = loadStorage();
-    data.readingMarker = position ? { ...position, manual: true } : null;
-    saveStorage(data);
+    savePersonalPatch({ readingMarker: position ? { ...position, manual: true } : null });
 }
 
 // Clear all data
 export function clearAllData(): void {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(NOTES_STORAGE_KEY);
+    pendingChanges = {};
 }

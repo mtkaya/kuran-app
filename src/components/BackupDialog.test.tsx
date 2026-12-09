@@ -10,7 +10,7 @@ import {
 import { BackupDialog } from './BackupDialog';
 import { LanguageProvider } from '../context/LanguageContext';
 import { createBackup, MAX_BACKUP_BYTES } from '../storage/backup';
-import { getPersonalData, PRE_RESTORE_BACKUP_KEY } from '../storage/storage';
+import { clearAllData, getPersonalData, PRE_RESTORE_BACKUP_KEY } from '../storage/storage';
 import { DEFAULT_STORAGE } from '../storage/types';
 import { useNotesStore } from '../store/notesStore';
 import { useReadingStore } from '../store/readingStore';
@@ -50,6 +50,18 @@ function mount() {
         </LanguageProvider>,
     );
 }
+function editWhileStorageIsFull() {
+    const original = localStorage.setItem.bind(localStorage);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const write = vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+        if (key === 'kuran-app-data') throw new DOMException('full', 'QuotaExceededError');
+        original(key, value);
+    });
+    act(() => useNotesStore.getState().updateNote(note.id, 'Unsaved personal edit'));
+    write.mockRestore();
+    expect(JSON.parse(localStorage.getItem('kuran-app-data')!).notes[0].content).toBe(note.content);
+    return useNotesStore.getState().notes[0];
+}
 describe('backup preview and safe restore', () => {
     it('consumes native Back to close the dialog rather than exiting the app, then removes the listener', () => {
         const close = vi.fn();
@@ -72,6 +84,7 @@ describe('backup preview and safe restore', () => {
         ).toBe(true);
     });
     beforeEach(() => {
+        clearAllData();
         localStorage.clear();
         localStorage.setItem('quran-app-language', 'tr');
         localStorage.setItem(
@@ -87,6 +100,7 @@ describe('backup preview and safe restore', () => {
     afterEach(() => {
         cleanup();
         vi.restoreAllMocks();
+        clearAllData();
         vi.clearAllMocks();
     });
     it('previews without writing; merges by default and refreshes all stores', async () => {
@@ -175,6 +189,77 @@ describe('backup preview and safe restore', () => {
         expect(JSON.parse(exportFile.mock.calls[0][0]).data.notes).toEqual([
             note,
         ]);
+    });
+    it('exports a live note edit even when its disk write failed', async () => {
+        const edited = editWhileStorageIsFull();
+        mount();
+        fireEvent.click(screen.getByRole('button', { name: 'Dosyaya kaydet' }));
+        await waitFor(() => expect(exportFile).toHaveBeenCalledOnce());
+        expect(JSON.parse(exportFile.mock.calls[0][0]).data.notes).toEqual([edited]);
+    });
+    it('keeps the failed-write edit in default merge and in the recovery file', async () => {
+        mount();
+        choose(createBackup(DEFAULT_STORAGE, 'tr'));
+        await screen.findByRole('region', { name: 'Yedek önizlemesi' });
+        const edited = editWhileStorageIsFull();
+        fireEvent.click(screen.getByRole('button', { name: 'Yedeği geri yükle' }));
+        expect(useNotesStore.getState().notes).toEqual([edited]);
+        expect(JSON.parse(localStorage.getItem('kuran-app-data')!).notes).toEqual([edited]);
+        fireEvent.click(screen.getByRole('button', { name: 'Önceki veriyi dosyaya kaydet' }));
+        await waitFor(() => expect(exportFile).toHaveBeenCalledOnce());
+        expect(JSON.parse(exportFile.mock.calls[0][0]).data.notes).toEqual([edited]);
+    });
+    it('preserves the live edit and old disk state if the restore write fails', async () => {
+        const edited = editWhileStorageIsFull();
+        mount();
+        choose(createBackup(incoming(), 'tr'));
+        await screen.findByRole('region', { name: 'Yedek önizlemesi' });
+        const original = localStorage.setItem.bind(localStorage);
+        vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+            if (key === 'kuran-app-data') throw new DOMException('full', 'QuotaExceededError');
+            original(key, value);
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Yedeği geri yükle' }));
+        expect(screen.getByRole('alert')).toBeInTheDocument();
+        expect(useNotesStore.getState().notes).toEqual([edited]);
+        expect(getPersonalData().notes).toEqual([edited]);
+        expect(JSON.parse(localStorage.getItem('kuran-app-data')!).notes).toEqual([note]);
+        expect(JSON.parse(localStorage.getItem(PRE_RESTORE_BACKUP_KEY)!).notes).toEqual([edited]);
+    });
+    it('reports read failure instead of exporting a successful empty backup', async () => {
+        mount();
+        const original = localStorage.getItem.bind(localStorage);
+        vi.spyOn(localStorage, 'getItem').mockImplementation(key => {
+            if (key === 'kuran-app-data') throw new DOMException('denied', 'SecurityError');
+            return original(key);
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Dosyaya kaydet' }));
+        await screen.findByRole('alert');
+        expect(exportFile).not.toHaveBeenCalled();
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+        expect(useNotesStore.getState().notes).toEqual([note]);
+    });
+    it.each(['merge', 'replace'])('aborts %s restore before any write when current storage cannot be read', async mode => {
+        mount();
+        choose(createBackup(incoming(), 'tr'));
+        await screen.findByRole('region', { name: 'Yedek önizlemesi' });
+        if (mode === 'replace') {
+            fireEvent.click(screen.getByRole('radio', { name: /Verilerimi değiştir/ }));
+            fireEvent.click(screen.getByRole('checkbox', { name: /mevcut verilerimi değiştireceğini/ }));
+        }
+        const original = localStorage.getItem.bind(localStorage);
+        const read = vi.spyOn(localStorage, 'getItem').mockImplementation(key => {
+            if (key === 'kuran-app-data') throw new DOMException('denied', 'SecurityError');
+            return original(key);
+        });
+        const write = vi.spyOn(localStorage, 'setItem');
+        fireEvent.click(screen.getByRole('button', { name: 'Yedeği geri yükle' }));
+        expect(screen.getByRole('alert')).toBeInTheDocument();
+        expect(write).not.toHaveBeenCalled();
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+        expect(useNotesStore.getState().notes).toEqual([note]);
+        read.mockRestore();
+        expect(getPersonalData().notes).toEqual([note]);
     });
     it('keeps the latest file preview when an earlier file read finishes late', async () => {
         mount();

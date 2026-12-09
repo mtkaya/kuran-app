@@ -30,12 +30,14 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
     const [currentLanguage, setCurrentLanguage] = useState<LanguageCode>(() => {
-        const saved = localStorage.getItem('quran-app-language');
-        return (saved as LanguageCode) || 'tr';
+        try {
+            const saved = localStorage.getItem('quran-app-language');
+            return LANGUAGES.find(language => language.code === saved)?.code ?? 'tr';
+        } catch { return 'tr'; }
     });
 
     useEffect(() => {
-        localStorage.setItem('quran-app-language', currentLanguage);
+        try { localStorage.setItem('quran-app-language', currentLanguage); } catch { /* Keep the session usable when storage is full. */ }
     }, [currentLanguage]);
 
     const setLanguage = (lang: LanguageCode) => {

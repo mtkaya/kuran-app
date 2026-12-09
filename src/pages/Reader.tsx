@@ -1,15 +1,17 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation } from 'react-router-dom';
 import { useQuranData } from '../hooks/useQuranData';
 import { NormalReader } from '../components/NormalReader';
 import { MushafView } from '../components/MushafView';
 import { MushafImageView } from '../components/MushafImageView';
-import { resolveInitialAyah, canAutoSavePosition } from '../utils/mushafPosition';
+import { resolveInitialAyah } from '../utils/mushafPosition';
+import { readingTarget } from '../utils/readingTarget';
+import { getPageForAyah } from '../data/pageMapping';
 import { MemorizationPanel } from '../components/MemorizationPanel';
 import { ensureTransliteration } from '../data/transliteration';
 import { ContentPanel } from '../components/ContentPanel';
 import { ArrowLeft, Settings, GraduationCap } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
+import { useMemo, useState, useEffect, useLayoutEffect } from 'react';
 import { getUIStrings } from '../i18n/strings';
 import { useReadingStore } from '../store/readingStore';
 import { useAudioStore } from '../store/audioStore';
@@ -20,11 +22,14 @@ import { Ayah } from '../types';
 
 export default function Reader() {
     const { id } = useParams();
+    const location = useLocation();
+    // Capture the navigation target before children start automatic tracking.
+    const entryPosition = useMemo(() => readingTarget(Number(id), location.search,
+        useReadingStore.getState().lastRead), [id, location.key, location.search]);
+    const [appliedNavigation, setAppliedNavigation] = useState<string | null>(null);
     const { currentLanguage } = useLanguage();
-    const { lastRead, setLastRead } = useReadingStore();
     const currentAyahId = useAudioStore(state => state.currentAyahId);
     const currentAyahNumber = useAudioStore(state => state.currentAyahNumber);
-    const isPlaying = useAudioStore(state => state.isPlaying);
     const memorization = useAudioStore(state => state.memorization);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [isMemorizationOpen, setIsMemorizationOpen] = useState(false);
@@ -33,79 +38,19 @@ export default function Reader() {
     const [corpusVersion, setCorpusVersion] = useState(0);
     const [selectedAyah, setSelectedAyah] = useState<Ayah | null>(null);
     const { toast, showToast, hideToast } = useToast();
-    const observerRef = useRef<IntersectionObserver | null>(null);
     const { readingMode, showTransliteration } = useSettingsStore();
 
     const { quranData, isLoading: isQuranLoading, error: quranError, retry: retryQuranLoad } = useQuranData(currentLanguage);
     const ui = useMemo(() => getUIStrings(currentLanguage), [currentLanguage]);
     const surah = quranData.find(s => s.id === Number(id));
 
-    // Track visible ayah for lastRead - must be before any conditional returns
-    const handleAyahVisible = useCallback((ayah: { id: number; ayah_number: number }) => {
-        if (!canAutoSavePosition(useReadingStore.getState().lastRead)) return;
-        if (surah) {
-            setLastRead({
-                surahId: surah.id,
-                ayahId: ayah.id,
-                ayahNumber: ayah.ayah_number,
-                surahName: surah.name_turkish,
-            });
-        }
-    }, [surah, setLastRead]);
+    useLayoutEffect(() => {
+        const query = new URLSearchParams(location.search);
+        if (query.has('mode') && entryPosition?.readingMode) useSettingsStore.getState().setReadingMode(entryPosition.readingMode);
+        if (query.has('edition') && entryPosition?.mushafEdition) useSettingsStore.getState().setMushafEdition(entryPosition.mushafEdition);
+        setAppliedNavigation(location.key);
+    }, [location.key, location.search, entryPosition]);
 
-    // Setup IntersectionObserver for tracking reading position
-    useEffect(() => {
-        if (!surah || readingMode === 'normal') return;
-
-        observerRef.current = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        const ayahId = Number(entry.target.getAttribute('data-ayah-id'));
-                        const ayahNumber = Number(entry.target.getAttribute('data-ayah-number'));
-                        if (ayahId && ayahNumber) {
-                            handleAyahVisible({ id: ayahId, ayah_number: ayahNumber });
-                        }
-                    }
-                });
-            },
-            { threshold: 0.5, rootMargin: '-100px 0px -50% 0px' }
-        );
-
-        // Observe all ayah elements
-        const ayahElements = document.querySelectorAll('[data-ayah-id]');
-        ayahElements.forEach(el => observerRef.current?.observe(el));
-
-        return () => {
-            observerRef.current?.disconnect();
-        };
-    }, [surah, handleAyahVisible, readingMode]);
-
-    // Scroll to ayah if hash is present or when audio changes
-    useEffect(() => {
-        if (readingMode === 'normal') return;
-        const hash = window.location.hash;
-        // Validate hash format to prevent XSS - only allow #ayah-{number}
-        if (hash && /^#ayah-\d+$/.test(hash)) {
-            const timer = setTimeout(() => {
-                const element = document.getElementById(hash.slice(1));
-                if (element) {
-                    element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            }, 100);
-            return () => clearTimeout(timer);
-        }
-    }, [readingMode, surah?.id]);
-
-    // Auto-scroll to playing ayah
-    useEffect(() => {
-        if (readingMode !== 'normal' && isPlaying && currentAyahId) {
-            const element = document.getElementById(`ayah-${currentAyahId}`);
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        }
-    }, [currentAyahId, isPlaying, readingMode]);
 
     // Pull in the transliteration corpus only when the reader actually needs it
     useEffect(() => {
@@ -118,7 +63,7 @@ export default function Reader() {
     }, [showTransliteration, currentLanguage]);
 
     // Show loading while data is loading - AFTER all hooks
-    if (isQuranLoading) {
+    if (isQuranLoading || appliedNavigation !== location.key) {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center">
                 <div className="flex flex-col items-center gap-4">
@@ -147,9 +92,12 @@ export default function Reader() {
         return <div className="p-8 text-center">{ui.surahNotFound}</div>;
     }
 
+    const initialAyah = Math.min(surah.verse_count, resolveInitialAyah(surah.id, entryPosition));
+
     if (readingMode === 'normal') return (
         <div className="reader-theme">
             <NormalReader key={`${surah.id}:${currentLanguage}`} surah={surah} surahs={quranData} corpusVersion={corpusVersion}
+                followAudioInitially={!entryPosition}
                 onSelect={setSelectedAyah} onSettings={() => setIsSettingsOpen(true)}
                 onMemorization={() => setIsMemorizationOpen(true)} onMessage={showToast} />
             <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
@@ -215,8 +163,11 @@ export default function Reader() {
                 {readingMode === 'mushaf' && (
                     <div className="h-full animate-fade-in">
                         <MushafImageView
+                            key={`${location.key}:${surah.id}`}
                             surahId={surah.id}
-                            initialAyah={resolveInitialAyah(surah.id, lastRead)}
+                            initialAyah={initialAyah}
+                            initialPage={entryPosition?.page ?? getPageForAyah(surah.id, initialAyah)}
+                            followAudioInitially={!entryPosition}
                             onOpenSettings={() => setIsSettingsOpen(true)}
                         />
                     </div>
@@ -226,7 +177,10 @@ export default function Reader() {
                 {readingMode === 'digital' && (
                     <div className="animate-fade-in">
                         <MushafView
+                            key={`${location.key}:${surah.id}`}
                             surahId={surah.id}
+                            initialPage={entryPosition?.page ?? getPageForAyah(surah.id, initialAyah)}
+                            followAudioInitially={!entryPosition}
                             initialAyahId={currentAyahId || undefined}
                             onAyahSelect={(ayah) => setSelectedAyah(ayah)}
                         />
@@ -253,7 +207,7 @@ export default function Reader() {
                     memorization?.fromAyah ??
                     selectedAyah?.ayah_number ??
                     currentAyahNumber ??
-                    (lastRead?.surahId === surah.id ? lastRead.ayahNumber : undefined)
+                    initialAyah
                 }
             />
 

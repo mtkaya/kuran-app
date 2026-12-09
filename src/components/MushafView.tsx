@@ -17,11 +17,13 @@ import { Ayah } from '../types';
 interface MushafViewProps {
     surahId: number;
     initialAyahId?: number;
+    initialPage?: number;
+    followAudioInitially?: boolean;
     onPageChange?: (page: number) => void;
     onAyahSelect?: (ayah: Ayah) => void;
 }
 
-export const MushafView: React.FC<MushafViewProps> = ({ surahId, onPageChange, onAyahSelect }) => {
+export const MushafView: React.FC<MushafViewProps> = ({ surahId, initialPage, followAudioInitially = true, onPageChange, onAyahSelect }) => {
     const {
         currentAyahId,
         currentSurahId,
@@ -34,7 +36,7 @@ export const MushafView: React.FC<MushafViewProps> = ({ surahId, onPageChange, o
 
     // State
     const [currentPage, setCurrentPage] = useState(() =>
-        resolveInitialPage(surahId, useReadingStore.getState().lastRead, getPageForAyah(surahId, 1))
+        initialPage ?? resolveInitialPage(surahId, useReadingStore.getState().lastRead, getPageForAyah(surahId, 1))
     );
 
     // Get full Quran data for lookups
@@ -46,13 +48,13 @@ export const MushafView: React.FC<MushafViewProps> = ({ surahId, onPageChange, o
     useEffect(() => {
         if (surahId) {
             const lastRead = useReadingStore.getState().lastRead;
-            setCurrentPage(resolveInitialPage(surahId, lastRead, getPageForAyah(surahId, 1)));
+            setCurrentPage(initialPage ?? resolveInitialPage(surahId, lastRead, getPageForAyah(surahId, 1)));
         }
-    }, [surahId]);
+    }, [surahId, initialPage]);
 
     const audioPage = quranData.find(s => s.id === currentSurahId)
         ?.ayahs.find(a => a.ayah_number === currentAyahNumber)?.page ?? null;
-    const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying, setCurrentPage);
+    const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying, setCurrentPage, followAudioInitially);
 
     // Handle page change from MushafTextView
     const handlePageChange = (page: number) => {
@@ -86,7 +88,7 @@ export const MushafView: React.FC<MushafViewProps> = ({ surahId, onPageChange, o
                     <span>Nüzul Sırası</span>
                 </Link>
                 <Link
-                    to="/juz"
+                    to="/juz-list"
                     className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 bg-card border border-border rounded-xl hover:bg-accent transition-colors text-sm font-medium"
                 >
                     <Layers className="w-4 h-4 text-blue-500" />

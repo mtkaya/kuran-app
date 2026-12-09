@@ -29,7 +29,13 @@ export function ReaderDialog({ title, closeLabel, onClose, children, contents = 
             }
         };
         document.addEventListener('keydown', onKeyDown);
-        return () => { document.removeEventListener('keydown', onKeyDown); previous?.focus(); };
+        const onNativeBack = (event: Event) => { event.preventDefault(); onClose(); };
+        window.addEventListener('kuran-native-back', onNativeBack);
+        return () => {
+            document.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('kuran-native-back', onNativeBack);
+            previous?.focus();
+        };
     }, [onClose]);
 
     return <div className="reader-dialog-backdrop" onMouseDown={event => {

@@ -3,6 +3,14 @@
 
 <head>
   <meta charset="UTF-8" />
+  <!-- Web/native routes share the origin root; Electron keeps file-relative assets. -->
+  <script data-route-base>
+    if (location.protocol !== 'file:') {
+      const base = document.createElement('base');
+      base.href = '/';
+      document.head.prepend(base);
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
 
   <!-- App Title & Description -->

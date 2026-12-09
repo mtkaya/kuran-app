@@ -1,13 +1,15 @@
 import { CSSProperties, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowLeft, Bookmark, Check, ChevronLeft, ChevronRight, Copy, FileText, Flag, GraduationCap, List, Loader2, MoreHorizontal, Pause, Play, Search, Share2, Square } from 'lucide-react';
+import { ArrowLeft, Bookmark, BookOpen, Check, ChevronLeft, ChevronRight, Copy, FileText, Flag, GraduationCap, List, Loader2, MoreHorizontal, Pause, Play, Search, Share2, Square } from 'lucide-react';
 import { Ayah, Surah } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { useDeviceLayout } from '../hooks/useDeviceLayout';
 import { getUIStrings } from '../i18n/strings';
 import { getReaderStrings } from '../i18n/readerStrings';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { buildReadingPassages, copyPassageText, passageCardAyah, passageRange } from '../utils/readingPassages';
-import { canAutoSavePosition, resolveInitialAyah } from '../utils/mushafPosition';
+import { resolveInitialAyah } from '../utils/mushafPosition';
+import { readingHref } from '../utils/readingTarget';
 import { arabicFontStack } from '../utils/arabicFont';
 import { normalizeText } from '../utils/searchUtils';
 import { useSettingsStore } from '../store/settingsStore';
@@ -21,12 +23,14 @@ import { ReaderDialog } from './ReaderDialog';
 import { NoteModal } from './NoteModal';
 import { VerseCardSheet } from './VerseCardSheet';
 import { ContentPanel } from './ContentPanel';
+import { AudioFollowButton } from './AudioFollowButton';
 import '../styles/reader.css';
 
 interface Props {
     surah: Surah;
     surahs: Surah[];
     corpusVersion: number;
+    followAudioInitially?: boolean;
     onSelect: (ayah: Ayah) => void;
     onSettings: () => void;
     onMemorization: () => void;
@@ -43,11 +47,12 @@ export function resolveReaderTarget(surah: Surah, search: string, hash: string):
     return requested ?? surah.ayahs.find(ayah => ayah.ayah_number === saved) ?? surah.ayahs[0];
 }
 
-export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVersion, onSelect,
+export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVersion, followAudioInitially, onSelect,
     onSettings, onMemorization, onMessage }: Props) {
     const location = useLocation();
     const { currentLanguage } = useLanguage();
     const ui = getUIStrings(currentLanguage), labels = getReaderStrings(currentLanguage);
+    const center = getReadingCenterStrings(currentLanguage);
     const { screenWidth, isLandscape } = useDeviceLayout();
     const wide = screenWidth >= 1024 && isLandscape;
     const direction = currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr';
@@ -57,6 +62,7 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
     const showTransliteration = useSettingsStore(state => state.showTransliteration);
     const memorizationMode = useSettingsStore(state => state.memorizationMode);
     const bookmarks = useBookmarkStore(state => state.bookmarks);
+    const readingMarker = useReadingStore(state => state.readingMarker);
     const notes = useNotesStore(state => state.notes);
     const currentAyahId = useAudioStore(state => state.currentAyahId);
     const currentSurahId = useAudioStore(state => state.currentSurahId);
@@ -65,6 +71,8 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
     const memorization = useAudioStore(state => state.memorization);
     const memorizationRepeat = useAudioStore(state => state.memorizationRepeat);
     const [selectedId, setSelectedId] = useState(() => resolveReaderTarget(surah, location.search, location.hash).id);
+    const initialFollowing = followAudioInitially ?? (!new URLSearchParams(location.search).has('ayah') && !location.hash);
+    const [isFollowing, setIsFollowing] = useState(initialFollowing);
     const selectedRef = useRef(selectedId);
     const [panel, setPanel] = useState<'more' | 'contents' | 'tefsir' | null>(null);
     const [query, setQuery] = useState('');
@@ -72,19 +80,19 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
     const [card, setCard] = useState<{ ayah: Ayah; reference: string; text: string } | null>(null);
     const scroll = useRef<HTMLElement>(null);
     const restoring = useRef(true);
+    const navigating = useRef(false);
+    const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const closePanel = useCallback(() => setPanel(null), []);
     const selected = surah.ayahs.find(ayah => ayah.id === selectedId) ?? surah.ayahs[0];
     const passages = useMemo(() => buildReadingPassages(surah.ayahs, currentLanguage), [surah, currentLanguage]);
     const selectedPassage = passages.find(passage => passage.ayahs.some(ayah => ayah.id === selected.id))!;
     const bookmarkedIds = useMemo(() => new Set(bookmarks.filter(item => item.surahId === surah.id).map(item => item.ayahId)), [bookmarks, surah.id]);
     const notedIds = useMemo(() => new Set(notes.filter(item => item.surahId === surah.id).map(item => item.ayahId)), [notes, surah.id]);
-    const latestBookmark = useMemo(() => [...bookmarks].sort((a, b) => b.timestamp - a.timestamp)[0], [bookmarks]);
 
     const saveAutomaticPosition = useCallback((ayah: Ayah) => {
         const state = useReadingStore.getState();
-        if (!canAutoSavePosition(state.lastRead)) return;
         if (state.lastRead?.surahId === surah.id && state.lastRead.ayahId === ayah.id) return;
-        state.setLastRead({ surahId: surah.id, ayahId: ayah.id, ayahNumber: ayah.ayah_number, surahName: surah.name_turkish });
+        state.setLastRead({ surahId: surah.id, ayahId: ayah.id, ayahNumber: ayah.ayah_number, surahName: surah.name_turkish, readingMode: 'normal' });
     }, [surah]);
 
     const select = useCallback((ayah: Ayah) => {
@@ -93,12 +101,33 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
         onSelect(ayah);
     }, [onSelect]);
 
+    const releaseNavigation = useCallback(() => {
+        if (settleTimer.current) clearTimeout(settleTimer.current);
+        settleTimer.current = null;
+        navigating.current = false;
+        restoring.current = false;
+    }, []);
+    const scheduleRelease = useCallback(() => {
+        if (settleTimer.current) clearTimeout(settleTimer.current);
+        settleTimer.current = setTimeout(releaseNavigation, 160);
+    }, [releaseNavigation]);
+    useEffect(() => {
+        const root = scroll.current;
+        const onScroll = () => { if (navigating.current) scheduleRelease(); };
+        root?.addEventListener('scroll', onScroll, { passive: true });
+        return () => { root?.removeEventListener('scroll', onScroll); releaseNavigation(); };
+    }, [scheduleRelease, releaseNavigation]);
+    const manualScroll = () => { releaseNavigation(); setIsFollowing(false); };
+
     const goToAyah = useCallback((ayah: Ayah, smooth = true) => {
+        navigating.current = true;
+        restoring.current = true;
         select(ayah);
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         document.getElementById(`ayah-${ayah.id}`)?.scrollIntoView({ block: 'start', behavior: smooth && !reduced ? 'smooth' : 'auto' });
         saveAutomaticPosition(ayah);
-    }, [select, saveAutomaticPosition]);
+        scheduleRelease();
+    }, [select, saveAutomaticPosition, scheduleRelease]);
 
     // A width/font change reflows every preceding ayah. Keeping the old pixel
     // scroll offset would silently jump to a different ayah on rotation.
@@ -109,7 +138,7 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
         goToAyah(target, false);
         let secondFrame = 0;
         const firstFrame = requestAnimationFrame(() => {
-            secondFrame = requestAnimationFrame(() => { restoring.current = false; });
+            secondFrame = requestAnimationFrame(() => { if (!navigating.current) restoring.current = false; });
         });
         return () => { cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); };
     }, [screenWidth, isLandscape, arabicFontSize, mealFontSize, arabicFont, showTransliteration, memorizationMode, corpusVersion, surah, goToAyah]);
@@ -123,7 +152,7 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
         let secondFrame = 0;
         const firstFrame = requestAnimationFrame(() => {
             goToAyah(target, false);
-            secondFrame = requestAnimationFrame(() => { restoring.current = false; });
+            secondFrame = requestAnimationFrame(() => { if (!navigating.current) restoring.current = false; });
         });
         return () => { cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); };
     }, [surah, location.search, location.hash, goToAyah, select]);
@@ -148,10 +177,12 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
     }, [surah, select, saveAutomaticPosition, passages]);
 
     useEffect(() => {
-        if (!isPlaying || currentSurahId !== surah.id) return;
+        if (!isFollowing || !isPlaying || currentSurahId !== surah.id) return;
         const ayah = surah.ayahs.find(item => item.id === currentAyahId);
         if (ayah) goToAyah(ayah);
-    }, [currentAyahId, currentSurahId, isPlaying, surah, goToAyah]);
+    }, [currentAyahId, currentSurahId, isPlaying, isFollowing, surah, goToAyah]);
+
+    useEffect(() => { setIsFollowing(initialFollowing); }, [location.key, initialFollowing]);
 
     useEffect(() => { if (wide) setPanel(value => value === 'contents' ? null : value); }, [wide]);
 
@@ -159,9 +190,13 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
         const next = surah.ayahs.find(ayah => ayah.ayah_number === selected.ayah_number + offset);
         if (!next) return;
         goToAyah(next);
-        if (isPlaying && currentSurahId === surah.id) useAudioStore.getState().play(surah.id, next.id, next.ayah_number, surah.name_turkish, surah.verse_count);
+        if (isPlaying && currentSurahId === surah.id) {
+            setIsFollowing(true);
+            useAudioStore.getState().play(surah.id, next.id, next.ayah_number, surah.name_turkish, surah.verse_count);
+        }
     };
     const toggleAudio = () => {
+        setIsFollowing(true);
         const audio = useAudioStore.getState();
         if (audio.currentSurahId === surah.id && audio.currentAyahId === selected.id) {
             if (audio.isPlaying) audio.pause(); else audio.resume();
@@ -169,6 +204,14 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
     };
     const toggleBookmark = () => useBookmarkStore.getState().toggleBookmark({ surahId: surah.id, ayahId: selected.id,
         ayahNumber: selected.ayah_number, surahName: surah.name_turkish });
+    const fixed = readingMarker?.surahId === surah.id && readingMarker.readingMode === 'normal' ? readingMarker.ayahId : null;
+    const marked = fixed === selected.id;
+    const toggleMarker = () => {
+        const state = useReadingStore.getState();
+        if (marked) state.clearReadingMarker();
+        else state.setReadingMarker({ surahId: surah.id, ayahId: selected.id, ayahNumber: selected.ayah_number,
+            surahName: surah.name_turkish, readingMode: 'normal' });
+    };
     const copy = async (text = copyPassageText(selectedPassage, surah.name_turkish)) => {
         try { await navigator.clipboard.writeText(text); onMessage(ui.copied); }
         catch { onMessage(labels.copyFailed); }
@@ -190,13 +233,13 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
             {!filteredSurahs.length && <p className="reader-empty">{ui.notFound}</p>}
         </nav>
         <div className="reader-bookmark-link">
-            {latestBookmark ? <Link to={`/surah/${latestBookmark.surahId}#ayah-${latestBookmark.ayahId}`} onClick={closePanel}>
-                <Flag size={18} /><span>{labels.lastBookmark}: {latestBookmark.surahName} · {latestBookmark.ayahNumber}</span>
-            </Link> : <span>{labels.noBookmark}</span>}
+            {readingMarker && <Link to={readingHref(readingMarker)} onClick={closePanel}>
+                <Flag size={18} /><span>{center.fixedMarker}: {readingMarker.surahName} · {readingMarker.ayahNumber}</span>
+            </Link>}
+            <Link to="/" onClick={closePanel}><BookOpen size={18} /><span>{center.title}</span></Link>
         </div>
     </div>;
     const playingSelected = isPlaying && currentSurahId === surah.id && currentAyahId === selected.id;
-    const marked = bookmarkedIds.has(selected.id);
     const style = { '--reader-arabic-size': `${arabicFontSize}px`, '--reader-meal-size': `${mealFontSize}px`,
         '--reader-arabic-font': arabicFontStack(arabicFont) } as CSSProperties;
 
@@ -213,10 +256,13 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
         <div className="reader-workspace">
             {wide && <aside className="reader-sidebar">{contents}</aside>}
             <div className="reader-column">
-                <main ref={scroll} className="reader-scroll" aria-label={surah.name_turkish}>
+                <main ref={scroll} className="reader-scroll" aria-label={surah.name_turkish}
+                    onWheel={manualScroll} onTouchStart={manualScroll}
+                    onKeyDown={event => { if (['PageUp', 'PageDown', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) manualScroll(); }}>
                     <div className="reader-measure">
                         {passages.map(passage => <ReadingPassage key={passage.ayahs[0].id} passage={passage}
                             selectedId={passage.ayahs.some(ayah => ayah.id === selectedId) ? selectedId : null}
+                            fixedId={passage.ayahs.some(ayah => ayah.id === fixed) ? fixed : null}
                             playingId={isPlaying && passage.ayahs.some(ayah => ayah.id === currentAyahId) ? currentAyahId : null}
                             memorizationMode={memorizationMode} showTransliteration={showTransliteration} corpusVersion={corpusVersion}
                             drillCursor={memorization && passage.ayahs.some(ayah => ayah.id === currentAyahId) ? `${currentAyahId}:${memorizationRepeat}` : null}
@@ -231,7 +277,7 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
                             <span>{playingSelected ? ui.pause : labels.listen}</span>
                         </button>
                         <button type="button" className="reader-step" onClick={() => step(1)} disabled={selected.ayah_number === surah.verse_count} aria-label={ui.nextAyah}><ChevronRight size={22} /><span>{labels.next}</span></button>
-                        <button type="button" onClick={toggleBookmark} aria-pressed={marked} aria-label={marked ? ui.removeBookmark : ui.addBookmark}>
+                        <button type="button" onClick={toggleMarker} aria-pressed={marked} aria-label={marked ? center.removeMarker : center.pinHere}>
                             {marked ? <Check size={22} /> : <Flag size={22} />}<span>{marked ? labels.marked : labels.mark}</span>
                         </button>
                         <button type="button" onClick={() => setPanel('more')} aria-expanded={panel === 'more'} aria-label={labels.more}><MoreHorizontal size={24} /><span>{labels.more}</span></button>
@@ -246,12 +292,15 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
                 <ContentPanel embedded currentAyah={selected} surahName={surah.name_turkish} />
             </> : <>
                 <div className="reader-more-actions">
+                    <Link className="reader-menu-action" to="/"><BookOpen size={20} />{center.title}</Link>
+                    <button type="button" className="reader-menu-action" onClick={toggleBookmark}><Bookmark size={20} />{bookmarkedIds.has(selected.id) ? ui.removeBookmark : ui.addBookmark}</button>
                     <button type="button" className="reader-menu-action" onClick={() => { setNoteAyah(selected); closePanel(); }}><FileText size={20} />{notedIds.has(selected.id) ? ui.editNote : ui.addNote}</button>
                     <button type="button" className="reader-menu-action" aria-label={`${ui.copyVerse} · ${passageRange(selectedPassage)}`} onClick={() => { void copy(); }}><Copy size={20} />{ui.copyVerse}<bdi>{passageRange(selectedPassage)}</bdi></button>
                     <button type="button" className="reader-menu-action" aria-label={`${ui.verseCard} · ${passageRange(selectedPassage)}`} onClick={() => { setCard({ ayah: passageCardAyah(selectedPassage), reference: `${surah.name_turkish} ${surah.id}:${passageRange(selectedPassage)}`, text: copyPassageText(selectedPassage, surah.name_turkish) }); closePanel(); }}><Share2 size={20} />{ui.verseCard}<bdi>{passageRange(selectedPassage)}</bdi></button>
                     <button type="button" className="reader-menu-action" onClick={() => { useContentStore.getState().setActiveTab('tefsir'); setPanel('tefsir'); }}><Bookmark size={20} />{ui.viewTefsir}</button>
                     <button type="button" className="reader-menu-action" onClick={() => { closePanel(); onMemorization(); }}><GraduationCap size={20} />{ui.memorizationDrill}</button>
                 </div>
+                <AudioFollowButton isFollowing={isFollowing} onToggle={() => setIsFollowing(value => !value)} />
                 <ReaderAudioOptions />
             </>}
         </ReaderDialog>}

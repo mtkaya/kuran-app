@@ -10,6 +10,7 @@ import { useAudioStore } from '../store/audioStore';
 import { useNotesStore } from '../store/notesStore';
 import { useLanguage } from '../context/LanguageContext';
 import { getUIStrings } from '../i18n/strings';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { getTransliteration, hasCorpus } from '../data/transliteration';
 import { arabicFontStack } from '../utils/arabicFont';
 
@@ -23,13 +24,14 @@ interface AyahViewProps {
 }
 
 export const AyahView: React.FC<AyahViewProps> = ({ ayah, surahName, totalAyahs, onCopy, onSelect, isSelected }) => {
-    const { lastRead } = useReadingStore();
+    const { readingMarker } = useReadingStore();
     const { isBookmarked, toggleBookmark } = useBookmarkStore();
     const { arabicFontSize, mealFontSize, showTransliteration, memorizationMode, arabicFont } = useSettingsStore();
     const { isPlaying, currentAyahId, memorization, memorizationRepeat, play, pause, resume, initAudio } = useAudioStore();
     const { addNote, getNotesByAyah } = useNotesStore();
     const { currentLanguage } = useLanguage();
     const ui = getUIStrings(currentLanguage);
+    const strings = getReadingCenterStrings(currentLanguage);
 
     // Memorization mode - track if this ayah is revealed
     const [revealed, setRevealed] = useState(false);
@@ -55,7 +57,7 @@ export const AyahView: React.FC<AyahViewProps> = ({ ayah, surahName, totalAyahs,
         : null;
 
     const bookmarked = isBookmarked(ayah.surah_id, ayah.id);
-    const isLastRead = lastRead?.surahId === ayah.surah_id && lastRead?.ayahId === ayah.id;
+    const isLastRead = readingMarker?.surahId === ayah.surah_id && readingMarker?.ayahNumber === ayah.ayah_number && readingMarker.readingMode === 'normal';
     const isCurrentlyPlaying = isPlaying && currentAyahId === ayah.id;
     const ayahNotes = getNotesByAyah(ayah.id);
     const hasNotes = ayahNotes.length > 0;
@@ -119,7 +121,7 @@ export const AyahView: React.FC<AyahViewProps> = ({ ayah, surahName, totalAyahs,
                     {isLastRead && (
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 mb-2 bg-red-500/15 text-red-600 dark:text-red-400 rounded-full text-xs font-semibold shadow-sm border border-red-500/20">
                             <Flag className="w-3.5 h-3.5 fill-red-500" />
-                            <span>Son Okunan</span>
+                            <span>{strings.fixedMarker}</span>
                         </div>
                     )}
                     <p
@@ -191,7 +193,7 @@ export const AyahView: React.FC<AyahViewProps> = ({ ayah, surahName, totalAyahs,
                 )}
 
                 {/* Actions */}
-                <div className="flex gap-2 mt-4 pt-2">
+                <div className="flex gap-2 mt-4 pt-2" onClick={event => event.stopPropagation()}>
                     {/* Play Button */}
                     <button
                         onClick={handlePlay}
@@ -248,24 +250,25 @@ export const AyahView: React.FC<AyahViewProps> = ({ ayah, surahName, totalAyahs,
                     {/* Mark as Last Read Button */}
                     <button
                         onClick={() => {
-                            const { setLastRead } = useReadingStore.getState();
-                            setLastRead({
+                            const { setReadingMarker } = useReadingStore.getState();
+                            setReadingMarker({
                                 surahId: ayah.surah_id,
                                 ayahId: ayah.id,
                                 ayahNumber: ayah.ayah_number,
                                 surahName,
+                                readingMode: 'normal',
                             });
                             if (navigator.vibrate) {
                                 navigator.vibrate(50);
                             }
-                            onCopy?.('Son okunan olarak işaretlendi!');
+                            onCopy?.(strings.markerSaved);
                         }}
                         className={`p-2 rounded-lg transition-colors ${isLastRead
                             ? 'text-red-500 bg-red-500/10'
                             : 'text-muted-foreground hover:text-red-500 hover:bg-red-500/5'
                             }`}
-                        aria-label="Son okunan olarak işaretle"
-                        title="Son okunan olarak işaretle"
+                        aria-label={strings.pinHere}
+                        title={strings.pinHere}
                     >
                         <Flag className={`w-5 h-5 ${isLastRead ? 'fill-red-500' : ''}`} />
                     </button>

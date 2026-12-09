@@ -17,6 +17,7 @@ import { AudioPlayer } from './components/AudioPlayer'
 import { PWAInstallBanner, PWAUpdateBanner, OfflineIndicator } from './components/PWAComponents'
 import { TutorialOverlay } from './components/TutorialOverlay'
 import { getTodayHijri } from './utils/hijriCalendar'
+import './styles/reader.css'
 
 // Lazy load pages for better initial load performance
 const Reader = lazy(() => import('./pages/Reader'))
@@ -24,6 +25,7 @@ const Search = lazy(() => import('./pages/Search'))
 const Notes = lazy(() => import('./pages/Notes'))
 const RevelationOrder = lazy(() => import('./pages/RevelationOrder'))
 const JuzList = lazy(() => import('./pages/JuzList'))
+const ReadingCenter = lazy(() => import('./pages/ReadingCenter').then(module => ({ default: module.ReadingCenter })))
 
 function App() {
     const [searchTerm, setSearchTerm] = useState('')
@@ -102,9 +104,14 @@ function App() {
     }
 
     return (
-        <div className="min-h-screen bg-background text-foreground">
+        <div className="reader-theme min-h-screen bg-background text-foreground">
             <Routes>
-                <Route path="/" element={
+                {['/', '/reading-center'].map(path => <Route key={path} path={path} element={
+                    <Suspense fallback={<div role="status" className="p-8 text-center">{ui.loading}</div>}>
+                        <ReadingCenter surahs={quranData} onOpenSettings={() => setIsSettingsOpen(true)} />
+                    </Suspense>
+                } />)}
+                <Route path="/surahs" element={
                     <div className="min-h-screen">
                         {/* Responsive Header */}
                         <header

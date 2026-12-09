@@ -1,5 +1,6 @@
 import { memo, useEffect, useState } from 'react';
-import { Bookmark, FileText } from 'lucide-react';
+import { Bookmark, FileText, Flag } from 'lucide-react';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { ReadingPassage as Passage, passageRange, sharedTranslationSource } from '../utils/readingPassages';
 import { Ayah } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -10,6 +11,7 @@ import { getTransliteration, hasCorpus } from '../data/transliteration';
 interface Props {
     passage: Passage;
     selectedId: number | null;
+    fixedId?: number | null;
     playingId: number | null;
     memorizationMode: boolean;
     drillCursor: string | null;
@@ -20,7 +22,7 @@ interface Props {
     onSelect: (ayah: Ayah) => void;
 }
 
-export const ReadingPassage = memo(function ReadingPassage({ passage, selectedId, playingId,
+export const ReadingPassage = memo(function ReadingPassage({ passage, selectedId, fixedId, playingId,
     memorizationMode, drillCursor, showTransliteration, corpusVersion: _corpusVersion,
     bookmarkedIds, notedIds, onSelect }: Props) {
     const { currentLanguage } = useLanguage();
@@ -41,6 +43,7 @@ export const ReadingPassage = memo(function ReadingPassage({ passage, selectedId
                     <button type="button" className="reader-ayah-select" aria-pressed={selectedId === ayah.id}
                         aria-label={`${ui.verses} ${ayah.ayah_number}`} onClick={() => onSelect(ayah)}>{ayah.ayah_number}</button>
                     {bookmarkedIds.has(ayah.id) && <Bookmark size={15} aria-label={ui.bookmarks} />}
+                    {fixedId === ayah.id && <Flag size={15} className="text-primary" aria-label={getReadingCenterStrings(currentLanguage).fixedMarker} />}
                     {notedIds.has(ayah.id) && <FileText size={15} aria-label={ui.notes} />}
                 </div>
                 <p className={`reader-arabic ${hidden(ayah.id) ? 'reader-concealed' : ''}`} lang="ar" dir="rtl"

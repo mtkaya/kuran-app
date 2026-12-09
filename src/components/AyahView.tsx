@@ -13,6 +13,7 @@ import { getUIStrings } from '../i18n/strings';
 import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { getTransliteration, hasCorpus } from '../data/transliteration';
 import { arabicFontStack } from '../utils/arabicFont';
+import { hasPendingChanges } from '../storage/storage';
 
 interface AyahViewProps {
     ayah: Ayah;
@@ -261,7 +262,7 @@ export const AyahView: React.FC<AyahViewProps> = ({ ayah, surahName, totalAyahs,
                             if (navigator.vibrate) {
                                 navigator.vibrate(50);
                             }
-                            onCopy?.(strings.markerSaved);
+                            if (!hasPendingChanges()) onCopy?.(strings.markerSaved);
                         }}
                         className={`p-2 rounded-lg transition-colors ${isLastRead
                             ? 'text-red-500 bg-red-500/10'

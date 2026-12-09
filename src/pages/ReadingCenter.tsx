@@ -28,6 +28,7 @@ import { useBookmarkStore } from '../store/bookmarkStore';
 import { matchesQuery } from '../utils/searchUtils';
 import { readingHref } from '../utils/readingTarget';
 import '../styles/reading-center.css';
+import { usePendingChanges } from '../hooks/usePendingChanges';
 
 const BackupDialog = lazy(() =>
     import('../components/BackupDialog').then((module) => ({
@@ -43,6 +44,7 @@ export function ReadingCenter({
     onOpenSettings: () => void;
 }) {
     const { currentLanguage } = useLanguage();
+    const pendingChanges = usePendingChanges();
     const s = getReadingCenterStrings(currentLanguage),
         ui = getUIStrings(currentLanguage);
     const { lastRead, readingMarker, clearReadingMarker } = useReadingStore();
@@ -154,7 +156,7 @@ export function ReadingCenter({
                                 {lastRead ? s.resume : s.start}
                                 <ArrowUpRight size={20} />
                             </Link>
-                            {lastRead && (
+                            {lastRead && !pendingChanges && (
                                 <span className="text-xs text-[#C3D2E6] flex items-center gap-2">
                                     <span className="w-1.5 h-1.5 rounded-full bg-[#9ABCE9]" />
                                     {s.autoSaved}

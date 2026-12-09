@@ -15,6 +15,7 @@ import { useNotesStore } from '../store/notesStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { DEFAULT_SETTINGS } from '../storage/types';
 import { Surah } from '../types';
+import { clearAllData, retryPendingChanges } from '../storage/storage';
 const surahs: Surah[] = [
     { id: 1, name_turkish: 'İlk', name_arabic: '', verse_count: 7, ayahs: [] },
     {
@@ -52,6 +53,7 @@ function mount() {
 }
 describe('navy personal reading center', () => {
     beforeEach(() => {
+        clearAllData();
         localStorage.clear();
         localStorage.setItem('quran-app-language', 'tr');
         useReadingStore.setState({ lastRead: null, readingMarker: null });
@@ -59,7 +61,18 @@ describe('navy personal reading center', () => {
         useNotesStore.setState({ notes: [] });
         useSettingsStore.setState(DEFAULT_SETTINGS);
     });
-    afterEach(cleanup);
+    afterEach(() => { cleanup(); vi.restoreAllMocks(); retryPendingChanges(); clearAllData(); });
+    it('does not label an unsaved automatic position as saved', () => {
+        useReadingStore.setState({ lastRead: auto });
+        mount();
+        expect(screen.getByText('Otomatik kaydedildi')).toBeInTheDocument();
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        const write = vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError'); });
+        act(() => useReadingStore.getState().setLastRead({ ...auto, ayahNumber: 5, ayahId: 6235 }));
+        expect(screen.queryByText('Otomatik kaydedildi')).toBeNull();
+        write.mockRestore(); act(() => { retryPendingChanges(); });
+        expect(screen.getByText('Otomatik kaydedildi')).toBeInTheDocument();
+    });
     it('shows honest empty states rather than invented progress', () => {
         mount();
         expect(

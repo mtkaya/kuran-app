@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Save, FileText } from 'lucide-react';
 import { useSettingsStore } from '../store/settingsStore';
 import { arabicFontStack } from '../utils/arabicFont';
+import { PersistenceNotice } from './PersistenceNotice';
 
 interface NoteModalProps {
     isOpen: boolean;
@@ -35,7 +36,7 @@ export const NoteModal: React.FC<NoteModalProps> = ({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="w-full max-w-md bg-card rounded-2xl shadow-xl border border-border overflow-hidden">
+            <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-card rounded-2xl shadow-xl border border-border">
                 {/* Modal Header */}
                 <div className="flex items-center justify-between p-4 border-b border-border">
                     <div className="flex items-center gap-2">
@@ -64,6 +65,7 @@ export const NoteModal: React.FC<NoteModalProps> = ({
 
                 {/* Note Input */}
                 <div className="p-4">
+                    <PersistenceNotice inline />
                     <textarea
                         value={content}
                         onChange={(e) => setContent(e.target.value)}

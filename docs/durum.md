@@ -34,9 +34,12 @@ menü değişiklikleri veya bağımsız PR #22 font değişiklikleri alınmadı.
   tema, seçili dil ve azaltılmış hareket tercihi kullanılır. İki aşamalı
   zamanlayıcı temizliği var. Tanıtım okuma merkezi, sabit işaret ve yedeklemeyi
   anlatır; eski tamamlandı kaydı korunur.
-- Apple Watch ve Huawei WATCH GT/FIT bu tur yalnız konsept ekran tasarımıdır.
-  Yerel saat hedefi veya yüklenebilir saat uygulaması eklenmedi.
-- Bu dal taslak PR'a hazır; henüz main'e birleştirilmedi. Fiziksel cihaz,
+- Saat isteği netleşti: Apple Watch ve Huawei WATCH GT/FIT'te Kur'an okuyucu
+  değil, telefondaki ana uygulamadan şehir/vakit eşitleyen namaz vakti eşlikçisi.
+  Bu tur yalnız tasarım; depoda namaz vakti kaynağı veya yerel saat köprüsü yok.
+  Yüklenebilir saat uygulaması ya da çalışan eşitleme bu PR'a eklenmedi.
+- [Taslak PR #23](https://github.com/mtkaya/kuran-app/pull/23) hazır;
+  henüz main'e birleştirilmedi. Fiziksel cihaz,
   native arşiv ve mağaza yayını bu paket kapsamında yapılmadı.
 
 Ayrıntı ve sınırlar: [Dijital Mushaf](digital-mushaf-reader.md).

@@ -84,9 +84,15 @@ Escape/native Back ve erişilebilir ortak dialog kullanılır. 11 regresyon test
 ve mobil koyu/tablet açık tarayıcı görüntüleriyle kontrol edildi. İşletim
 sisteminin Capacitor öncesi statik açılış görselleri değiştirilmedi.
 
-Saatler bu tur yalnız Apple Watch / Huawei WATCH GT / WATCH FIT konseptidir.
-Saat projesi, SDK, telefondan eşitleme veya mağaza hedefi bu PR'a eklenmez;
-cihaz/model uyumluluğu ve native uygulama ayrı paket olmalıdır.
+Saat kapsamı, son kullanıcı kararıyla Kur'an okuyucu değil namaz vakti
+eşlikçisidir: ana uygulama seçili şehir/ilçe, doğrulanmış günlük vakitler,
+saat dilimi ve güncellik bilgisini saate gönderir. Saat sonraki vakit/kalan süre
+ve eşitleme durumunu sunar. Vakit verisi yoksa ya da geçerliliği bitmişse saat
+üretmez, geri sayım/bildirim başlatmaz. Bu henüz tasarım sözleşmesidir.
+
+Bu depoda namaz vakti sağlayıcısı/sunucu bağlantısı veya yerel saat projesi
+yoktur. Native SDK, çalışan eşitleme, bildirim izinleri veya mağaza hedefi bu
+PR'a eklenmez; kaynak erişimi, tam cihaz/model ve native köprüler ayrı pakettir.
 
 Fiziksel Android/iOS/tablet,
 ekran okuyucu cihazı ve arka plan ses testi bu web paketi için yapılmadı;

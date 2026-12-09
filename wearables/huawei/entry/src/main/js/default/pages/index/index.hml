@@ -1,0 +1,10 @@
+<div class="screen {{round ? 'round' : 'rect'}}">
+  <div class="header"><text class="city">{{city}}</text><text class="date">{{date}}</text></div>
+  <div class="focus" if="{{page === 'home'}}">
+    <text class="eyebrow">SONRAKİ VAKİT</text><text class="name">{{nextName}}</text><text class="time">{{nextTime}}</text><text class="remaining">{{remaining}}</text>
+  </div>
+  <div class="daily" if="{{page === 'daily'}}"><div class="row" for="{{rows}}"><text class="label">{{$item.name}}</text><text class="value">{{$item.time}}</text></div></div>
+  <div class="info" if="{{page === 'info'}}"><text class="name">Telefon kaynaklı</text><text class="remaining">Resmî Diyanet</text><text class="remaining">Europe/Istanbul</text><text class="remaining">Son kayıt: {{lastSync}}</text></div>
+  <div class="controls"><div class="action" onclick="showTimes"><text>{{page === 'daily' ? 'Odak' : 'Vakitler'}}</text></div><div class="action" onclick="showInfo"><text>Bağlantı</text></div></div>
+  <text class="status">{{status}}</text>
+</div>

@@ -16,10 +16,12 @@ import {
     Settings,
     Sun,
     Trash2,
+    Watch,
 } from 'lucide-react';
 import { Surah } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { getReadingCenterStrings } from '../i18n/readingCenter';
+import { getPrayerStrings } from '../i18n/prayer';
 import { getUIStrings } from '../i18n/strings';
 import { useReadingStore } from '../store/readingStore';
 import { useSettingsStore } from '../store/settingsStore';
@@ -92,6 +94,7 @@ export function ReadingCenter({
                     </span>
                 </Link>
                 <div className="flex gap-2 shrink-0">
+                    <Link className="reading-icon" to="/prayer-times" aria-label={getPrayerStrings(currentLanguage).title}><Watch size={21}/></Link>
                     <button
                         className="reading-icon"
                         aria-label={ui.theme}

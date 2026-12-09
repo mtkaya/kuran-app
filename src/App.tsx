@@ -26,6 +26,7 @@ const Notes = lazy(() => import('./pages/Notes'))
 const RevelationOrder = lazy(() => import('./pages/RevelationOrder'))
 const JuzList = lazy(() => import('./pages/JuzList'))
 const ReadingCenter = lazy(() => import('./pages/ReadingCenter').then(module => ({ default: module.ReadingCenter })))
+const PrayerCenter = lazy(() => import('./pages/PrayerCenter'))
 
 function App() {
     const [searchTerm, setSearchTerm] = useState('')
@@ -106,6 +107,7 @@ function App() {
     return (
         <div className="reader-theme min-h-screen bg-background text-foreground">
             <Routes>
+                <Route path="/prayer-times" element={<Suspense fallback={<div role="status" className="p-8 text-center">{ui.loading}</div>}><PrayerCenter /></Suspense>} />
                 {['/', '/reading-center'].map(path => <Route key={path} path={path} element={
                     <Suspense fallback={<div role="status" className="p-8 text-center">{ui.loading}</div>}>
                         <ReadingCenter surahs={quranData} onOpenSettings={() => setIsSettingsOpen(true)} />

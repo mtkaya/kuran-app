@@ -1,6 +1,8 @@
 // Test setup file
 import '@testing-library/jest-dom'
 
+if (typeof window !== 'undefined') {
+
 // Mock IntersectionObserver
 class IntersectionObserverMock {
     readonly root: Element | null = null;
@@ -96,3 +98,4 @@ Object.defineProperty(window, 'localStorage', {
     value: new LocalStorageMock(),
     configurable: true,
 });
+}

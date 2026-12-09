@@ -1,7 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { arabicFontStack, BUNDLED_ARABIC_FONT } from './arabicFont';
+import { readFileSync } from 'node:fs';
 
 describe('arabicFontStack', () => {
+    it('resolves the unavailable legacy face directly to the bundled Unicode font', () => {
+        expect(arabicFontStack('KFGQPC Uthmanic Script Hafs')).toBe(`'${BUNDLED_ARABIC_FONT}', serif`);
+    });
+    it('does not declare the two dead CDN font URLs while retaining the bundled face', () => {
+        const css = readFileSync('src/index.css', 'utf8');
+        expect(css).not.toMatch(/quran-fonts|QCF_BSML/);
+        expect(css).toContain("font-family: 'Amiri Quran'");
+        expect(css).toContain("url('/fonts/amiri-quran.woff2')");
+        expect(readFileSync('public/fonts/amiri-quran.woff2').subarray(0, 4).toString()).toBe('wOF2');
+    });
     // Only BUNDLED_ARABIC_FONT ships with the app; the rest are CDN-only, so
     // every stack has to end somewhere that can actually draw Arabic.
     const CDN_FONTS = [
@@ -11,7 +22,6 @@ describe('arabicFontStack', () => {
         'Rakkas',
         'Reem Kufi',
         'Scheherazade New',
-        'KFGQPC Uthmanic Script Hafs',
     ];
 
     it('puts the chosen face first', () => {

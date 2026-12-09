@@ -6,7 +6,8 @@ import { useAudioStore } from '../store/audioStore';
 import { useLanguage, LanguageCode, LANGUAGES } from '../context/LanguageContext';
 import { getUIStrings } from '../i18n/strings';
 import { RECITERS } from '../data/reciterProvider';
-import { arabicFontStack } from '../utils/arabicFont';
+import { ARABIC_FONT_OPTIONS, arabicFontStack, resolveArabicFont, UNAVAILABLE_ARABIC_FONT } from '../utils/arabicFont';
+import { getLegacyFontNotice } from '../i18n/fontStrings';
 import { PersistenceNotice } from './PersistenceNotice';
 
 interface SettingsPanelProps {
@@ -254,27 +255,24 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                         <Type className="w-4 h-4" />
                         {ui.arabicFont}
                     </label>
+                    {arabicFont.trim() === UNAVAILABLE_ARABIC_FONT && <p role="status"
+                        dir={currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr'}
+                        className="text-sm text-muted-foreground mb-3 leading-relaxed">
+                        {getLegacyFontNotice(currentLanguage)}
+                    </p>}
                     <div className="grid grid-cols-2 gap-2">
-                        {[
-                            { id: 'KFGQPC Uthmanic Script Hafs', name: ui.fontMushaf },
-                            { id: 'Amiri Quran', name: ui.fontAmiri },
-                            { id: 'Reem Kufi', name: ui.fontKufi },
-                            { id: 'Amiri', name: ui.fontNesih },
-                            { id: 'Scheherazade New', name: ui.fontSulus },
-                            { id: 'Noto Nastaliq Urdu', name: ui.fontTalik },
-                            { id: 'Aref Ruqaa', name: ui.fontRika },
-                            { id: 'Rakkas', name: ui.fontDivani },
-                        ].map((font) => (
+                        {ARABIC_FONT_OPTIONS.map((font) => (
                             <button
                                 key={font.id}
+                                aria-pressed={resolveArabicFont(arabicFont) === font.id}
                                 onClick={() => setArabicFont(font.id)}
-                                className={`py-2 px-3 rounded-lg text-sm transition-colors text-left border ${arabicFont === font.id
+                                className={`py-2 px-3 rounded-lg text-sm transition-colors text-left border ${resolveArabicFont(arabicFont) === font.id
                                     ? 'bg-primary/10 border-primary text-primary font-medium'
                                     : 'bg-secondary border-transparent hover:bg-secondary/80'
                                     }`}
                                 style={{ fontFamily: arabicFontStack(font.id) }}
                             >
-                                {font.name}
+                                {ui[font.labelKey]}
                             </button>
                         ))}
                     </div>

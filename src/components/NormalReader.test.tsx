@@ -12,6 +12,7 @@ import { useNotesStore } from '../store/notesStore';
 import { DEFAULT_SETTINGS } from '../storage/types';
 import { getUIStrings } from '../i18n/strings';
 import { buildReadingPassages, copyPassageText } from '../utils/readingPassages';
+import { clearAllData, hasPendingChanges, retryPendingChanges } from '../storage/storage';
 
 vi.mock('../context/LanguageContext', () => ({ useLanguage: () => ({ currentLanguage: 'tr' }) }));
 vi.mock('./VerseCardSheet', () => ({ VerseCardSheet: () => null }));
@@ -27,6 +28,7 @@ const originalObserver = globalThis.IntersectionObserver;
 let observerCallback: IntersectionObserverCallback;
 beforeAll(async () => { data = await getQuranDataAsync('tr'); });
 beforeEach(() => {
+    clearAllData();
     localStorage.clear();
     vi.clearAllMocks();
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
@@ -43,7 +45,8 @@ beforeEach(() => {
         observe = vi.fn(); disconnect = disconnect;
     } as unknown as typeof IntersectionObserver;
 });
-afterEach(() => { cleanup(); globalThis.IntersectionObserver = originalObserver; vi.useRealTimers(); });
+afterEach(() => { cleanup(); globalThis.IntersectionObserver = originalObserver; vi.useRealTimers();
+    vi.restoreAllMocks(); retryPendingChanges(); clearAllData(); });
 function mount(number = 2, target = '?ayah=45') {
     return render(<MemoryRouter initialEntries={[`/surah/${number}${target}`]}>
         <NormalReader surah={data[number - 1]} surahs={data} corpusVersion={0} onSelect={onSelect}
@@ -53,6 +56,18 @@ function mount(number = 2, target = '?ayah=45') {
 const controls = () => within(screen.getByRole('navigation', { name: 'Okuyucu kontrolleri' }));
 
 describe('compact reader navigation and individual actions', () => {
+    it('does not claim that a note was saved when persistence failed', () => {
+        mount(2, '?ayah=46');
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.spyOn(localStorage, 'setItem').mockImplementation(() => { throw new DOMException('full', 'QuotaExceededError'); });
+        fireEvent.click(controls().getByRole('button', { name: 'Diğer' }));
+        fireEvent.click(screen.getByRole('button', { name: ui.addNote }));
+        fireEvent.change(screen.getByPlaceholderText('Bu ayet hakkında notunuzu yazın...'), { target: { value: 'Pending personal note' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Kaydet' }));
+        expect(useNotesStore.getState().notes[0].content).toBe('Pending personal note');
+        expect(hasPendingChanges()).toBe(true);
+        expect(onMessage).not.toHaveBeenCalledWith(ui.noteSaved);
+    });
     it('restores query/hash/saved ayahs without confusing global and local IDs', () => {
         const surah = data[1];
         expect(resolveReaderTarget(surah, '?ayah=46', '#ayah-52').id).toBe(53);

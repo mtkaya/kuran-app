@@ -7,6 +7,7 @@ import { useLanguage, LanguageCode, LANGUAGES } from '../context/LanguageContext
 import { getUIStrings } from '../i18n/strings';
 import { RECITERS } from '../data/reciterProvider';
 import { arabicFontStack } from '../utils/arabicFont';
+import { PersistenceNotice } from './PersistenceNotice';
 
 interface SettingsPanelProps {
     isOpen: boolean;
@@ -51,6 +52,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                     </button>
                 </div>
 
+                <PersistenceNotice inline />
                 {/* Theme Selection */}
                 <div className="mb-6">
                     <label className="text-sm font-medium text-muted-foreground mb-3 block">

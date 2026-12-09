@@ -14,6 +14,21 @@ type ReadOptions = { strictRead?: boolean; strictData?: boolean };
 // Optimistic store edits must remain part of the current personal data when
 // persistence fails. A later successful write retries all pending fields.
 let pendingChanges: PersonalPatch = {};
+let pendingLanguage: string | null = null;
+const persistenceListeners = new Set<() => void>();
+
+export function hasPendingChanges(): boolean {
+    return Object.keys(pendingChanges).length > 0 || pendingLanguage !== null;
+}
+
+export function subscribeToPersistence(listener: () => void): () => void {
+    persistenceListeners.add(listener);
+    return () => { persistenceListeners.delete(listener); };
+}
+
+function notifyPersistence(): void {
+    persistenceListeners.forEach(listener => listener());
+}
 
 function unreadableData(): Error {
     return new Error('Current personal data could not be read safely');
@@ -253,19 +268,63 @@ export function restorePersonalData(data: StorageSchema, previousLanguage?: stri
     }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     pendingChanges = {};
+    notifyPersistence();
 }
 
 // A read error must not turn a normal field write into an overwrite with
 // defaults. Retain failed edits, including deletions, until they persist.
 function savePersonalPatch(patch: PersonalPatch): void {
     pendingChanges = { ...pendingChanges, ...patch };
-    try {
-        const data = { ...loadStorage({ strictRead: true }), ...pendingChanges };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        pendingChanges = {};
-    } catch (e) {
-        console.error('Failed to save storage:', e);
+    persistPendingChanges(false);
+}
+
+// Each key is cleared only after its own successful write. A partial retry
+// must never clear the warning or forget the still-unsaved key.
+export function retryPendingChanges(): boolean {
+    return persistPendingChanges(true);
+}
+
+function persistPendingChanges(strictData: boolean): boolean {
+    if (Object.keys(pendingChanges).length > 0) {
+        try {
+            const data = { ...loadStorage({ strictRead: true, strictData }), ...pendingChanges };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            pendingChanges = {};
+        } catch (e) {
+            console.error('Failed to save storage:', e);
+        }
     }
+    flushPendingLanguage();
+    notifyPersistence();
+    return !hasPendingChanges();
+}
+
+function flushPendingLanguage(): void {
+    if (pendingLanguage !== null) {
+        try {
+            localStorage.setItem('quran-app-language', pendingLanguage);
+            pendingLanguage = null;
+        } catch (e) {
+            console.error('Failed to save language:', e);
+        }
+    }
+}
+
+export function saveLanguage(language: string): void {
+    try {
+        if (localStorage.getItem('quran-app-language') === language) {
+            pendingLanguage = null;
+            notifyPersistence();
+            return;
+        }
+    } catch { /* A successful write can still persist a currently unreadable key. */ }
+    pendingLanguage = language;
+    flushPendingLanguage();
+    notifyPersistence();
+}
+
+export function getLanguagePreference(): string | null {
+    return pendingLanguage ?? localStorage.getItem('quran-app-language');
 }
 
 // Settings
@@ -308,4 +367,5 @@ export function clearAllData(): void {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(NOTES_STORAGE_KEY);
     pendingChanges = {};
+    notifyPersistence();
 }

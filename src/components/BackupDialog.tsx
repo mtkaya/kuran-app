@@ -24,6 +24,7 @@ import { useReadingStore } from '../store/readingStore';
 import { useNotesStore } from '../store/notesStore';
 import { useBookmarkStore } from '../store/bookmarkStore';
 import { useSettingsStore } from '../store/settingsStore';
+import { PersistenceNotice } from './PersistenceNotice';
 
 export function BackupDialog({ onClose }: { onClose: () => void }) {
     const { currentLanguage, setLanguage } = useLanguage();
@@ -208,6 +209,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
                 >
                     {s.privacy}
                 </p>
+                <PersistenceNotice inline />
                 <div className="grid sm:grid-cols-2 gap-3 my-6">
                     <button
                         className="reading-primary justify-center"

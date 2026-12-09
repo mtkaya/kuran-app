@@ -12,6 +12,31 @@ bitince güncellenir. Tekrar eden sürüm çıkarma tuzakları burada değil
 [CLAUDE.md](../CLAUDE.md) içinde — orası her birini gerekçesiyle tutuyor,
 burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
 
+## Kaydedilemeyen değişiklik uyarısı — 9 Aralık 2026
+
+`codex/unsaved-changes-warning`, güncel `main` (`a768a71`, PR #20 sonrası)
+üzerinden ayrı çalışma ağacında hazırlandı; PR incelemesine hazır, henüz
+main'e birleştirilmedi.
+
+- Not, yer imi, ayarlar, otomatik/sabit konum ve dil tercihi yazılamazsa
+  kaybolmayan bir uyarı ve **Yeniden kaydet** düğmesi gösteriliyor. Ayarlar,
+  not, okuyucu ve yedekleme pencerelerinde de yeniden deneme erişilebilir.
+- Uyarı ancak tüm bekleyen anahtarlar kaydedilince kalkıyor. Başarısız/kısmi
+  deneme veya dosyaya yedekleme, cihaza kaydetme başarısı sayılmıyor.
+  Kaydedilemeyen not için başarı toast'ı ve otomatik konum için yanıltıcı
+  "Otomatik kaydedildi" etiketi gösterilmiyor.
+- Destekleyen tarayıcılarda bekleyen değişiklik varken kapatma/yenileme
+  uyarısı var; uygulama içi gezinme engellenmiyor. Mobil zorla kapatma ve
+  işletim sistemi sonlandırması engellenemez; bellek kalıcı yedek değildir.
+- Temiz kurulum, **34 dosya / 336 test** ve üretim derlemesi başarılı.
+  Kota/okuma hatası, kısmi kayıt, dil, modal yeniden deneme ve yedekleme
+  ayrımı için 35 yeni regresyon senaryosu var. Mobil/tablet, 320 px büyük
+  yazı ve RTL için üretim tarayıcısı kontrolü yapıldı; fiziksel cihaz testi yok.
+- Şema/kayıt anahtarları, mevcut 15 veri JSON'u, Bakara ve kaynak/lisans
+  atfı değişmedi. Yeni bağımlılık veya mağaza sürümü eklenmedi.
+
+Ayrıntı ve sınırlar: [Kaydetme durumu](unsaved-changes.md).
+
 ## Kişisel okuma merkezi ve yedekleme — 9 Aralık 2026
 
 `codex/reading-hub-backup`, güncel `main` (`0856e75`, PR #19 sonrası) üzerinden

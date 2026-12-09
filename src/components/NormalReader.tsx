@@ -18,6 +18,7 @@ import { useBookmarkStore } from '../store/bookmarkStore';
 import { useNotesStore } from '../store/notesStore';
 import { useAudioStore } from '../store/audioStore';
 import { useContentStore } from '../store/contentStore';
+import { hasPendingChanges } from '../storage/storage';
 import { ReadingPassage } from './ReadingPassage';
 import { ReaderDialog } from './ReaderDialog';
 import { NoteModal } from './NoteModal';
@@ -312,7 +313,8 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
                 const state = useNotesStore.getState(), existing = state.notes.find(note => note.ayahId === noteAyah.id);
                 if (existing) state.updateNote(existing.id, content.trim());
                 else state.addNote(surah.id, noteAyah.id, noteAyah.ayah_number, surah.name_turkish, content.trim());
-                setNoteAyah(null); onMessage(ui.noteSaved);
+                setNoteAyah(null);
+                if (!hasPendingChanges()) onMessage(ui.noteSaved);
             }} />
         <VerseCardSheet isOpen={!!card} onClose={() => setCard(null)} ayah={card?.ayah ?? null}
             referenceOverride={card?.reference} preserveText surahName={surah.name_turkish} onCopyText={() => { if (card) void copy(card.text); }} />

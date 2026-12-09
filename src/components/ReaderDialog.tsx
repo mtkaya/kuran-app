@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
+import { PersistenceNotice } from './PersistenceNotice';
 
 interface Props {
     title: string;
@@ -47,7 +48,7 @@ export function ReaderDialog({ title, closeLabel, onClose, children, contents = 
                 <h2>{title}</h2>
                 <button type="button" className="reader-icon-button" onClick={onClose} aria-label={closeLabel}><X size={22} /></button>
             </div>
-            <div className="reader-dialog-body">{children}</div>
+            <div className="reader-dialog-body"><PersistenceNotice inline />{children}</div>
         </section>
     </div>;
 }

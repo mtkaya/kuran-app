@@ -4,12 +4,16 @@ import App from './App.tsx'
 import './index.css'
 import { BrowserRouter } from 'react-router-dom'
 import { LanguageProvider } from './context/LanguageContext'
+import { PersistenceNotice } from './components/PersistenceNotice'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
         <BrowserRouter>
             <LanguageProvider>
-                <App />
+                <div className="reader-theme persistence-app">
+                    <PersistenceNotice />
+                    <App />
+                </div>
             </LanguageProvider>
         </BrowserRouter>
     </React.StrictMode>,

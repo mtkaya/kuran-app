@@ -1,0 +1,11 @@
+{
+  "tr": { "headline": ["Okumaya", "daha çok alan."], "subtitle": ["Ayetler ve ortak mealler,", "sade bir okuma düzeninde."], "tagline": "Sade bir okuma alanı." },
+  "en": { "headline": ["More room", "to read."], "subtitle": ["Verses and shared translations,", "in a simple reading layout."], "tagline": "A calm place to read." },
+  "de": { "headline": ["Mehr Raum", "zum Lesen."], "subtitle": ["Verse und gemeinsame Übersetzungen", "in einer übersichtlichen Leseansicht."], "tagline": "Ein ruhiger Ort zum Lesen." },
+  "fr": { "headline": ["Plus d’espace", "pour lire."], "subtitle": ["Versets et traductions communes,", "dans une mise en page épurée."], "tagline": "Un espace de lecture épuré." },
+  "zh": { "headline": ["为阅读，", "留出更多空间。"], "subtitle": ["经文与合并译文，", "呈现简洁的阅读布局。"], "tagline": "简洁的阅读空间。" },
+  "ar": { "headline": ["مساحة أوسع", "للقراءة."], "subtitle": ["الآيات والترجمات المشتركة،", "في تصميم قراءة بسيط."], "tagline": "مساحة بسيطة للقراءة." },
+  "id": { "headline": ["Lebih leluasa", "membaca."], "subtitle": ["Ayat dan terjemahan gabungan,", "dalam tampilan baca yang sederhana."], "tagline": "Ruang baca yang sederhana." },
+  "ur": { "headline": ["پڑھنے کے لیے", "زیادہ جگہ۔"], "subtitle": ["آیات اور مشترکہ تراجم،", "مطالعے کی ایک سادہ ترتیب میں۔"], "tagline": "مطالعے کے لیے ایک سادہ جگہ۔" },
+  "bn": { "headline": ["পড়ার জন্য", "আরও জায়গা।"], "subtitle": ["আয়াত ও একত্রিত অনুবাদ,", "একটি সহজ পাঠ বিন্যাসে।"], "tagline": "পড়ার জন্য একটি সহজ জায়গা।" }
+}

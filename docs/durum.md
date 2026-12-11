@@ -53,6 +53,38 @@ main'e birleştirilmedi.
 
 Ayrıntı ve sınırlar: [Font düzeltmesi](font-offline.md).
 
+## Dijital Mushaf ve açılış deneyimi — 9 Aralık 2026
+
+`codex/digital-mushaf-verse-layout`, güncel `main` (`1c3b496`, PR #21 sonrası)
+üzerinden ayrı çalışma ağacında hazırlandı. Önceki tamamlanmamış
+`codex/mushaf-digital-controls` çalışması korunuyor; bu pakete görsel Mushaf
+menü değişiklikleri veya bağımsız PR #22 font değişiklikleri alınmadı.
+
+- Onaylanan sade ayet düzeni: ince ayraç/madalyon, tek kompakt alt çubuk,
+  mobilde açılır meal ve yatay geniş tablette seçili ayetle hizalı meal paneli.
+  Açık/koyu tema, font/yazı boyutu, ses takibi ve ayet bazlı not/işaret korunur.
+- Yalnız doğrulanmış 37 Türkçe aralık tek meal olarak sunulur. Sayfa sınırı
+  aralığı bölse de tam aralık etiketi korunur; eşit metinler otomatik gruplanmaz.
+  Arapça metin doğrudan paketli korpustan gelir, bu mod ayrı kelime API'si istemez.
+- Temiz kurulum, **37 dosya / 411 test** ve üretim derlemesi başarılı.
+  15 veri JSON'u main ile bayt düzeyinde aynı; 114 sure/6236 ayet ve Bakara'nın
+  286 kaydı doğrulandı. Yeni bağımlılık, şema veya mağaza sürümü değişikliği yok.
+- Mobil/tablet açık-koyu görünüm, yön değişimi, 320 px büyük yazı, Urduca RTL,
+  çevrimdışı yeniden açma ve kayıt hatası/yeniden kaydetme tarayıcıda doğrulandı.
+- Eski yoğun animasyonlu intro sade gece mavisi açılışla değişti; açık/koyu
+  tema, seçili dil ve azaltılmış hareket tercihi kullanılır. İki aşamalı
+  zamanlayıcı temizliği var. Tanıtım okuma merkezi, sabit işaret ve yedeklemeyi
+  anlatır; eski tamamlandı kaydı korunur.
+- Saat isteği netleşti: Apple Watch ve Huawei WATCH GT/FIT'te Kur'an okuyucu
+  değil, telefondaki ana uygulamadan şehir/vakit eşitleyen namaz vakti eşlikçisi.
+  Bu tur yalnız tasarım; depoda namaz vakti kaynağı veya yerel saat köprüsü yok.
+  Yüklenebilir saat uygulaması ya da çalışan eşitleme bu PR'a eklenmedi.
+- [Taslak PR #23](https://github.com/mtkaya/kuran-app/pull/23) hazır;
+  henüz main'e birleştirilmedi. Fiziksel cihaz,
+  native arşiv ve mağaza yayını bu paket kapsamında yapılmadı.
+
+Ayrıntı ve sınırlar: [Dijital Mushaf](digital-mushaf-reader.md).
+
 ## Kaydedilemeyen değişiklik uyarısı — 9 Aralık 2026
 
 `codex/unsaved-changes-warning`, güncel `main` (`a768a71`, PR #20 sonrası)

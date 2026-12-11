@@ -26,6 +26,33 @@ Bu dal fiziksel cihaza veya mağazaya yüklenmedi; main'e birleştirilmedi.
 PR #24 taslak kalır. Üstteki mağaza durum alanları bu görevde konsollardan
 yeniden doğrulanmadı; yeni yayın onayı veya güncel mağaza durumu sayılmamalı.
 
+## CDN font 404 ve çevrimdışı font — 9 Aralık 2026
+
+`codex/fix-cdn-font-fallback`, güncel `main` (`1c3b496`, PR #21 sonrası)
+üzerinden ayrı çalışma ağacında hazırlandı; PR incelemesine hazır, henüz
+main'e birleştirilmedi.
+
+- İki 404 veren jsDelivr font URL'si kaldırıldı. Kullanılamayan KFGQPC
+  seçeneği artık sunulmuyor; eski kayıt Amiri Quran ile gösteriliyor ve
+  ayarlarda neden açıklanıyor. Tercih okuma sırasında değiştirilmez.
+- Mevcut paketli font dosyası aynen korunuyor. Başarılı PWA kurulumunda
+  `kuran-fonts-v1` önbelleğine alınıyor; mevcut ses, Mushaf ve dinamik
+  önbellekler korunuyor. Sabit aynı-kaynak fontta `Vary: Origin` farkının
+  çevrimdışı eşleşmeyi kaçırması da testle yakalanıp giderildi.
+- Açık ve koyu tema korundu; normal okuyucunun mobil/tablet görünümü ve
+  metnin aynı kalması iki temada da doğrulandı. Sistem teması seçeneği ve
+  Mushaf/Dijital mod menüleri bu pakette değiştirilmedi.
+- Temiz kurulum, **36 dosya / 371 test**, üretim derlemesi, Capacitor sync
+  ve iOS plist/proje kontrolleri başarılı. 35 yeni regresyon senaryosu var.
+- HTTP/dış font önbellekleri temizlenip ağ kesilince font önbellekten 200
+  döndü; önbelleksiz kontrol isteği 503 döndü. Okuyucuda Amiri Quran glif
+  kullanımı ve çevrimdışı 1080×1080 ayet kartı üretimi doğrulandı.
+- 15 veri JSON'u, Bakara kayıtları ve paketli font main ile bayt düzeyinde
+  aynı. Kaynak/lisans atfı, şema, bağımlılıklar ve uygulama sürümü değişmedi.
+  Fiziksel cihaz veya paketlenmiş Electron testi yapılmadı.
+
+Ayrıntı ve sınırlar: [Font düzeltmesi](font-offline.md).
+
 ## Kaydedilemeyen değişiklik uyarısı — 9 Aralık 2026
 
 `codex/unsaved-changes-warning`, güncel `main` (`a768a71`, PR #20 sonrası)

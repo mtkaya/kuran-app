@@ -7,6 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+        A82400000000000000000012 /* PrayerSceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A82400000000000000000013; };
+        A82400000000000000000001 /* HuaweiPrayerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A82400000000000000000002; };
+        A82400000000000000000003 /* PrayerBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A82400000000000000000004; };
+        A82400000000000000000005 /* HuaweiResources in Resources */ = {isa = PBXBuildFile; fileRef = A82400000000000000000006; };
+        A82400000000000000000007 /* WearEngineSDK.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = A82400000000000000000008; };
+        A82400000000000000000009 /* HuaweiPrayerCore in Frameworks */ = {isa = PBXBuildFile; productRef = A82400000000000000000010; };
 		A815E3B02F00000100000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A815E3B02F00000100000002 /* PrivacyInfo.xcprivacy */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
@@ -19,6 +25,11 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+        A82400000000000000000013 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerSceneDelegate.swift; sourceTree = "<group>"; };
+        A82400000000000000000002 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuaweiPrayerPlugin.swift; sourceTree = "<group>"; };
+        A82400000000000000000004 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerBridgeViewController.swift; sourceTree = "<group>"; };
+        A82400000000000000000006 = {isa = PBXFileReference; lastKnownFileType = folder; path = HuaweiResources; sourceTree = "<group>"; };
+        A82400000000000000000008 = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = WearEngineSDK.xcframework; path = ../Vendor/WearEngineSDK.xcframework; sourceTree = SOURCE_ROOT; };
 		A815E3B02F00000100000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
@@ -38,6 +49,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */,
+                A82400000000000000000007 /* WearEngineSDK.xcframework in Frameworks */,
+                A82400000000000000000009 /* HuaweiPrayerCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -48,6 +61,7 @@
 			isa = PBXGroup;
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
+                A82400000000000000000008 /* WearEngineSDK.xcframework */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
 			);
@@ -66,6 +80,10 @@
 			children = (
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
+                A82400000000000000000002 /* HuaweiPrayerPlugin.swift */,
+                A82400000000000000000004 /* PrayerBridgeViewController.swift */,
+                A82400000000000000000013 /* PrayerSceneDelegate.swift */,
+                A82400000000000000000006 /* HuaweiResources */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -95,6 +113,7 @@
 			name = App;
 			packageProductDependencies = (
 				4D22ABE82AF431CB00220026 /* CapApp-SPM */,
+                A82400000000000000000010 /* HuaweiPrayerCore */,
 			);
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
@@ -128,6 +147,7 @@
 			mainGroup = 504EC2FB1FED79650016851F;
 			packageReferences = (
 				D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */,
+                A82400000000000000000011 /* HuaweiPrayerCore */,
 			);
 			productRefGroup = 504EC3051FED79650016851F /* Products */;
 			projectDirPath = "";
@@ -150,6 +170,7 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				A815E3B02F00000100000001 /* PrivacyInfo.xcprivacy in Resources */,
+                A82400000000000000000005 /* HuaweiResources in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -160,6 +181,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                A82400000000000000000001 /* HuaweiPrayerPlugin.swift in Sources */,
+                A82400000000000000000003 /* PrayerBridgeViewController.swift in Sources */,
+                A82400000000000000000012 /* PrayerSceneDelegate.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -379,6 +403,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+        A82400000000000000000011 = {isa = XCLocalSwiftPackageReference; relativePath = ../HuaweiPrayerCore; };
 		D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "CapApp-SPM";
@@ -386,6 +411,7 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+        A82400000000000000000010 = {isa = XCSwiftPackageProductDependency; package = A82400000000000000000011; productName = HuaweiPrayerCore; };
 		4D22ABE82AF431CB00220026 /* CapApp-SPM */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */;

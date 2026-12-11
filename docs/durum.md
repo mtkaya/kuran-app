@@ -1,6 +1,6 @@
 ---
 tags: [proje/kuran, durum]
-guncelleme: 2026-12-09
+guncelleme: 2026-12-11
 ios: "1.0.9 build 8 — gonderim bekliyor"
 android: "1.0.9 versionCode 9 — Google incelemesinde"
 ---
@@ -11,6 +11,20 @@ Açık işler ve her platformun hangi aşamada olduğu. Oturum başında okunur,
 bitince güncellenir. Tekrar eden sürüm çıkarma tuzakları burada değil
 [CLAUDE.md](../CLAUDE.md) içinde — orası her birini gerekçesiyle tutuyor,
 burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
+
+## iPad açılış düzeltmesi — 11 Aralık 2026
+
+`codex/fix-ipad-scene-startup`, güncel main (`2390c154`) üzerinden ayrıldı.
+Önceki test kopyasındaki UIScene düzeltmesi yalnız üç native dosya olarak
+taşındı; yedi yapılandırma regresyonu eklendi. Web derlemesi, 38 dosya / 372
+test, Debug simülatör ve imzasız Release iOS derlemeleri geçti. İzole iPadOS
+27 simülatöründe açılış ve sentetik eski v2 kayıtlarla yerinde kurulum kontrolü
+başarılı; gerçek kullanıcı kayıtlarına dokunulmadı. Metin/kayıt kaynakları ve
+uygulama kimliği değişmedi. Ayrıntı: [iPad açılışı](ipad-scene-startup.md).
+
+Bu dal fiziksel cihaza veya mağazaya yüklenmedi; main'e birleştirilmedi.
+PR #24 taslak kalır. Üstteki mağaza durum alanları bu görevde konsollardan
+yeniden doğrulanmadı; yeni yayın onayı veya güncel mağaza durumu sayılmamalı.
 
 ## Kaydedilemeyen değişiklik uyarısı — 9 Aralık 2026
 

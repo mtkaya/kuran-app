@@ -30,7 +30,7 @@ beforeEach(() => {
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844, writable: true });
     Element.prototype.scrollTo = vi.fn();
     fixture.quranData = corpus; fixture.language = 'tr'; fixture.isLoading = false; fixture.error = null;
-    useSettingsStore.setState({ ...DEFAULT_SETTINGS, readingMode: 'digital' });
+    useSettingsStore.setState({ ...DEFAULT_SETTINGS, digitalArabicFont: undefined, readingMode: 'digital' });
     useNotesStore.setState({ notes: [] }); useBookmarkStore.setState({ bookmarks: [] });
     useReadingStore.setState({ lastRead: null, readingMarker: null });
     useAudioStore.setState({ ...audioInitial, play, pause, resume, currentSurahId: null,
@@ -53,6 +53,14 @@ function jump(number: string) {
 }
 
 describe('digital Mushaf approved layout and text integrity', () => {
+    it('uses the bundled digital font by default and honors an explicit choice without changing any verse', () => {
+        const { container } = mount();
+        const originals = [...container.querySelectorAll('.digital-arabic')].map(element => element.textContent);
+        expect(page()).toHaveStyle({ '--digital-arabic-font': "'Scheherazade New', 'Amiri Quran', serif" });
+        act(() => useSettingsStore.setState({ digitalArabicFont: 'Amiri Quran' }));
+        expect(page()).toHaveStyle({ '--digital-arabic-font': "'Amiri Quran', serif" });
+        expect([...container.querySelectorAll('.digital-arabic')].map(element => element.textContent)).toEqual(originals);
+    });
     it('renders every original Arabic string on the page, without an external text API or word splitting', () => {
         const snapshot = JSON.stringify(corpus);
         const fetch = vi.spyOn(globalThis, 'fetch');

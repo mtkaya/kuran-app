@@ -35,9 +35,12 @@ describe('honest font choices and legacy fallback', () => {
     });
     it.each(ARABIC_FONT_OPTIONS)('keeps $id selectable and persists it only on explicit selection', font => {
         mount();
-        fireEvent.click(screen.getByRole('button', { name: getUIStrings('tr')[font.labelKey] }));
-        expect(useSettingsStore.getState().arabicFont).toBe(font.id);
-        expect(JSON.parse(localStorage.getItem('kuran-app-data')!).settings.arabicFont).toBe(font.id);
+        fireEvent.click(screen.getByRole('button', { name: font.id === 'Scheherazade New' ? font.id : getUIStrings('tr')[font.labelKey] }));
+        expect(useSettingsStore.getState().digitalArabicFont).toBe(font.id);
+        expect(useSettingsStore.getState().arabicFont).toBe(UNAVAILABLE_ARABIC_FONT);
+        const settings = JSON.parse(localStorage.getItem('kuran-app-data')!).settings;
+        expect(settings.digitalArabicFont).toBe(font.id);
+        expect(settings.arabicFont).toBe(UNAVAILABLE_ARABIC_FONT);
         expect(screen.queryByRole('status')).toBeNull();
     });
     it('does not show the legacy notice for the default offline font', () => {

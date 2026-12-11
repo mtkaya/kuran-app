@@ -5,12 +5,30 @@ import { useSettingsStore } from '../store/settingsStore';
 import { DEFAULT_SETTINGS } from '../storage/types';
 import { clearAllData } from '../storage/storage';
 import { getReadingCenterStrings } from '../i18n/readingCenter';
+import { getReaderStrings } from '../i18n/readerStrings';
+import type { LanguageCode } from '../context/LanguageContext';
 
-vi.mock('../context/LanguageContext', () => ({ useLanguage: () => ({ currentLanguage: 'tr' }) }));
-beforeEach(() => { clearAllData(); localStorage.clear(); useSettingsStore.setState(DEFAULT_SETTINGS); });
+const locale = vi.hoisted(() => ({ language: 'tr' as LanguageCode }));
+vi.mock('../context/LanguageContext', () => ({ useLanguage: () => ({ currentLanguage: locale.language }) }));
+beforeEach(() => { locale.language = 'tr'; clearAllData(); localStorage.clear(); useSettingsStore.setState(DEFAULT_SETTINGS); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); clearAllData(); });
 
 describe('updated first-run introduction', () => {
+    it.each(['tr', 'en', 'de', 'fr', 'zh', 'ar', 'id', 'ur', 'bn'] as LanguageCode[])('uses the approved emblem and localized steps in %s', language => {
+        locale.language = language;
+        const s = getReadingCenterStrings(language), labels = getReaderStrings(language);
+        const { container } = render(<TutorialOverlay />);
+        expect(container.querySelector('.app-welcome')).toHaveAttribute('dir', language === 'ar' || language === 'ur' ? 'rtl' : 'ltr');
+        expect(container.querySelector('.brand-mark')).toHaveAttribute('src', './logo.svg?brand=modern-20261210');
+        expect(screen.getByRole('dialog', { name: s.title })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: labels.next }));
+        expect(screen.getByRole('dialog', { name: s.fixedMarker })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: labels.next }));
+        expect(screen.getByRole('dialog', { name: s.backupTitle })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: s.start }));
+        expect(useSettingsStore.getState().hasSeenTutorial).toBe(true);
+        expect(JSON.parse(localStorage.getItem('kuran-app-data')!).settings.hasSeenTutorial).toBe(true);
+    });
     it('does not replay for existing users who already completed the introduction', () => {
         useSettingsStore.setState({ hasSeenTutorial: true }); render(<TutorialOverlay />);
         expect(screen.queryByRole('dialog')).toBeNull();

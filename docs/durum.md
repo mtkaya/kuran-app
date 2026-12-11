@@ -12,6 +12,22 @@ bitince güncellenir. Tekrar eden sürüm çıkarma tuzakları burada değil
 [CLAUDE.md](../CLAUDE.md) içinde — orası her birini gerekçesiyle tutuyor,
 burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
 
+## Birleşik yayın adayı — 11 Aralık 2026
+
+`codex/release-reader-onboarding`, main `2390c154` üzerinden #22/#23/#26/#27
+işlerini bir araya getirir; main'deki onaylı modern amblem korunur. 9 dilde
+tanıtım ve 36 yeni mağaza görseli, iki okuyucuda yerel Scheherazade, açık/koyu
+tema ve iPad UIScene düzeltmesi aynı adayda bulunur. **529 test**, web derlemesi
+ve **19 tarayıcı senaryosu** geçti. Android AAB derlendi ama imzasızdır.
+
+Yalnız mevcut “Quran iPad Test” yerinde 1.0.9 (13)'e güncellendi; özel yerel
+yedek alındı, ana kayıt kurulumdan sonra birebir korundu. Yeni açılış girişimi
+iPad kilitli olduğundan doğrulanamadı; kullanıcı ekran onayı beklenir. Üretim
+uygulamasına dokunulmadı. Veri korpusları değiştirilmedi; PR #24 taslak kalır.
+Main'e birleştirme veya mağaza gönderimi yapılmadı. İmzalama, son mağaza
+sürüm numaraları ve kalan gerçek cihaz kapıları:
+[Yayın adayı raporu](release-reader/README.md).
+
 ## iPad açılış düzeltmesi — 11 Aralık 2026
 
 `codex/fix-ipad-scene-startup`, güncel main (`2390c154`) üzerinden ayrıldı.

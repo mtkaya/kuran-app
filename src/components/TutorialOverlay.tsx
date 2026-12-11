@@ -6,6 +6,7 @@ import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { getReaderStrings } from '../i18n/readerStrings';
 import { getUIStrings } from '../i18n/strings';
 import { ReaderDialog } from './ReaderDialog';
+import { BrandMark } from './BrandMark';
 import '../styles/intro.css';
 
 export function TutorialOverlay() {
@@ -24,7 +25,7 @@ export function TutorialOverlay() {
     return <div className="reader-theme app-welcome" dir={currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr'}>
         <ReaderDialog title={current.title} closeLabel={ui.close} onClose={close}>
             <div className="app-welcome-content">
-                <div className="app-intro-mark" aria-hidden="true"><Icon size={42} strokeWidth={1.3} /></div>
+                <div className="app-intro-mark" aria-hidden="true">{step === 0 ? <BrandMark size={72} /> : <Icon size={42} strokeWidth={1.3} />}</div>
                 <p className="app-welcome-step" aria-label={`${step + 1} / ${steps.length}`}><bdi>{step + 1} / {steps.length}</bdi></p>
                 <p className="app-welcome-description">{current.description}</p>
                 <button type="button" className="app-welcome-action" onClick={() => step === steps.length - 1 ? close() : setStep(value => value + 1)}>

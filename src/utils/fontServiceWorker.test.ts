@@ -3,7 +3,7 @@ import { runInNewContext } from 'node:vm';
 import { describe, expect, it, vi } from 'vitest';
 
 const code = readFileSync('public/sw.js', 'utf8');
-const FONT_CACHE = 'kuran-fonts-v1';
+const FONT_CACHE = 'kuran-fonts-v2';
 const FONT_PATH = '/fonts/amiri-quran.woff2';
 const origin = 'https://quran.test';
 interface TestRequest { url: string; method: string }
@@ -33,7 +33,7 @@ function worker() {
     const fetch = vi.fn<(request: TestRequest) => Promise<Reply>>().mockResolvedValue(reply());
     const skipWaiting = vi.fn(async () => {}), claim = vi.fn(async () => {});
     runInNewContext(code, {
-        self: { location: { origin }, addEventListener: (name: string, listener: (event: Event) => void) => listeners.set(name, listener),
+        self: { registration: { scope: origin + '/' }, location: { origin }, addEventListener: (name: string, listener: (event: Event) => void) => listeners.set(name, listener),
             skipWaiting, clients: { claim } },
         caches, fetch, URL, console: { log: vi.fn(), warn: vi.fn(), error: vi.fn() },
         Response: class { status: number; constructor(_body: unknown, options: { status: number }) { this.status = options.status; } },
@@ -57,7 +57,7 @@ function worker() {
 describe('bundled font service worker strategy', () => {
     it('pre-caches the bundled font separately before installation completes', async () => {
         const w = worker(); await w.lifecycle('install');
-        expect(w.cache(FONT_CACHE).addAll).toHaveBeenCalledWith([FONT_PATH]);
+        expect(w.cache(FONT_CACHE).addAll).toHaveBeenCalledWith([origin + FONT_PATH, origin + '/fonts/scheherazade-new-4.500.woff2']);
         expect(w.cache('kuran-static-v1').addAll).toHaveBeenCalledWith(['/', '/index.html', '/manifest.json', '/logo.svg']);
         expect(w.skipWaiting).toHaveBeenCalledOnce();
     });
@@ -74,11 +74,11 @@ describe('bundled font service worker strategy', () => {
         expect(w.caches.delete.mock.calls).toEqual([['kuran-fonts-v0']]);
         expect(w.claim).toHaveBeenCalledOnce();
     });
-    it('serves the installed font offline without any network request', async () => {
+    it.each([FONT_PATH, '/fonts/scheherazade-new-4.500.woff2'])('serves installed %s offline without any network request', async path => {
         const w = worker(), installed = reply();
         w.cache(FONT_CACHE).match.mockResolvedValue(installed);
         w.fetch.mockRejectedValue(new Error('offline'));
-        expect((await w.request()).response).toBe(installed);
+        expect((await w.request(origin + path)).response).toBe(installed);
         expect(w.fetch).not.toHaveBeenCalled();
         expect(w.caches.open).not.toHaveBeenCalledWith('kuran-dynamic-v1');
     });

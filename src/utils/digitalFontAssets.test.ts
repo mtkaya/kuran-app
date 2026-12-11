@@ -15,7 +15,7 @@ function worker(scope = 'https://reader.example/') {
         self: { registration: { scope }, location: { origin: new URL(scope).origin },
             addEventListener: (name: string, handler: (event: unknown) => void) => { handlers[name] = handler; },
             skipWaiting: vi.fn().mockResolvedValue(undefined) },
-        caches: { open }, fetch: network, URL, Response, console: { log: vi.fn() },
+        caches: { open }, fetch: network, URL, Response, console: { log: vi.fn(), warn: vi.fn(), error: vi.fn() },
     });
     const request = (url = new URL(fontPath, scope).href) => {
         let response: Promise<Response> | undefined;
@@ -55,7 +55,7 @@ describe('local digital reading font delivery', () => {
             Promise.resolve(options?.ignoreVary ? cached : undefined));
         expect(await request()).toBe(cached);
         expect(cache.match).toHaveBeenCalledWith(expect.anything(), { ignoreVary: true });
-        expect(open).toHaveBeenCalledWith('kuran-static-v1');
+        expect(open).toHaveBeenCalledWith('kuran-fonts-v2');
         expect(network).not.toHaveBeenCalled();
     });
 

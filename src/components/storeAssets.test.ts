@@ -3,17 +3,17 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../context/LanguageContext';
 
-const root = 'design/store-assets/modern-emblem';
-const manifest = JSON.parse(readFileSync(`${root}/manifest.json`,'utf8'));
 const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex');
 const dimensions = {iphone:[1179,2556],ipad:[2732,2048],'play-phone':[1080,1920],feature:[1024,500]};
 
-describe('localized store package', () => {
+describe.each(['design/store-assets/modern-emblem', 'design/store-assets/release-reader-20261211'])('localized store package %s', root => {
+    const manifest = JSON.parse(readFileSync(`${root}/manifest.json`,'utf8'));
     it('contains all nine locales and only the expected 36 full-size exports', () => {
         expect(Object.keys(manifest.locales).sort()).toEqual(LANGUAGES.map(l => l.code).sort());
         expect(manifest.artifacts).toHaveLength(36);
         expect(manifest.nativeDeviceCertification).toBe(false);
         expect(manifest.translationNativeSpeakerReview).toBe(false);
+        if (root.endsWith('20261211')) expect(manifest.readingMode).toBe('digital');
     });
 
     it.each(LANGUAGES)('preserves source text and verifies all four $code PNGs', ({code}) => {

@@ -1,5 +1,5 @@
 /* Import Arabic fonts including Quran Mushaf calligraphy */
-@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Rakkas&family=Reem+Kufi:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Aref+Ruqaa:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Rakkas&family=Reem+Kufi:wght@400;700&display=swap');
 
 /* PWA and Tablet Responsive Styles - must be imported at the top */
 @import './styles/pwa-tablet.css';
@@ -16,6 +16,14 @@
   font-display: swap;
   src: url('/fonts/amiri-quran.woff2') format('woff2');
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@font-face {
+  font-family: 'Scheherazade New';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/scheherazade-new-4.500.woff2') format('woff2');
 }
 
 @font-face {

@@ -22,6 +22,24 @@ describe('storage recovery', () => {
         localStorage.clear();
     });
 
+    it('keeps legacy settings and personal records while adding an optional digital font preference', () => {
+        const progress = { surahId: 2, ayahId: 52, ayahNumber: 45, surahName: 'Bakara', readingMode: 'normal', mushafEdition: 'diyanet' };
+        const marker = { ...progress, manual: true };
+        const original = { version: 3, settings: { ...DEFAULT_SETTINGS, theme: 'light' },
+            bookmarks: [validBookmark], notes: [], lastRead: progress, readingMarker: marker };
+        const raw = JSON.stringify(original);
+        localStorage.setItem(KEY, raw);
+        expect(getSettings().arabicFont).toBe('Amiri Quran');
+        expect(getSettings().digitalArabicFont).toBeUndefined();
+        expect(localStorage.getItem(KEY)).toBe(raw);
+        saveSettings({ ...getSettings(), digitalArabicFont: 'Scheherazade New' });
+        const persisted = JSON.parse(localStorage.getItem(KEY)!);
+        expect(persisted.settings).toMatchObject({ arabicFont: 'Amiri Quran', digitalArabicFont: 'Scheherazade New', theme: 'light' });
+        expect(persisted.bookmarks).toEqual(original.bookmarks);
+        expect(persisted.lastRead).toEqual(original.lastRead);
+        expect(persisted.readingMarker).toEqual(original.readingMarker);
+    });
+
     it('keeps valid bookmarks, settings and position when one bookmark is corrupt', () => {
         localStorage.setItem(KEY, JSON.stringify({
             version: 2,

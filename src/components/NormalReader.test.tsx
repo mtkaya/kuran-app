@@ -25,6 +25,7 @@ const onMessage = vi.fn();
 const scrollIntoView = vi.fn();
 const disconnect = vi.fn();
 const originalObserver = globalThis.IntersectionObserver;
+const originalFonts = Object.getOwnPropertyDescriptor(document, 'fonts');
 let observerCallback: IntersectionObserverCallback;
 beforeAll(async () => { data = await getQuranDataAsync('tr'); });
 beforeEach(() => {
@@ -34,7 +35,7 @@ beforeEach(() => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 884 });
     Element.prototype.scrollIntoView = scrollIntoView;
-    useSettingsStore.setState({ ...DEFAULT_SETTINGS });
+    useSettingsStore.setState({ ...DEFAULT_SETTINGS, digitalArabicFont: undefined });
     useBookmarkStore.setState({ bookmarks: [] });
     useNotesStore.setState({ notes: [] });
     useReadingStore.setState({ lastRead: null, readingMarker: null });
@@ -46,6 +47,8 @@ beforeEach(() => {
     } as unknown as typeof IntersectionObserver;
 });
 afterEach(() => { cleanup(); globalThis.IntersectionObserver = originalObserver; vi.useRealTimers();
+    if (originalFonts) Object.defineProperty(document, 'fonts', originalFonts);
+    else Reflect.deleteProperty(document, 'fonts');
     vi.restoreAllMocks(); retryPendingChanges(); clearAllData(); });
 function mount(number = 2, target = '?ayah=45') {
     return render(<MemoryRouter initialEntries={[`/surah/${number}${target}`]}>
@@ -56,6 +59,61 @@ function mount(number = 2, target = '?ayah=45') {
 const controls = () => within(screen.getByRole('navigation', { name: 'Okuyucu kontrolleri' }));
 
 describe('compact reader navigation and individual actions', () => {
+    it.each([false, true])('keeps the entry ayah anchored while the local font is pending, failure=%s', async failure => {
+        vi.useFakeTimers();
+        let complete!: () => void;
+        const load = vi.fn(() => new Promise<FontFace[]>((resolve, reject) => {
+            complete = () => failure ? reject(new Error('font unavailable')) : resolve([]);
+        }));
+        Object.defineProperty(document, 'fonts', { configurable: true, value: { load } });
+        const { container } = mount(2, '?ayah=46');
+        expect(load).toHaveBeenCalledWith('28px "Scheherazade New"', data[1].ayahs[45].text_arabic);
+        act(() => vi.advanceTimersByTime(250));
+        const entries = [{ target: container.querySelector('#ayah-52')!, isIntersecting: true }] as IntersectionObserverEntry[];
+        act(() => observerCallback(entries, {} as IntersectionObserver));
+        expect(useReadingStore.getState().lastRead?.ayahNumber).toBe(46);
+        scrollIntoView.mockClear();
+        await act(async () => { complete(); await Promise.resolve(); });
+        expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start', behavior: 'auto' });
+        expect(onSelect).toHaveBeenLastCalledWith(data[1].ayahs[45]);
+    });
+    it('does not undo manual scrolling when a delayed font arrives', async () => {
+        vi.useFakeTimers();
+        let complete!: () => void;
+        Object.defineProperty(document, 'fonts', { configurable: true, value: { load: () => new Promise<FontFace[]>(resolve => { complete = () => resolve([]); }) } });
+        const { container } = mount(2, '?ayah=46');
+        act(() => vi.advanceTimersByTime(250));
+        fireEvent.wheel(screen.getByRole('main'));
+        const entries = [{ target: container.querySelector('#ayah-52')!, isIntersecting: true }] as IntersectionObserverEntry[];
+        act(() => observerCallback(entries, {} as IntersectionObserver));
+        expect(useReadingStore.getState().lastRead?.ayahNumber).toBe(45);
+        scrollIntoView.mockClear();
+        await act(async () => { complete(); await Promise.resolve(); });
+        expect(scrollIntoView).not.toHaveBeenCalled();
+        expect(useReadingStore.getState().lastRead?.ayahNumber).toBe(45);
+    });
+    it('ignores an old font load after the reader unmounts', async () => {
+        let complete!: () => void;
+        Object.defineProperty(document, 'fonts', { configurable: true, value: { load: () => new Promise<FontFace[]>(resolve => { complete = () => resolve([]); }) } });
+        const { unmount } = mount();
+        unmount();
+        scrollIntoView.mockClear();
+        await act(async () => { complete(); await Promise.resolve(); });
+        expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+    it('uses the new local digital font without altering either original ayah or repeating the shared meal', () => {
+        const { container } = mount();
+        const passage = container.querySelector('[data-ayah-number="45"]')!.closest('.reader-passage')!;
+        expect(container.querySelector('.reader-shell')?.getAttribute('style')).toContain("'Scheherazade New', 'Amiri Quran', serif");
+        expect([...passage.querySelectorAll('.reader-arabic')].map(el => el.textContent))
+            .toEqual(data[1].ayahs.slice(44, 46).map(ayah => ayah.text_arabic));
+        expect(passage.querySelectorAll('.reader-meal')).toHaveLength(1);
+        expect(passage.querySelector('.reader-meal')?.textContent).toBe(data[1].ayahs[44].text_meal);
+        act(() => useSettingsStore.getState().setDigitalArabicFont('Amiri Quran'));
+        expect(container.querySelector('.reader-shell')?.getAttribute('style')).toContain("'Amiri Quran', serif");
+        expect(useSettingsStore.getState().arabicFont).toBe('Amiri Quran');
+        expect(useSettingsStore.getState().theme).toBe('system');
+    });
     it('does not claim that a note was saved when persistence failed', () => {
         mount(2, '?ayah=46');
         vi.spyOn(console, 'error').mockImplementation(() => {});

@@ -48,6 +48,7 @@ export interface UserSettings {
     memorizationMode: boolean;
     readingMode: ReadingMode;
     arabicFont: string;
+    digitalArabicFont?: string; // Optional additive preference; legacy backups remain valid.
     mushafEdition: string;   // Mushaf edition ID (diyanet, madina, indopak, etc.)
     hasSeenTutorial: boolean; // Tutorial overlay shown status
 }

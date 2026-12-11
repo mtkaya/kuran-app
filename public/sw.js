@@ -5,8 +5,11 @@ const DYNAMIC_CACHE = 'kuran-dynamic-v1';
 const AUDIO_CACHE = 'kuran-audio-v1';
 // Keep fonts separate: adding offline font support must not evict downloaded
 // Mushaf pages or audio from the existing caches.
-const FONT_CACHE = 'kuran-fonts-v1';
-const BUNDLED_FONT_PATH = '/fonts/amiri-quran.woff2';
+const FONT_CACHE = 'kuran-fonts-v2';
+const BUNDLED_FONTS = [
+    'fonts/amiri-quran.woff2',
+    'fonts/scheherazade-new-4.500.woff2'
+].map(path => new URL(path, self.registration.scope).href);
 
 // Assets to cache immediately on install
 const STATIC_ASSETS = [
@@ -25,7 +28,7 @@ self.addEventListener('install', (event) => {
                 console.log('[SW] Caching static assets');
                 return cache.addAll(STATIC_ASSETS);
             }),
-            caches.open(FONT_CACHE).then(cache => cache.addAll([BUNDLED_FONT_PATH])),
+            caches.open(FONT_CACHE).then(cache => cache.addAll(BUNDLED_FONTS)),
         ])
             .then(() => self.skipWaiting())
     );
@@ -67,7 +70,7 @@ self.addEventListener('fetch', (event) => {
     // Skip chrome-extension and other non-http(s) requests
     if (!url.protocol.startsWith('http')) return;
 
-    if (url.origin === self.location.origin && url.pathname === BUNDLED_FONT_PATH) {
+    if (url.origin === self.location.origin && BUNDLED_FONTS.includes(request.url)) {
         event.respondWith(handleBundledFontRequest(request));
         return;
     }

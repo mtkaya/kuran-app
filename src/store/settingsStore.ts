@@ -12,6 +12,7 @@ interface SettingsState extends UserSettings {
     setMemorizationMode: (mode: boolean) => void;
     setReadingMode: (mode: ReadingMode) => void;
     setArabicFont: (font: string) => void;
+    setDigitalArabicFont: (font: string) => void;
     setMushafEdition: (edition: string) => void;
     setHasSeenTutorial: (seen: boolean) => void;
     hydrate: () => void;
@@ -61,6 +62,11 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         saveSettings({ ...get(), arabicFont });
     },
 
+    setDigitalArabicFont: (digitalArabicFont) => {
+        set({ digitalArabicFont });
+        saveSettings({ ...get(), digitalArabicFont });
+    },
+
     setMushafEdition: (mushafEdition) => {
         set({ mushafEdition });
         saveSettings({ ...get(), mushafEdition });
@@ -76,6 +82,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         // Migration: convert old mushafMode to new readingMode
         const migratedSettings = {
             ...settings,
+            // A legacy backup may omit this preference: clear any in-memory override.
+            digitalArabicFont: settings.digitalArabicFont,
             readingMode: (settings as any).mushafMode === true ? 'digital' : (settings.readingMode || 'normal')
         };
         delete (migratedSettings as any).mushafMode;

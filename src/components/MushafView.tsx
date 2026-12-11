@@ -20,7 +20,7 @@ import { hasPendingChanges } from '../storage/storage';
 import { resolveInitialPage } from '../utils/mushafPosition';
 import { digitalPagePassages, validDigitalPage } from '../utils/digitalReader';
 import { passageRange } from '../utils/readingPassages';
-import { arabicFontStack } from '../utils/arabicFont';
+import { arabicFontStack, digitalArabicFontChoice } from '../utils/arabicFont';
 import { DigitalPassage, DigitalMeal } from './DigitalPassage';
 import { DigitalPageNavigator } from './DigitalPageNavigator';
 import { ReaderDialog } from './ReaderDialog';
@@ -47,7 +47,8 @@ export function MushafView({ surahId, initialAyahId, initialPage, followAudioIni
     const { quranData, isLoading: dataLoading, error, retry } = useQuranData(currentLanguage);
     const { screenWidth, isLandscape } = useDeviceLayout();
     const wide = screenWidth >= 1024 && isLandscape;
-    const { arabicFont, arabicFontSize, mealFontSize, theme, setTheme } = useSettingsStore();
+    const { arabicFont: legacyArabicFont, digitalArabicFont, arabicFontSize, mealFontSize, theme, setTheme } = useSettingsStore();
+    const arabicFont = digitalArabicFontChoice(digitalArabicFont, legacyArabicFont);
     const currentSurahId = useAudioStore(state => state.currentSurahId);
     const currentAyahId = useAudioStore(state => state.currentAyahId);
     const currentAyahNumber = useAudioStore(state => state.currentAyahNumber);

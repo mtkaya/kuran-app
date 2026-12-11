@@ -1,6 +1,7 @@
 // Settings Store Tests
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useSettingsStore } from '../store/settingsStore'
+import { saveSettings } from '../storage/storage'
 
 // Mock storage functions
 vi.mock('../storage/storage', () => ({
@@ -28,6 +29,7 @@ describe('SettingsStore', () => {
             memorizationMode: false,
             readingMode: 'normal',
             arabicFont: 'Amiri Quran',
+            digitalArabicFont: undefined,
         })
     })
 
@@ -72,5 +74,13 @@ describe('SettingsStore', () => {
 
         setReadingMode('digital')
         expect(useSettingsStore.getState().readingMode).toBe('digital')
+    })
+
+    it('persists a digital override without overwriting the legacy font or theme', () => {
+        useSettingsStore.getState().setDigitalArabicFont('Amiri Quran')
+        expect(useSettingsStore.getState()).toMatchObject({ digitalArabicFont: 'Amiri Quran', arabicFont: 'Amiri Quran', theme: 'system' })
+        expect(saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({ digitalArabicFont: 'Amiri Quran', theme: 'system' }))
+        useSettingsStore.getState().hydrate()
+        expect(useSettingsStore.getState().digitalArabicFont).toBeUndefined()
     })
 })

@@ -6,7 +6,7 @@ import { useAudioStore } from '../store/audioStore';
 import { useLanguage, LanguageCode, LANGUAGES } from '../context/LanguageContext';
 import { getUIStrings } from '../i18n/strings';
 import { RECITERS } from '../data/reciterProvider';
-import { ARABIC_FONT_OPTIONS, arabicFontStack, resolveArabicFont, UNAVAILABLE_ARABIC_FONT } from '../utils/arabicFont';
+import { ARABIC_FONT_OPTIONS, arabicFontStack, digitalArabicFontChoice, resolveArabicFont, UNAVAILABLE_ARABIC_FONT } from '../utils/arabicFont';
 import { getLegacyFontNotice } from '../i18n/fontStrings';
 import { PersistenceNotice } from './PersistenceNotice';
 
@@ -24,11 +24,16 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
         showTajweed, setShowTajweed,
         memorizationMode, setMemorizationMode,
         readingMode, setReadingMode,
-        arabicFont, setArabicFont
+        arabicFont: legacyArabicFont, setArabicFont: setLegacyArabicFont,
+        digitalArabicFont, setDigitalArabicFont
     } = useSettingsStore();
     const { selectedReciterId, setReciter } = useAudioStore();
     const { currentLanguage, setLanguage } = useLanguage();
     const ui = getUIStrings(currentLanguage);
+    const isDigitalReader = readingMode !== 'mushaf';
+    const rawArabicFont = isDigitalReader ? digitalArabicFont ?? legacyArabicFont : legacyArabicFont;
+    const arabicFont = isDigitalReader ? digitalArabicFontChoice(digitalArabicFont, legacyArabicFont) : resolveArabicFont(legacyArabicFont);
+    const setArabicFont = isDigitalReader ? setDigitalArabicFont : setLegacyArabicFont;
 
     if (!isOpen) return null;
 
@@ -255,7 +260,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                         <Type className="w-4 h-4" />
                         {ui.arabicFont}
                     </label>
-                    {arabicFont.trim() === UNAVAILABLE_ARABIC_FONT && <p role="status"
+                    {rawArabicFont.trim() === UNAVAILABLE_ARABIC_FONT && <p role="status"
                         dir={currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr'}
                         className="text-sm text-muted-foreground mb-3 leading-relaxed">
                         {getLegacyFontNotice(currentLanguage)}
@@ -272,7 +277,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                                     }`}
                                 style={{ fontFamily: arabicFontStack(font.id) }}
                             >
-                                {ui[font.labelKey]}
+                                {font.id === 'Scheherazade New' ? font.id : ui[font.labelKey]}
                             </button>
                         ))}
                     </div>

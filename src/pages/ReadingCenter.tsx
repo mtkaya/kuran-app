@@ -29,6 +29,7 @@ import { matchesQuery } from '../utils/searchUtils';
 import { readingHref } from '../utils/readingTarget';
 import '../styles/reading-center.css';
 import { usePendingChanges } from '../hooks/usePendingChanges';
+import { BrandMark } from '../components/BrandMark';
 
 const BackupDialog = lazy(() =>
     import('../components/BackupDialog').then((module) => ({
@@ -85,7 +86,7 @@ export function ReadingCenter({
             <header className="reading-masthead">
                 <Link to="/" className="flex items-center gap-3 min-w-0">
                     <span className="reading-logo">
-                        <BookOpen size={24} />
+                        <BrandMark size={46} />
                     </span>
                     <span className="font-semibold text-base sm:text-lg truncate">
                         {ui.appTitle}

@@ -12,6 +12,7 @@ import { useSettingsStore } from './store/settingsStore'
 import { useBookmarkStore } from './store/bookmarkStore'
 import { useReadingStore } from './store/readingStore'
 import { SplashScreen } from './components/SplashScreen'
+import { BrandMark } from './components/BrandMark'
 import { useNativeFeatures } from './hooks/useNativeFeatures'
 import { AudioPlayer } from './components/AudioPlayer'
 import { PWAInstallBanner, PWAUpdateBanner, OfflineIndicator } from './components/PWAComponents'
@@ -70,7 +71,7 @@ function App() {
 
     // Show splash screen on initial load
     if (showSplash) {
-        return <SplashScreen onComplete={handleSplashComplete} minDisplayTime={2500} />;
+        return <SplashScreen onComplete={handleSplashComplete} language={currentLanguage} />;
     }
 
     // Data failed to load (offline, cache mismatch…): show the error and a
@@ -121,7 +122,7 @@ function App() {
                             <div className="max-w-lg lg:max-w-4xl xl:max-w-6xl mx-auto px-4 lg:px-8">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3 lg:gap-4">
-                                        <img src="./logo.svg" alt="Logo" className="w-9 h-9 lg:w-11 lg:h-11" />
+                                        <BrandMark size={44} className="w-9 h-9 lg:w-11 lg:h-11" />
                                         <div>
                                             <h1 className="text-lg lg:text-xl font-bold tracking-tight">
                                                 {ui.appTitle}

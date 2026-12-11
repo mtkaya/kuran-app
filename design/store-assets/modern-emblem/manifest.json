@@ -1,0 +1,552 @@
+{
+  "baseCommit": "1c3b496288cda75a0f334c44fbfcd4baf14552e3",
+  "kind": "browser-captured-store-artwork",
+  "nativeDeviceCertification": false,
+  "translationNativeSpeakerReview": false,
+  "religiousText": "Unchanged repository data; no generated Quran/translation text.",
+  "sourceArabicSha256": "6f6f7756b76e572a8c2ad693aa32c22526a829ae3ff95ca38f69eaf0d339ccb5",
+  "locales": {
+    "tr": {
+      "direction": "ltr",
+      "translationSourceSha256": "dac1e6ad33841f96fb7f3b1a670e76dbc04b4d45daf0b09631f96defc0adb28d",
+      "phone": {
+        "file": "screenshots/brand-sources/1796934722609/tr-phone.png",
+        "sha256": "065a70d9d7bd51ba9d62542a85e7b994ad8a79819cd4530e72934489e23dc808",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      },
+      "tablet": {
+        "file": "screenshots/brand-sources/1796934722609/tr-tablet.png",
+        "sha256": "e59f81fb1f7c83403d83f38d01d47df2d97562206a87bff23d6540ccb5d9e735",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      }
+    },
+    "en": {
+      "direction": "ltr",
+      "translationSourceSha256": "d07b74e9c56238412fa6a09bf015761487249723314d4c57be32685b13155167",
+      "phone": {
+        "file": "screenshots/brand-sources/1796934722609/en-phone.png",
+        "sha256": "2e8517fe11e866e1cf18391c95c61f5b62cb170738368d1fb6ff6e97fbdda449",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      },
+      "tablet": {
+        "file": "screenshots/brand-sources/1796934722609/en-tablet.png",
+        "sha256": "6c44d02007f66ab312e0d4b9b2dd4cf32104e98fdb82a64c6fe92b7f7cc4f6c4",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      }
+    },
+    "de": {
+      "direction": "ltr",
+      "translationSourceSha256": "f67543dded032a23d4ccc8847276f3180a717677d3f2e9583174bff84ad48979",
+      "phone": {
+        "file": "screenshots/brand-sources/1796934722609/de-phone.png",
+        "sha256": "dfff3a3d4a661b63379047c56a10ecd4e3cda0aafb031083f6548361f627a8db",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      },
+      "tablet": {
+        "file": "screenshots/brand-sources/1796934722609/de-tablet.png",
+        "sha256": "244f9035ac74e38d4f90a80681b81cbd9ac3c2aa34cd4b48faeec58228420601",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      }
+    },
+    "fr": {
+      "direction": "ltr",
+      "translationSourceSha256": "ee8f2646bb0a11c194d345e10e5ea09256bba46b7977cd45e7744acec156b33f",
+      "phone": {
+        "file": "screenshots/brand-sources/1796934722609/fr-phone.png",
+        "sha256": "90b0672d8c8dd34088bea2b6535d1010badaa0e1eb79ec19f6ed8f12d84113a0",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      },
+      "tablet": {
+        "file": "screenshots/brand-sources/1796934722609/fr-tablet.png",
+        "sha256": "765372bb63d25653d735b8f10cf7cb36b9f6faac104678a32d620fbeb0cdd6b3",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      }
+    },
+    "zh": {
+      "direction": "ltr",
+      "translationSourceSha256": "0cd94ccc6705177680e9c2bf09dcced8af59cd2a51040eb1c345ce99e3b0ff28",
+      "phone": {
+        "file": "screenshots/brand-sources/1796934722609/zh-phone.png",
+        "sha256": "5b27b9b3503ef881e077f3a77d83ea81bd1ae9c262ee590b3e3629db7132e46a",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      },
+      "tablet": {
+        "file": "screenshots/brand-sources/1796934722609/zh-tablet.png",
+        "sha256": "de7f2be612cc31d4691c03c5cda24c1d6cdf45558b8147748223a764a0e3c8a4",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      }
+    },
+    "ar": {
+      "direction": "rtl",
+      "translationSourceSha256": "6f6f7756b76e572a8c2ad693aa32c22526a829ae3ff95ca38f69eaf0d339ccb5",
+      "phone": {
+        "file": "screenshots/brand-sources/1796934722609/ar-phone.png",
+        "sha256": "801a27491758f7f006a6caabc7b9f55a5bb4dddb95458d10676c39c4b5417847",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      },
+      "tablet": {
+        "file": "screenshots/brand-sources/1796934722609/ar-tablet.png",
+        "sha256": "cfef5aea9f3d621e2f66662fd274f4df07959dbc77b7944f3b2c80f331bf51d7",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      }
+    },
+    "id": {
+      "direction": "ltr",
+      "translationSourceSha256": "1e899fb654f5ea45eb6a9d294222dbc7c182388be7a5847a6839aaa6b4073927",
+      "phone": {
+        "file": "screenshots/brand-sources/1796934722609/id-phone.png",
+        "sha256": "f13e0e0e1a6118ddaf2bd458e70812238e78ce4c783624bd7d88ef99a1940fcf",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      },
+      "tablet": {
+        "file": "screenshots/brand-sources/1796934722609/id-tablet.png",
+        "sha256": "427add9168f43d5aed32c5d3f3b8723399a8104721b1fa448f146a79f822d2a6",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      }
+    },
+    "ur": {
+      "direction": "rtl",
+      "translationSourceSha256": "54e4f5df6d9cbcf0128683573bf3d0f1fbd920239698708661fa300a92a53f7e",
+      "phone": {
+        "file": "screenshots/brand-sources/1796934722609/ur-phone.png",
+        "sha256": "dbe922672871c086500dee337feda7decf8fc56fc3c1092b2602ad2921be5223",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      },
+      "tablet": {
+        "file": "screenshots/brand-sources/1796934722609/ur-tablet.png",
+        "sha256": "243d92adbd6aa476f1a4551232fb7b2a5366e61c7238bbaf90dcbae0a145a83d",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      }
+    },
+    "bn": {
+      "direction": "ltr",
+      "translationSourceSha256": "0b32f86aaa9ebf69b45d5a1c5cc71f615408a58f95531287b26d8cf86d5b9983",
+      "phone": {
+        "file": "screenshots/brand-sources/1796934722609/bn-phone.png",
+        "sha256": "0428221055ea57db34d9d9317a6b73c6c3b56f024614eb64a11ed5e1ee7e794b",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      },
+      "tablet": {
+        "file": "screenshots/brand-sources/1796934722609/bn-tablet.png",
+        "sha256": "b079b9259fb64fe9694b89a4834d3b3d67e3c9c01718d945e6041517798081a7",
+        "textCheck": {
+          "arabicUnchanged": true,
+          "translationUnchanged": true,
+          "overflow": false
+        },
+        "failedResources": []
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "file": "tr/iphone.png",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sha256": "6de8f6923c4f95469f8325d7386657860617fbe6d2e3e60eb61941abe77159fb",
+      "sourceScreenshotSha256": "065a70d9d7bd51ba9d62542a85e7b994ad8a79819cd4530e72934489e23dc808"
+    },
+    {
+      "file": "tr/ipad.png",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sha256": "a985688b48147d8f075a301ecc5c5cc2f8d4efc37965217a55d938bb6ff64bd0",
+      "sourceScreenshotSha256": "e59f81fb1f7c83403d83f38d01d47df2d97562206a87bff23d6540ccb5d9e735"
+    },
+    {
+      "file": "tr/play-phone.png",
+      "pixelSize": [
+        1080,
+        1920
+      ],
+      "sha256": "2d9a2cd4fa1fd653119dbb5b8fcb6c09351cfb5cb0cd6f46eefe8d7e720ac6d8",
+      "sourceScreenshotSha256": "065a70d9d7bd51ba9d62542a85e7b994ad8a79819cd4530e72934489e23dc808"
+    },
+    {
+      "file": "tr/feature.png",
+      "pixelSize": [
+        1024,
+        500
+      ],
+      "sha256": "db6d5e43771d9f05d31830997c8d4a7702475858182ad70b4932086f260a848f",
+      "sourceScreenshotSha256": null
+    },
+    {
+      "file": "en/iphone.png",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sha256": "7b9fb0c822a292f0c02fc9b65b07eb04cc60c1a3c9ef08745d9576c74d7d38c3",
+      "sourceScreenshotSha256": "2e8517fe11e866e1cf18391c95c61f5b62cb170738368d1fb6ff6e97fbdda449"
+    },
+    {
+      "file": "en/ipad.png",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sha256": "6bc8eaff4b3139779e40dd757d05ac1be2a60e4f5e4654fe1060a24924a615f5",
+      "sourceScreenshotSha256": "6c44d02007f66ab312e0d4b9b2dd4cf32104e98fdb82a64c6fe92b7f7cc4f6c4"
+    },
+    {
+      "file": "en/play-phone.png",
+      "pixelSize": [
+        1080,
+        1920
+      ],
+      "sha256": "5bce34ffa23b61d7ae7b2e58280d3d075815ce0a277d9ca774daac2600f0a684",
+      "sourceScreenshotSha256": "2e8517fe11e866e1cf18391c95c61f5b62cb170738368d1fb6ff6e97fbdda449"
+    },
+    {
+      "file": "en/feature.png",
+      "pixelSize": [
+        1024,
+        500
+      ],
+      "sha256": "22cbad09c8ae685e201a3d78b0a6effe4600cbdeca216ccbdb6a6301c23ce761",
+      "sourceScreenshotSha256": null
+    },
+    {
+      "file": "de/iphone.png",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sha256": "5a90680a01e56f1a11c51f0cb50a4094b94c6cdc86af8a6e5069a2835e0c4b56",
+      "sourceScreenshotSha256": "dfff3a3d4a661b63379047c56a10ecd4e3cda0aafb031083f6548361f627a8db"
+    },
+    {
+      "file": "de/ipad.png",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sha256": "07a393ab038352e4093adb2bd6da668e6850bc90a3d344c3ac0801bb462ce3a9",
+      "sourceScreenshotSha256": "244f9035ac74e38d4f90a80681b81cbd9ac3c2aa34cd4b48faeec58228420601"
+    },
+    {
+      "file": "de/play-phone.png",
+      "pixelSize": [
+        1080,
+        1920
+      ],
+      "sha256": "ed754b764f9116e9cdd9dbf463b7ba5716d40ab7dc2104e47a626572b436b46e",
+      "sourceScreenshotSha256": "dfff3a3d4a661b63379047c56a10ecd4e3cda0aafb031083f6548361f627a8db"
+    },
+    {
+      "file": "de/feature.png",
+      "pixelSize": [
+        1024,
+        500
+      ],
+      "sha256": "9c7c904ae098ffca4ba08138148c2e0ea965e39e45b365fa8dfb9996ea4d4cbf",
+      "sourceScreenshotSha256": null
+    },
+    {
+      "file": "fr/iphone.png",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sha256": "2993913b791505925cbcbfc501fb700984a3b46a4cbf924c6d8418bd118da8e9",
+      "sourceScreenshotSha256": "90b0672d8c8dd34088bea2b6535d1010badaa0e1eb79ec19f6ed8f12d84113a0"
+    },
+    {
+      "file": "fr/ipad.png",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sha256": "d871b3dcd3d4e9ef0c70848943c793d73ac6272d32e347e4ff5361d4b5294cf0",
+      "sourceScreenshotSha256": "765372bb63d25653d735b8f10cf7cb36b9f6faac104678a32d620fbeb0cdd6b3"
+    },
+    {
+      "file": "fr/play-phone.png",
+      "pixelSize": [
+        1080,
+        1920
+      ],
+      "sha256": "8ef22d28fd048ef5066035e22079cfc1b6c450768d746791c72e2c43b034f114",
+      "sourceScreenshotSha256": "90b0672d8c8dd34088bea2b6535d1010badaa0e1eb79ec19f6ed8f12d84113a0"
+    },
+    {
+      "file": "fr/feature.png",
+      "pixelSize": [
+        1024,
+        500
+      ],
+      "sha256": "2fc626f1723bdd0ffb5d0580dd2fbbac0d10d8f579faeac1ac7be21408702cf2",
+      "sourceScreenshotSha256": null
+    },
+    {
+      "file": "zh/iphone.png",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sha256": "2c0961e582b43709ccbdd1a37cdbb5c018249b427aa141b0bc831eadd355e214",
+      "sourceScreenshotSha256": "5b27b9b3503ef881e077f3a77d83ea81bd1ae9c262ee590b3e3629db7132e46a"
+    },
+    {
+      "file": "zh/ipad.png",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sha256": "f20aa886d9e9b34fc0a9d5c84494dbb8e8d5c0843841780f4af7a2358aa6daca",
+      "sourceScreenshotSha256": "de7f2be612cc31d4691c03c5cda24c1d6cdf45558b8147748223a764a0e3c8a4"
+    },
+    {
+      "file": "zh/play-phone.png",
+      "pixelSize": [
+        1080,
+        1920
+      ],
+      "sha256": "1af588831fdad70ecf78cd4ff2e512aecbd8a62023ccc2dd257830747c85b1fd",
+      "sourceScreenshotSha256": "5b27b9b3503ef881e077f3a77d83ea81bd1ae9c262ee590b3e3629db7132e46a"
+    },
+    {
+      "file": "zh/feature.png",
+      "pixelSize": [
+        1024,
+        500
+      ],
+      "sha256": "efce53cb87d515aca3e1c4f129da2828d32e58ca7e0dfb9db597d4cf8864e6d6",
+      "sourceScreenshotSha256": null
+    },
+    {
+      "file": "ar/iphone.png",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sha256": "cb6d98cf8e162fd2ceb84cf52aab5bfb76c56772ad860765fc85acc2f85f5dad",
+      "sourceScreenshotSha256": "801a27491758f7f006a6caabc7b9f55a5bb4dddb95458d10676c39c4b5417847"
+    },
+    {
+      "file": "ar/ipad.png",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sha256": "7aa4d5abf56f81ee5dc0f0bbe2ca1f1004fbf16a45ea5818bf7a3052e5c6bd6c",
+      "sourceScreenshotSha256": "cfef5aea9f3d621e2f66662fd274f4df07959dbc77b7944f3b2c80f331bf51d7"
+    },
+    {
+      "file": "ar/play-phone.png",
+      "pixelSize": [
+        1080,
+        1920
+      ],
+      "sha256": "b4386e8e4251e27f0f5a792163edd5d34399b0388d5d76df0b8d362758983d32",
+      "sourceScreenshotSha256": "801a27491758f7f006a6caabc7b9f55a5bb4dddb95458d10676c39c4b5417847"
+    },
+    {
+      "file": "ar/feature.png",
+      "pixelSize": [
+        1024,
+        500
+      ],
+      "sha256": "068c1dcc6507272ba774d83cf096f253a61254840496471eda48f10d41fd8caf",
+      "sourceScreenshotSha256": null
+    },
+    {
+      "file": "id/iphone.png",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sha256": "464868736fc66f601729993134b79079f1481ad16d7fb35828795363c81bc778",
+      "sourceScreenshotSha256": "f13e0e0e1a6118ddaf2bd458e70812238e78ce4c783624bd7d88ef99a1940fcf"
+    },
+    {
+      "file": "id/ipad.png",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sha256": "3f707f25dc679702ea24731c8828a28534b5b1674395afeaa2236fdcd61aa458",
+      "sourceScreenshotSha256": "427add9168f43d5aed32c5d3f3b8723399a8104721b1fa448f146a79f822d2a6"
+    },
+    {
+      "file": "id/play-phone.png",
+      "pixelSize": [
+        1080,
+        1920
+      ],
+      "sha256": "67441e816ba17437bce53bd652ce5ef1846bf7639a73535a141edcc7c3f3f251",
+      "sourceScreenshotSha256": "f13e0e0e1a6118ddaf2bd458e70812238e78ce4c783624bd7d88ef99a1940fcf"
+    },
+    {
+      "file": "id/feature.png",
+      "pixelSize": [
+        1024,
+        500
+      ],
+      "sha256": "faaf68ed0f6ad1dc4889a690b93c25d5d1f748a2b2f208bc48f8bac11bbf129d",
+      "sourceScreenshotSha256": null
+    },
+    {
+      "file": "ur/iphone.png",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sha256": "189b9162c6ca68682a5ca862396f608b04f1f75f4d0b0269ba05d59fc5433e35",
+      "sourceScreenshotSha256": "dbe922672871c086500dee337feda7decf8fc56fc3c1092b2602ad2921be5223"
+    },
+    {
+      "file": "ur/ipad.png",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sha256": "bf2087002ace3b485f3c673d9262c77d8953702115bcb157d0c47bf7a85b3f18",
+      "sourceScreenshotSha256": "243d92adbd6aa476f1a4551232fb7b2a5366e61c7238bbaf90dcbae0a145a83d"
+    },
+    {
+      "file": "ur/play-phone.png",
+      "pixelSize": [
+        1080,
+        1920
+      ],
+      "sha256": "f2304e0e0bd4655cc41a9214b21b3eb876c15469c2e95a4f08361e1c61a538c7",
+      "sourceScreenshotSha256": "dbe922672871c086500dee337feda7decf8fc56fc3c1092b2602ad2921be5223"
+    },
+    {
+      "file": "ur/feature.png",
+      "pixelSize": [
+        1024,
+        500
+      ],
+      "sha256": "e18c5ae830b83f6baacc50d79fca89850436cb6e4ec6fd68aa2a50dbee45ef28",
+      "sourceScreenshotSha256": null
+    },
+    {
+      "file": "bn/iphone.png",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sha256": "af5c1b4d445c7d40cea979d1759ab2787dce7dc68b16acae0ddf56d77d7a05c4",
+      "sourceScreenshotSha256": "0428221055ea57db34d9d9317a6b73c6c3b56f024614eb64a11ed5e1ee7e794b"
+    },
+    {
+      "file": "bn/ipad.png",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sha256": "9c4d0b1f39658355efe69a52b2151b0d17f29bbde962faf09e59944f0b9f578f",
+      "sourceScreenshotSha256": "b079b9259fb64fe9694b89a4834d3b3d67e3c9c01718d945e6041517798081a7"
+    },
+    {
+      "file": "bn/play-phone.png",
+      "pixelSize": [
+        1080,
+        1920
+      ],
+      "sha256": "931ee1430a03a5f2f1fe5476433e83f34bd2c65bb2c17a15a504a338957f6fab",
+      "sourceScreenshotSha256": "0428221055ea57db34d9d9317a6b73c6c3b56f024614eb64a11ed5e1ee7e794b"
+    },
+    {
+      "file": "bn/feature.png",
+      "pixelSize": [
+        1024,
+        500
+      ],
+      "sha256": "ecdd7f9e1229a67828bb15d10d09c2153570b1e2fc96756a736c354097570704",
+      "sourceScreenshotSha256": null
+    }
+  ]
+}

@@ -3,6 +3,13 @@ const CACHE_NAME = 'kuran-app-v1';
 const STATIC_CACHE = 'kuran-static-v1';
 const DYNAMIC_CACHE = 'kuran-dynamic-v1';
 const AUDIO_CACHE = 'kuran-audio-v1';
+// Keep fonts separate: adding offline font support must not evict downloaded
+// Mushaf pages or audio from the existing caches.
+const FONT_CACHE = 'kuran-fonts-v2';
+const BUNDLED_FONTS = [
+    'fonts/amiri-quran.woff2',
+    'fonts/scheherazade-new-4.500.woff2'
+].map(path => new URL(path, self.registration.scope).href);
 
 // Assets to cache immediately on install
 const STATIC_ASSETS = [
@@ -16,11 +23,13 @@ const STATIC_ASSETS = [
 self.addEventListener('install', (event) => {
     console.log('[SW] Installing Service Worker...');
     event.waitUntil(
-        caches.open(STATIC_CACHE)
-            .then((cache) => {
+        Promise.all([
+            caches.open(STATIC_CACHE).then((cache) => {
                 console.log('[SW] Caching static assets');
                 return cache.addAll(STATIC_ASSETS);
-            })
+            }),
+            caches.open(FONT_CACHE).then(cache => cache.addAll(BUNDLED_FONTS)),
+        ])
             .then(() => self.skipWaiting())
     );
 });
@@ -37,7 +46,8 @@ self.addEventListener('activate', (event) => {
                             return name.startsWith('kuran-') &&
                                 name !== STATIC_CACHE &&
                                 name !== DYNAMIC_CACHE &&
-                                name !== AUDIO_CACHE;
+                                name !== AUDIO_CACHE &&
+                                name !== FONT_CACHE;
                         })
                         .map((name) => {
                             console.log('[SW] Deleting old cache:', name);
@@ -60,6 +70,11 @@ self.addEventListener('fetch', (event) => {
     // Skip chrome-extension and other non-http(s) requests
     if (!url.protocol.startsWith('http')) return;
 
+    if (url.origin === self.location.origin && BUNDLED_FONTS.includes(request.url)) {
+        event.respondWith(handleBundledFontRequest(request));
+        return;
+    }
+
     // Handle audio files specially
     if (url.pathname.includes('/audio/') || request.url.includes('everyayah.com')) {
         event.respondWith(handleAudioRequest(request));
@@ -81,6 +96,31 @@ self.addEventListener('fetch', (event) => {
     // For all other requests, use stale-while-revalidate strategy
     event.respondWith(staleWhileRevalidate(request));
 });
+
+// The immutable bundled font is available as soon as installation succeeds,
+// without depending on a previous visit to the reader or on a CDN.
+async function handleBundledFontRequest(request) {
+    let cache;
+    try {
+        cache = await caches.open(FONT_CACHE);
+        // CSS font requests carry Origin while installation prefetches may
+        // not. Vary: Origin must not hide this same-origin immutable asset.
+        const cached = await cache.match(request, { ignoreVary: true });
+        if (cached) return cached;
+    } catch (error) {
+        console.warn('[SW] Font cache read failed:', error);
+    }
+    try {
+        const response = await fetch(request);
+        if (response.ok && cache) {
+            try { await cache.put(request, response.clone()); }
+            catch (error) { console.warn('[SW] Font cache write failed:', error); }
+        }
+        return response;
+    } catch {
+        return new Response(null, { status: 503, statusText: 'Font unavailable offline' });
+    }
+}
 
 // Stale-while-revalidate strategy
 async function staleWhileRevalidate(request) {

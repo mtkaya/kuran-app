@@ -10,7 +10,7 @@ import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { buildReadingPassages, copyPassageText, passageCardAyah, passageRange } from '../utils/readingPassages';
 import { resolveInitialAyah } from '../utils/mushafPosition';
 import { readingHref } from '../utils/readingTarget';
-import { arabicFontStack } from '../utils/arabicFont';
+import { arabicFontStack, digitalArabicFontChoice } from '../utils/arabicFont';
 import { normalizeText } from '../utils/searchUtils';
 import { useSettingsStore } from '../store/settingsStore';
 import { useReadingStore } from '../store/readingStore';
@@ -59,7 +59,7 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
     const direction = currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr';
     const arabicFontSize = useSettingsStore(state => state.arabicFontSize);
     const mealFontSize = useSettingsStore(state => state.mealFontSize);
-    const arabicFont = useSettingsStore(state => state.arabicFont);
+    const arabicFont = useSettingsStore(state => digitalArabicFontChoice(state.digitalArabicFont, state.arabicFont));
     const showTransliteration = useSettingsStore(state => state.showTransliteration);
     const memorizationMode = useSettingsStore(state => state.memorizationMode);
     const bookmarks = useBookmarkStore(state => state.bookmarks);
@@ -81,6 +81,7 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
     const [card, setCard] = useState<{ ayah: Ayah; reference: string; text: string } | null>(null);
     const scroll = useRef<HTMLElement>(null);
     const restoring = useRef(true);
+    const fontAnchor = useRef<number | null>(null);
     const navigating = useRef(false);
     const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const closePanel = useCallback(() => setPanel(null), []);
@@ -118,7 +119,7 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
         root?.addEventListener('scroll', onScroll, { passive: true });
         return () => { root?.removeEventListener('scroll', onScroll); releaseNavigation(); };
     }, [scheduleRelease, releaseNavigation]);
-    const manualScroll = () => { releaseNavigation(); setIsFollowing(false); };
+    const manualScroll = () => { fontAnchor.current = null; releaseNavigation(); setIsFollowing(false); };
 
     const goToAyah = useCallback((ayah: Ayah, smooth = true) => {
         navigating.current = true;
@@ -144,6 +145,24 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
         return () => { cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); };
     }, [screenWidth, isLandscape, arabicFontSize, mealFontSize, arabicFont, showTransliteration, memorizationMode, corpusVersion, surah, goToAyah]);
 
+    // A local font can still arrive after the first layout on a slow device.
+    // Keep the entry ayah anchored through that reflow, unless the user scrolls
+    // or navigates elsewhere. Ignore late promises after unmount/font changes.
+    useLayoutEffect(() => {
+        if (!document.fonts?.load) return;
+        const target = surah.ayahs.find(ayah => ayah.id === selectedRef.current);
+        if (!target) return;
+        let active = true;
+        fontAnchor.current = target.id;
+        const settle = () => {
+            if (!active || fontAnchor.current !== target.id) return;
+            fontAnchor.current = null;
+            if (selectedRef.current === target.id) goToAyah(target, false);
+        };
+        document.fonts.load(`${arabicFontSize}px ${JSON.stringify(arabicFont)}`, target.text_arabic).then(settle, settle);
+        return () => { active = false; if (fontAnchor.current === target.id) fontAnchor.current = null; };
+    }, [arabicFont, arabicFontSize, surah, goToAyah]);
+
     // Resolve deep links after the lazy data and DOM have mounted. Every
     // original ayah keeps its own target, including members of shared meals.
     useEffect(() => {
@@ -168,7 +187,7 @@ export const NormalReader = memo(function NormalReader({ surah, surahs, corpusVe
                 if (entry.isIntersecting) visible.set(id, entry.target);
                 else visible.delete(id);
             }
-            if (restoring.current) return;
+            if (restoring.current || fontAnchor.current !== null) return;
             const id = [...visible.entries()].sort((a, b) => a[1].getBoundingClientRect().top - b[1].getBoundingClientRect().top)[0]?.[0];
             const ayah = surah.ayahs.find(item => item.id === id);
             if (ayah) { select(ayah); saveAutomaticPosition(ayah); }

@@ -1,0 +1,158 @@
+{
+  "baseCommit": "2390c154b661b65e25c946309d59e786d47ff512",
+  "structuralChecks": {
+    "surahs": 114,
+    "ayahs": 6236,
+    "duplicateIds": 0,
+    "emptyArabicRecords": 0,
+    "replacementCharacters": 0
+  },
+  "contentAccuracyClaim": false,
+  "files": [
+    {
+      "path": "src/data/ar.json",
+      "sha256": "6f6f7756b76e572a8c2ad693aa32c22526a829ae3ff95ca38f69eaf0d339ccb5",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/bn.json",
+      "sha256": "0b32f86aaa9ebf69b45d5a1c5cc71f615408a58f95531287b26d8cf86d5b9983",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/de.json",
+      "sha256": "f67543dded032a23d4ccc8847276f3180a717677d3f2e9583174bff84ad48979",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/en.json",
+      "sha256": "d07b74e9c56238412fa6a09bf015761487249723314d4c57be32685b13155167",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/fixtures/tr.diyanet-ali-imran-177-178.json",
+      "sha256": "d4bf298349ea575061a5a941c37d7cfb64d953eac29a0a683f2def80c9a274b5",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/fr.json",
+      "sha256": "ee8f2646bb0a11c194d345e10e5ea09256bba46b7977cd45e7744acec156b33f",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/googleDriveReciters.ts",
+      "sha256": "cea7a6cff0cf6ae00367ab95e7972630beebd9da965e0f9b3db43779ba94e6d9",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/id.json",
+      "sha256": "1e899fb654f5ea45eb6a9d294222dbc7c182388be7a5847a6839aaa6b4073927",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/juzData.ts",
+      "sha256": "8591b1f8230a4f51aa6b889b373920ae497d3194a6a56926d1007b6bd4740b11",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/meals/elmalili-meal-tr.json",
+      "sha256": "aa22712f2ebab4663f30160536228e7ddebc14609cd5e15d0437737a966cb27d",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/mushafPageData.ts",
+      "sha256": "c7531d4dd9e08d43295e881b477060c56e303bd4a0eaf1503b761b309296a0bc",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/mushafProvider.ts",
+      "sha256": "4d9af474c3e3ead917797dbb5ed5a1d951718ea5e45dcbd602d1537a595efa96",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/pageMapping.ts",
+      "sha256": "b4a35f36af6a4a56c0a9c165e012ea3e613408d7c271695329453aa6a0a7ce82",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/quran.ts",
+      "sha256": "9f461d6601eb195cc879ebddeb280b8b83c2cfc5ecea3b1ebedbdd535b47cfc2",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/reciterProvider.ts",
+      "sha256": "54eaa37015dd238c9140b4e3e041251cc8fffff7a619664449b778381c06a643",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/revelationOrder.ts",
+      "sha256": "12afe38fc7990debcb0351b0fa4e81678ed2364b7e2f22fb69e5c7fe8dc21e92",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/sharedTranslationRanges.json",
+      "sha256": "94efbbb003f39efaa81f9fe529c678d946fe6c4cdcec0800891687f5f27ffca4",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/sharedTranslationRanges.test.ts",
+      "sha256": "7b65a8c63dbc587c4af022ac2342f6e0e7876013366fb34c7fdf340d763d5f69",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/tefsir/diyanet-tefsir-tr.json",
+      "sha256": "531359c9d39f6ed6ffceebca38dd2f94c3353ca98b0ca9f7a8a68de936475b30",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/tr.json",
+      "sha256": "dac1e6ad33841f96fb7f3b1a670e76dbc04b4d45daf0b09631f96defc0adb28d",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/translation.corpus.test.ts",
+      "sha256": "acf5dbf005ffb022777232747f01d81d620d8bf4911695a59ec970988057e176",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/translit-en.json",
+      "sha256": "1521508c0f3e65bce1658619fa05425fd21c82944ad17a3f0ac7900581da6c8b",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/translit-tr.json",
+      "sha256": "5fe1d29739e42c39bcc436ce2524389b4d99b3d2c845a96058794efef41b839c",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/transliteration.corpus.test.ts",
+      "sha256": "f45a97290e6cc8d2a3a84d5f08305f90da8d8e01143e9ad89046e4a8c23782d2",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/transliteration.test.ts",
+      "sha256": "ceafaa86aa1848fc8d63c2054daab8ad76a27be1742aa1913e05594178db1ac4",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/transliteration.ts",
+      "sha256": "73b3cfe745a722d166eac2733a2d4062abdc7c00ab5bfa3dde4fe6bbff53204b",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/ur.json",
+      "sha256": "54e4f5df6d9cbcf0128683573bf3d0f1fbd920239698708661fa300a92a53f7e",
+      "unchanged": true
+    },
+    {
+      "path": "src/data/zh.json",
+      "sha256": "0cd94ccc6705177680e9c2bf09dcced8af59cd2a51040eb1c345ce99e3b0ff28",
+      "unchanged": true
+    },
+    {
+      "path": "public/fonts/amiri-quran.woff2",
+      "sha256": "9b208435b7ed5f5000b3b17396604194cb8af08bf955662142f42b00db0d5639",
+      "unchanged": true
+    }
+  ]
+}

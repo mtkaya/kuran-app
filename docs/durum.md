@@ -1,6 +1,6 @@
 ---
 tags: [proje/kuran, durum]
-guncelleme: 2026-12-09
+guncelleme: 2026-12-11
 ios: "1.0.9 build 8 — gonderim bekliyor"
 android: "1.0.9 versionCode 9 — Google incelemesinde"
 ---
@@ -11,6 +11,95 @@ Açık işler ve her platformun hangi aşamada olduğu. Oturum başında okunur,
 bitince güncellenir. Tekrar eden sürüm çıkarma tuzakları burada değil
 [CLAUDE.md](../CLAUDE.md) içinde — orası her birini gerekçesiyle tutuyor,
 burası yalnızca "şu an nerede kaldık" sorusunu cevaplıyor.
+
+## Birleşik yayın adayı — 11 Aralık 2026
+
+`codex/release-reader-onboarding`, main `2390c154` üzerinden #22/#23/#26/#27
+işlerini bir araya getirir; main'deki onaylı modern amblem korunur. 9 dilde
+tanıtım ve 36 yeni mağaza görseli, iki okuyucuda yerel Scheherazade, açık/koyu
+tema ve iPad UIScene düzeltmesi aynı adayda bulunur. **529 test**, web derlemesi
+ve **19 tarayıcı senaryosu** geçti. Android AAB derlendi ama imzasızdır.
+
+Yalnız mevcut “Quran iPad Test” yerinde 1.0.9 (13)'e güncellendi; özel yerel
+yedek alındı, ana kayıt kurulumdan sonra birebir korundu. Yeni açılış girişimi
+iPad kilitli olduğundan doğrulanamadı; kullanıcı ekran onayı beklenir. Üretim
+uygulamasına dokunulmadı. Veri korpusları değiştirilmedi; PR #24 taslak kalır.
+Main'e birleştirme veya mağaza gönderimi yapılmadı. İmzalama, son mağaza
+sürüm numaraları ve kalan gerçek cihaz kapıları:
+[Yayın adayı raporu](release-reader/README.md).
+
+## iPad açılış düzeltmesi — 11 Aralık 2026
+
+`codex/fix-ipad-scene-startup`, güncel main (`2390c154`) üzerinden ayrıldı.
+Önceki test kopyasındaki UIScene düzeltmesi yalnız üç native dosya olarak
+taşındı; yedi yapılandırma regresyonu eklendi. Web derlemesi, 38 dosya / 372
+test, Debug simülatör ve imzasız Release iOS derlemeleri geçti. İzole iPadOS
+27 simülatöründe açılış ve sentetik eski v2 kayıtlarla yerinde kurulum kontrolü
+başarılı; gerçek kullanıcı kayıtlarına dokunulmadı. Metin/kayıt kaynakları ve
+uygulama kimliği değişmedi. Ayrıntı: [iPad açılışı](ipad-scene-startup.md).
+
+Bu dal fiziksel cihaza veya mağazaya yüklenmedi; main'e birleştirilmedi.
+PR #24 taslak kalır. Üstteki mağaza durum alanları bu görevde konsollardan
+yeniden doğrulanmadı; yeni yayın onayı veya güncel mağaza durumu sayılmamalı.
+
+## CDN font 404 ve çevrimdışı font — 9 Aralık 2026
+
+`codex/fix-cdn-font-fallback`, güncel `main` (`1c3b496`, PR #21 sonrası)
+üzerinden ayrı çalışma ağacında hazırlandı; PR incelemesine hazır, henüz
+main'e birleştirilmedi.
+
+- İki 404 veren jsDelivr font URL'si kaldırıldı. Kullanılamayan KFGQPC
+  seçeneği artık sunulmuyor; eski kayıt Amiri Quran ile gösteriliyor ve
+  ayarlarda neden açıklanıyor. Tercih okuma sırasında değiştirilmez.
+- Mevcut paketli font dosyası aynen korunuyor. Başarılı PWA kurulumunda
+  `kuran-fonts-v1` önbelleğine alınıyor; mevcut ses, Mushaf ve dinamik
+  önbellekler korunuyor. Sabit aynı-kaynak fontta `Vary: Origin` farkının
+  çevrimdışı eşleşmeyi kaçırması da testle yakalanıp giderildi.
+- Açık ve koyu tema korundu; normal okuyucunun mobil/tablet görünümü ve
+  metnin aynı kalması iki temada da doğrulandı. Sistem teması seçeneği ve
+  Mushaf/Dijital mod menüleri bu pakette değiştirilmedi.
+- Temiz kurulum, **36 dosya / 371 test**, üretim derlemesi, Capacitor sync
+  ve iOS plist/proje kontrolleri başarılı. 35 yeni regresyon senaryosu var.
+- HTTP/dış font önbellekleri temizlenip ağ kesilince font önbellekten 200
+  döndü; önbelleksiz kontrol isteği 503 döndü. Okuyucuda Amiri Quran glif
+  kullanımı ve çevrimdışı 1080×1080 ayet kartı üretimi doğrulandı.
+- 15 veri JSON'u, Bakara kayıtları ve paketli font main ile bayt düzeyinde
+  aynı. Kaynak/lisans atfı, şema, bağımlılıklar ve uygulama sürümü değişmedi.
+  Fiziksel cihaz veya paketlenmiş Electron testi yapılmadı.
+
+Ayrıntı ve sınırlar: [Font düzeltmesi](font-offline.md).
+
+## Dijital Mushaf ve açılış deneyimi — 9 Aralık 2026
+
+`codex/digital-mushaf-verse-layout`, güncel `main` (`1c3b496`, PR #21 sonrası)
+üzerinden ayrı çalışma ağacında hazırlandı. Önceki tamamlanmamış
+`codex/mushaf-digital-controls` çalışması korunuyor; bu pakete görsel Mushaf
+menü değişiklikleri veya bağımsız PR #22 font değişiklikleri alınmadı.
+
+- Onaylanan sade ayet düzeni: ince ayraç/madalyon, tek kompakt alt çubuk,
+  mobilde açılır meal ve yatay geniş tablette seçili ayetle hizalı meal paneli.
+  Açık/koyu tema, font/yazı boyutu, ses takibi ve ayet bazlı not/işaret korunur.
+- Yalnız doğrulanmış 37 Türkçe aralık tek meal olarak sunulur. Sayfa sınırı
+  aralığı bölse de tam aralık etiketi korunur; eşit metinler otomatik gruplanmaz.
+  Arapça metin doğrudan paketli korpustan gelir, bu mod ayrı kelime API'si istemez.
+- Temiz kurulum, **37 dosya / 411 test** ve üretim derlemesi başarılı.
+  15 veri JSON'u main ile bayt düzeyinde aynı; 114 sure/6236 ayet ve Bakara'nın
+  286 kaydı doğrulandı. Yeni bağımlılık, şema veya mağaza sürümü değişikliği yok.
+- Mobil/tablet açık-koyu görünüm, yön değişimi, 320 px büyük yazı, Urduca RTL,
+  çevrimdışı yeniden açma ve kayıt hatası/yeniden kaydetme tarayıcıda doğrulandı.
+- Eski yoğun animasyonlu intro sade gece mavisi açılışla değişti; açık/koyu
+  tema, seçili dil ve azaltılmış hareket tercihi kullanılır. İki aşamalı
+  zamanlayıcı temizliği var. Tanıtım okuma merkezi, sabit işaret ve yedeklemeyi
+  anlatır; eski tamamlandı kaydı korunur.
+- Saat isteği netleşti: Apple Watch ve Huawei WATCH GT/FIT'te Kur'an okuyucu
+  değil, telefondaki ana uygulamadan şehir/vakit eşitleyen namaz vakti eşlikçisi.
+  Bu tur yalnız tasarım; depoda namaz vakti kaynağı veya yerel saat köprüsü yok.
+  Yüklenebilir saat uygulaması ya da çalışan eşitleme bu PR'a eklenmedi.
+- [Taslak PR #23](https://github.com/mtkaya/kuran-app/pull/23) hazır;
+  henüz main'e birleştirilmedi. Fiziksel cihaz,
+  native arşiv ve mağaza yayını bu paket kapsamında yapılmadı.
+
+Ayrıntı ve sınırlar: [Dijital Mushaf](digital-mushaf-reader.md).
 
 ## Kaydedilemeyen değişiklik uyarısı — 9 Aralık 2026
 

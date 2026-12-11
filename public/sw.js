@@ -3,13 +3,18 @@ const CACHE_NAME = 'kuran-app-v1';
 const STATIC_CACHE = 'kuran-static-v1';
 const DYNAMIC_CACHE = 'kuran-dynamic-v1';
 const AUDIO_CACHE = 'kuran-audio-v1';
+const BUNDLED_FONTS = [
+    'fonts/amiri-quran.woff2',
+    'fonts/scheherazade-new-4.500.woff2'
+].map(path => new URL(path, self.registration.scope).href);
 
 // Assets to cache immediately on install
 const STATIC_ASSETS = [
     '/',
     '/index.html',
     '/manifest.json',
-    '/logo.svg'
+    '/logo.svg',
+    ...BUNDLED_FONTS
 ];
 
 // Install event - cache static assets
@@ -60,6 +65,13 @@ self.addEventListener('fetch', (event) => {
     // Skip chrome-extension and other non-http(s) requests
     if (!url.protocol.startsWith('http')) return;
 
+    // These versioned local fonts are precached, including before the first
+    // reader visit. Read that same static cache on offline launches.
+    if (url.origin === self.location.origin && BUNDLED_FONTS.includes(request.url)) {
+        event.respondWith(handleFontRequest(request));
+        return;
+    }
+
     // Handle audio files specially
     if (url.pathname.includes('/audio/') || request.url.includes('everyayah.com')) {
         event.respondWith(handleAudioRequest(request));
@@ -81,6 +93,29 @@ self.addEventListener('fetch', (event) => {
     // For all other requests, use stale-while-revalidate strategy
     event.respondWith(staleWhileRevalidate(request));
 });
+
+// Cache-first for locally bundled fonts, with an explicit failure response.
+async function handleFontRequest(request) {
+    let cache;
+    try {
+        cache = await caches.open(STATIC_CACHE);
+        // Same-origin bundled files have fixed bytes. Dev/static hosts may emit
+        // Vary: Origin, although precache and CSS font requests use different headers.
+        // Do not let that prevent an offline reader visit from using the file.
+        const cached = await cache.match(request, { ignoreVary: true });
+        if (cached) return cached;
+    } catch { /* An unavailable cache must not prevent online font loading. */ }
+    try {
+        const response = await fetch(request);
+        if (response.ok && cache) {
+            try { await cache.put(request, response.clone()); }
+            catch { /* Quota errors must not discard a successful font response. */ }
+        }
+        return response;
+    } catch {
+        return new Response(null, { status: 503, statusText: 'Font unavailable' });
+    }
+}
 
 // Stale-while-revalidate strategy
 async function staleWhileRevalidate(request) {

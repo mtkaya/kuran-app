@@ -130,6 +130,9 @@ function position(value: unknown): ReadingPosition | null {
 
 function settings(value: unknown): UserSettings {
     if (!object(value)) throw new BackupError('invalid');
+    if ('digitalArabicFont' in value &&
+        (typeof value.digitalArabicFont !== 'string' || !value.digitalArabicFont.trim()))
+        throw new BackupError('invalid');
     const sanitized = sanitizeSettings(value);
     if (Object.entries(sanitized).some(([key, val]) => value[key] !== val))
         throw new BackupError('invalid');

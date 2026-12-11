@@ -6,7 +6,7 @@ import { useAudioStore } from '../store/audioStore';
 import { useLanguage, LanguageCode, LANGUAGES } from '../context/LanguageContext';
 import { getUIStrings } from '../i18n/strings';
 import { RECITERS } from '../data/reciterProvider';
-import { arabicFontStack } from '../utils/arabicFont';
+import { arabicFontStack, digitalArabicFontChoice } from '../utils/arabicFont';
 import { PersistenceNotice } from './PersistenceNotice';
 
 interface SettingsPanelProps {
@@ -23,11 +23,15 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
         showTajweed, setShowTajweed,
         memorizationMode, setMemorizationMode,
         readingMode, setReadingMode,
-        arabicFont, setArabicFont
+        arabicFont: legacyArabicFont, setArabicFont: setLegacyArabicFont,
+        digitalArabicFont, setDigitalArabicFont
     } = useSettingsStore();
     const { selectedReciterId, setReciter } = useAudioStore();
     const { currentLanguage, setLanguage } = useLanguage();
     const ui = getUIStrings(currentLanguage);
+    const isDigitalReader = readingMode !== 'mushaf';
+    const arabicFont = isDigitalReader ? digitalArabicFontChoice(digitalArabicFont, legacyArabicFont) : legacyArabicFont;
+    const setArabicFont = isDigitalReader ? setDigitalArabicFont : setLegacyArabicFont;
 
     if (!isOpen) return null;
 
@@ -260,13 +264,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                             { id: 'Amiri Quran', name: ui.fontAmiri },
                             { id: 'Reem Kufi', name: ui.fontKufi },
                             { id: 'Amiri', name: ui.fontNesih },
-                            { id: 'Scheherazade New', name: ui.fontSulus },
+                            { id: 'Scheherazade New', name: 'Scheherazade New' },
                             { id: 'Noto Nastaliq Urdu', name: ui.fontTalik },
                             { id: 'Aref Ruqaa', name: ui.fontRika },
                             { id: 'Rakkas', name: ui.fontDivani },
                         ].map((font) => (
                             <button
                                 key={font.id}
+                                aria-pressed={arabicFont === font.id}
                                 onClick={() => setArabicFont(font.id)}
                                 className={`py-2 px-3 rounded-lg text-sm transition-colors text-left border ${arabicFont === font.id
                                     ? 'bg-primary/10 border-primary text-primary font-medium'

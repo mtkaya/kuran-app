@@ -1,9 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { arabicFontStack, BUNDLED_ARABIC_FONT } from './arabicFont';
+import { arabicFontStack, BUNDLED_ARABIC_FONT, digitalArabicFontChoice } from './arabicFont';
 
 describe('arabicFontStack', () => {
-    // Only BUNDLED_ARABIC_FONT ships with the app; the rest are CDN-only, so
-    // every stack has to end somewhere that can actually draw Arabic.
+    // Every optional face keeps the bundled Amiri fallback.
     const CDN_FONTS = [
         'Amiri',
         'Aref Ruqaa',
@@ -40,5 +39,18 @@ describe('arabicFontStack', () => {
 
     it('ends with a generic family so the stack always resolves', () => {
         expect(arabicFontStack('Reem Kufi').endsWith('serif')).toBe(true);
+    });
+});
+
+describe('digital reading font without destructive settings migration', () => {
+    it.each([undefined, null, '', '   ', 'Amiri Quran'])('replaces only the old default (%s)', legacy => {
+        expect(digitalArabicFontChoice(undefined, legacy)).toBe('Scheherazade New');
+    });
+    it.each(['Amiri', 'Reem Kufi', 'Scheherazade New'])('preserves a legacy custom choice: %s', legacy => {
+        expect(digitalArabicFontChoice(undefined, legacy)).toBe(legacy);
+    });
+    it('honors an explicit digital Amiri choice instead of repeatedly migrating it', () => {
+        expect(digitalArabicFontChoice('Amiri Quran', 'Reem Kufi')).toBe('Amiri Quran');
+        expect(arabicFontStack(digitalArabicFontChoice())).toBe("'Scheherazade New', 'Amiri Quran', serif");
     });
 });

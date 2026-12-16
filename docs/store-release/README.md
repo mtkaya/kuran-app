@@ -118,7 +118,7 @@ node scripts/verify-native-web-assets.mjs --ios-app /absolute/Payload/App.app --
 Tarayıcı senaryoları: üretim önizlemesini localhost:4192'de açın; mevcut Playwright
 modülünü `PLAYWRIGHT_MODULE`, yeni/özel kanıt dizinini `QA_OUT_DIR` olarak verip
 `node scripts/verify-release-reader.mjs` çalıştırın. Yerel ham günlükler ve
-paketler PR'a eklenmez. Diskten dosya veya eski arşiv silinmedi.
+paketler PR'a eklenmez. Kullanıcı kayıtları, eski çalışma ağaçları ve arşivler silinmedi.
 
 ## Kontrol edilen resmî koşullar
 

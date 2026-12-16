@@ -1,5 +1,9 @@
 # Birleşik yayın adayı — 11 Aralık 2026
 
+> 16 Aralık son kontrolü ve mevcut yayın kapıları:
+> [Telefon/tablet mağaza hazırlığı](../store-release/README.md).
+> Aşağıdaki 11 Aralık kanıtları geçmiş kaydıdır; güncel sonuçlarla karıştırılmamalıdır.
+
 Dal: `codex/release-reader-onboarding`. Temel: main `2390c154` (PR #25).
 Bu paket main'e birleştirilmedi, mağazaya gönderilmedi. Huawei PR #24 bu
 paketin dışında ve taslak kalır. Eski çalışma ağaçları/PR'lar değiştirilmedi.

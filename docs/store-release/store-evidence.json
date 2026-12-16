@@ -1,0 +1,35 @@
+{
+  "checkedOn": "2026-12-16",
+  "timezone": "Europe/Istanbul",
+  "scope": "phone-and-tablet-only",
+  "googlePlay": {
+    "applicationId": "com.arfhause.holyquran.indexed",
+    "source": "Authenticated Play Console: all app bundles and latest releases",
+    "allBundleVersionCodes": [9, 8, 7, 6, 5, 3, 1],
+    "highestUploadedVersionCode": 9,
+    "productionVersionName": "1.0.9",
+    "productionVersionCode": 9,
+    "candidateVersionName": "1.0.10",
+    "candidateVersionCode": 10,
+    "playAppSigningEnabled": true,
+    "uploadKeyResetActionVisible": true,
+    "uploadKeyResetRequested": false,
+    "uploadSigningReady": false,
+    "blocker": "Owner reports the existing keystore password is forgotten. No new key or reset requested."
+  },
+  "appStore": {
+    "bundleId": "com.arfhause.kuran.multilang",
+    "latestUploadedVersion": null,
+    "latestUploadedBuild": null,
+    "reason": "App Store Connect sign-in has not completed; do not guess or reuse a build number.",
+    "distributionExportPreflightPassed": true,
+    "preflightVersion": "1.0.9",
+    "preflightBuild": "11",
+    "preflightIsUploadCandidate": false
+  },
+  "readyToSubmit": false,
+  "physicalDeviceTestsCompleted": false,
+  "privacyAndListingOwnerReviewCompleted": false,
+  "huaweiIncluded": false,
+  "pr24MustRemainDraft": true
+}

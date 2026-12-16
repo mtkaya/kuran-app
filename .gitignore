@@ -41,6 +41,12 @@ coverage/
 *.jks
 *.p12
 *.pem
+*.p8
+*.mobileprovision
+*.provisionprofile
+*.xcarchive/
+*.ipa
+*.aab
 key.properties
 android/key.properties
 google-services.json
@@ -53,3 +59,8 @@ keystore.properties
 
 # Store screenshots — regenerate with scripts/capture-store-screenshots.mjs
 screenshots/
+
+# Local browser sessions and release evidence must not enter the PR.
+.playwright-cli/
+output/
+android/.kotlin/

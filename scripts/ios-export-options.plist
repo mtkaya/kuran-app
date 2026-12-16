@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  build-ios-archive.sh ile uretilen arsivi App Store Connect'e yukler.
-  'destination' upload oldugu icin xcodebuild -exportArchive hem IPA'yi
-  uretir hem gonderir; Xcode arayuzune hic ihtiyac duyulmaz.
+  build-ios-archive.sh ile uretilen arsivden yalniz yerel IPA cikarir.
+  Bu dosya App Store Connect'e yukleme YAPMAZ. Magazaya yukleme,
+  dogrulanmis build numarasi ve ayrica verilen gonderim onayi gerektirir.
 
   manageAppVersionAndBuildNumber false: build numarasi projede ne yaziyorsa
   o kalsin, Xcode kendiliginden artirmasin. Hangi build'in yuklendigi
@@ -12,7 +12,7 @@
 <plist version="1.0">
 <dict>
   <key>method</key><string>app-store-connect</string>
-  <key>destination</key><string>upload</string>
+  <key>destination</key><string>export</string>
   <key>teamID</key><string>GWJBK9BN48</string>
   <key>signingStyle</key><string>automatic</string>
   <key>uploadSymbols</key><true/>

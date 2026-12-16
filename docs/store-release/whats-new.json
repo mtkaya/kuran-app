@@ -1,0 +1,16 @@
+{
+  "scope": "phone-and-tablet-only",
+  "nativeSpeakerReview": false,
+  "storeSubmissionApproved": false,
+  "locales": {
+    "tr": "Telefon ve tablet için daha ferah dijital okuma düzeni. Yeni açılış tanıtımı ve güncellenen görünüm. Çevrimdışı Arapça font desteği ve iPad açılış iyileştirmeleri. Mevcut notlar, işaretler ve ayarlar korunur.",
+    "en": "A clearer digital reading layout for phones and tablets. Refreshed onboarding and visual design. Offline Arabic font support and iPad startup improvements. Existing notes, markers and settings are preserved.",
+    "de": "Übersichtlicheres digitales Lesen auf Smartphone und Tablet. Überarbeitete Einführung und Gestaltung. Arabische Schriftarten auch offline und Verbesserungen beim iPad-Start. Vorhandene Notizen, Markierungen und Einstellungen bleiben erhalten.",
+    "fr": "Une lecture numérique plus claire sur téléphone et tablette. Présentation initiale et interface renouvelées. Polices arabes hors ligne et améliorations du démarrage sur iPad. Vos notes, repères et réglages sont conservés.",
+    "zh": "优化手机和平板电脑的数字阅读布局，更新首次使用引导和界面设计。支持离线阿拉伯语字体，改善 iPad 启动体验。保留现有笔记、阅读标记和设置。",
+    "ar": "تخطيط أوضح للقراءة الرقمية على الهواتف والأجهزة اللوحية. تحديث مقدمة الاستخدام والتصميم، ودعم الخطوط العربية دون اتصال، وتحسين بدء التشغيل على iPad. تبقى الملاحظات والعلامات والإعدادات الحالية محفوظة.",
+    "id": "Tata letak bacaan digital yang lebih jelas untuk ponsel dan tablet. Panduan awal dan tampilan diperbarui. Dukungan font Arab offline serta peningkatan saat membuka aplikasi di iPad. Catatan, penanda, dan pengaturan yang ada tetap tersimpan.",
+    "ur": "فون اور ٹیبلیٹ پر ڈیجیٹل مطالعے کے لیے زیادہ واضح ترتیب۔ ابتدائی تعارف اور ڈیزائن میں تازگی، آف لائن عربی فونٹ کی سہولت اور iPad پر آغاز میں بہتری۔ موجودہ نوٹس، نشانات اور ترتیبات محفوظ رہتی ہیں۔",
+    "bn": "ফোন ও ট্যাবলেটে ডিজিটাল পড়ার আরও পরিষ্কার বিন্যাস। নতুন ব্যবহারকারীর পরিচিতি ও নকশা হালনাগাদ করা হয়েছে। অফলাইন আরবি ফন্ট সমর্থন এবং iPad-এ চালু হওয়ার উন্নতি। আগের নোট, চিহ্ন ও সেটিংস সংরক্ষিত থাকে।"
+  }
+}

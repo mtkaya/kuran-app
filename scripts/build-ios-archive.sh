@@ -25,6 +25,25 @@ PBXPROJ="$PROJE/project.pbxproj"
 
 [ -d "$PROJE" ] || { echo "HATA: $PROJE yok."; exit 1; }
 
+# Never replace an existing archive, even if it came from an earlier attempt.
+# Do this before building or accessing signing services.
+ARSIV="${1:-$HOME/Desktop/kuran-$(sed -n 's/.*MARKETING_VERSION = \([^;]*\);/\1/p' "$PBXPROJ" | head -1).xcarchive}"
+case "$ARSIV" in
+  *.xcarchive) ;;
+  *) echo "HATA: arsiv hedefi .xcarchive ile bitmeli."; exit 1 ;;
+esac
+if [ -e "$ARSIV" ] || [ -L "$ARSIV" ]; then
+  echo "HATA: arsiv hedefi zaten var; korunuyor. Yeni bir yol secin: $ARSIV"
+  exit 1
+fi
+
+# Existing local signing resources are the default. Creating/updating portal
+# resources is an explicit opt-in, not a side effect of release preparation.
+provisioning_args=()
+if [ "${ALLOW_PROVISIONING_UPDATES:-0}" = "1" ]; then
+  provisioning_args=(-allowProvisioningUpdates)
+fi
+
 # --- 1) Secili toolchain beta olmamali -------------------------------------
 gelistirici="$(xcode-select -p)"
 case "$gelistirici" in
@@ -50,8 +69,6 @@ proje_surum="$(grep -oE 'MARKETING_VERSION = [^;]+' "$PBXPROJ" | head -1 | sed '
 proje_build="$(grep -oE 'CURRENT_PROJECT_VERSION = [^;]+' "$PBXPROJ" | head -1 | sed 's/.*= //')"
 dal="$(git -C "$KOK" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
 
-ARSIV="${1:-$HOME/Desktop/kuran-$proje_surum.xcarchive}"
-
 echo "==> Arsivlenecek surum: $proje_surum ($proje_build)  ·  dal: $dal"
 echo "==> Toolchain: Xcode $xcode_surum ($xcode_build)  ·  SDK: $sdk"
 
@@ -62,11 +79,10 @@ cd "$KOK" && npm run build >/dev/null && npx cap sync ios >/dev/null
 
 # --- 4) Arsiv -------------------------------------------------------------
 echo "==> Arsiv aliniyor (birkac dakika surer)"
-rm -rf "$ARSIV"
 xcodebuild -project "$PROJE" -scheme App -configuration Release \
   -destination 'generic/platform=iOS' \
   -archivePath "$ARSIV" \
-  -allowProvisioningUpdates \
+  ${provisioning_args[@]+"${provisioning_args[@]}"} \
   archive >/dev/null
 
 plist="$ARSIV/Products/Applications/App.app/Info.plist"
@@ -95,18 +111,20 @@ if [ "$a_xcode" != "$xcode_build" ]; then
 fi
 [ "$hata" -eq 0 ] || exit 1
 
+codesign --verify --deep --strict "$ARSIV/Products/Applications/App.app"
+
 echo
-echo "TAMAM. App Store Connect'e yuklenecek arsiv:"
+echo "TAMAM. Yerel disa aktarma icin dogrulanan arsiv:"
 echo "  $ARSIV"
 echo "  surum : $a_surum ($a_build)"
 echo "  Xcode : $a_xcode   ·   SDK: $a_sdk"
 echo
-echo "Yuklemek icin (GUI'ye gerek yok, Organizer acilmasa da calisir):"
+echo "Yalniz yerel IPA disa aktarmak icin (magazaya YUKLEMEZ):"
 echo "  xcodebuild -exportArchive \\"
 echo "    -archivePath \"$ARSIV\" \\"
 echo "    -exportOptionsPlist scripts/ios-export-options.plist \\"
-echo "    -exportPath \"${ARSIV%.xcarchive}-export\" \\"
-echo "    -allowProvisioningUpdates"
+echo "    -exportPath \"${ARSIV%.xcarchive}-export\""
+echo "Magaza build numarasi, imza, cihaz testleri ve gonderim onayi ayrica dogrulanmalidir."
 echo
 echo "Organizer'i tercih ederseniz arsiv su klasorde olmali:"
 echo "  ~/Library/Developer/Xcode/Archives/$(date +%F)/"

@@ -3,12 +3,58 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
+import { Buffer } from 'node:buffer';
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 const root = process.cwd();
 const script = resolve(root, 'scripts/build-ios-archive.sh');
 
 describe('safe store release preparation', () => {
+    it('ships four integrity-checked screenshots per device in all nine languages', () => {
+        const base = 'design/store-assets/release-reader-complete-20261217';
+        const manifest = JSON.parse(readFileSync(`${base}/manifest.json`, 'utf8'));
+        expect(manifest.nativeDeviceCertification).toBe(false);
+        expect(manifest.translationNativeSpeakerReview).toBe(false);
+        expect(manifest.artifacts).toHaveLength(72);
+        expect(new Set(manifest.artifacts.map((a: { file: string }) => a.file)).size).toBe(72);
+        for (const locale of manifest.locales) {
+            for (const format of ['iphone', 'ipad']) {
+                const artifacts = manifest.artifacts.filter((a: { language: string; format: string }) => a.language === locale && a.format === format);
+                expect(artifacts.map((a: { view: string }) => a.view).sort()).toEqual(['backup', 'bookmarks', 'center', 'reader']);
+                for (const artifact of artifacts) {
+                    const png = readFileSync(`${base}/${artifact.file}`);
+                    expect(createHash('sha256').update(png).digest('hex')).toBe(artifact.sha256);
+                    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(format === 'iphone' ? [1179, 2556] : [2732, 2048]);
+                    if (artifact.view === 'reader') {
+                        expect(png.equals(readFileSync(`design/store-assets/release-reader-20261211/${locale}/${format}.png`))).toBe(true);
+                    }
+                }
+            }
+        }
+    });
+
+    it('bounds the approved nine-language App Store copy and references existing artwork', () => {
+        const metadata = JSON.parse(readFileSync('docs/store-release/appstore-localizations.json', 'utf8'));
+        const notes = JSON.parse(readFileSync('docs/store-release/whats-new.json', 'utf8'));
+        expect(metadata.scope).toBe('phone-and-tablet-only');
+        expect(metadata.nativeSpeakerReview).toBe(false);
+        expect(metadata.ownerApprovedOn).toBe('2026-12-17');
+        expect(Object.keys(metadata.locales).sort()).toEqual(['ar', 'bn', 'de', 'en', 'fr', 'id', 'tr', 'ur', 'zh']);
+        for (const [locale, copy] of Object.entries(metadata.locales) as [string, {
+            description: string; whatsNew: string; keywords: string; iphoneArtwork: string; ipadArtwork: string;
+        }][]) {
+            expect(copy.description.length).toBeGreaterThan(80);
+            expect(copy.description.length).toBeLessThanOrEqual(4000);
+            expect(copy.whatsNew).toBe(notes.locales[locale]);
+            expect(Buffer.byteLength(copy.keywords, 'utf8')).toBeLessThanOrEqual(100);
+            for (const path of [copy.iphoneArtwork, copy.ipadArtwork]) {
+                expect(path).toContain(`/release-reader-20261211/${locale}/`);
+                expect(readFileSync(path).subarray(1, 4).toString('ascii')).toBe('PNG');
+            }
+        }
+    });
+
     it('increments iOS version and build past the authenticated store records', () => {
         const evidence = JSON.parse(readFileSync('docs/store-release/appstore-submission-20261217.json', 'utf8'));
         const pbx = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');

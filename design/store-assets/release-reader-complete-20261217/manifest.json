@@ -1,0 +1,1014 @@
+{
+  "createdOn": "2026-12-17",
+  "kind": "browser-captured-store-artwork",
+  "sourceCommit": "58b0f860d31ec65fa1cbe6a494baf3cf00c4ce44",
+  "webBuildIndexSha256": "4d38e4f0242f64007f09d7776a9b3f1cadae9e707338592a6b2a88b8d58ac9d8",
+  "nativeDeviceCertification": false,
+  "translationNativeSpeakerReview": false,
+  "religiousText": "Unchanged repository pixels and data; no generated Quran or translation text.",
+  "syntheticPersonalRecords": true,
+  "sourceDataSha256": {
+    "ar": "6f6f7756b76e572a8c2ad693aa32c22526a829ae3ff95ca38f69eaf0d339ccb5",
+    "tr": "dac1e6ad33841f96fb7f3b1a670e76dbc04b4d45daf0b09631f96defc0adb28d",
+    "en": "d07b74e9c56238412fa6a09bf015761487249723314d4c57be32685b13155167",
+    "de": "f67543dded032a23d4ccc8847276f3180a717677d3f2e9583174bff84ad48979",
+    "fr": "ee8f2646bb0a11c194d345e10e5ea09256bba46b7977cd45e7744acec156b33f",
+    "zh": "0cd94ccc6705177680e9c2bf09dcced8af59cd2a51040eb1c345ce99e3b0ff28",
+    "id": "1e899fb654f5ea45eb6a9d294222dbc7c182388be7a5847a6839aaa6b4073927",
+    "ur": "54e4f5df6d9cbcf0128683573bf3d0f1fbd920239698708661fa300a92a53f7e",
+    "bn": "0b32f86aaa9ebf69b45d5a1c5cc71f615408a58f95531287b26d8cf86d5b9983",
+    "translit-en": "1521508c0f3e65bce1658619fa05425fd21c82944ad17a3f0ac7900581da6c8b",
+    "translit-tr": "5fe1d29739e42c39bcc436ce2524389b4d99b3d2c845a96058794efef41b839c"
+  },
+  "locales": [
+    "tr",
+    "en",
+    "de",
+    "fr",
+    "zh",
+    "ar",
+    "id",
+    "ur",
+    "bn"
+  ],
+  "views": [
+    "reader",
+    "center",
+    "bookmarks",
+    "backup"
+  ],
+  "artifacts": [
+    {
+      "file": "tr/iphone-reader.png",
+      "language": "tr",
+      "format": "iphone",
+      "view": "reader",
+      "sha256": "745897640ac214e01df741005cd31a9c9ff3232991999952781287f69528b580",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "tr/ipad-reader.png",
+      "language": "tr",
+      "format": "ipad",
+      "view": "reader",
+      "sha256": "9ff234790aef71970e6fe513b2774f81dcab2a8cf2bdd43e4ef80d210cdc2619",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "tr/iphone-center.png",
+      "language": "tr",
+      "format": "iphone",
+      "view": "center",
+      "sha256": "579e84a508f88df39b2877119eaee05058f164e548b3a10956c5c1e3c0f7290e",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "354c64e5e824f50b6867519047d4db18dfc2d6a2ff215c04211d1fb86b50a5fe",
+      "title": "Okuma merkezim",
+      "subtitle": "Kaldığın yer, işaretlerin ve notların bir arada."
+    },
+    {
+      "file": "tr/iphone-bookmarks.png",
+      "language": "tr",
+      "format": "iphone",
+      "view": "bookmarks",
+      "sha256": "21e80402cb55302c4eea77b5f1d6d53cf9af0a53742f570c4fa70ac42b919e46",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "d5442d7d90bf572cd587d370f245d5a25b85d3a3dbbc12718797517fdee64bf9",
+      "title": "Kaydedilen ayetler",
+      "subtitle": "Kaldığın yer, işaretlerin ve notların bir arada."
+    },
+    {
+      "file": "tr/iphone-backup.png",
+      "language": "tr",
+      "format": "iphone",
+      "view": "backup",
+      "sha256": "854d2b16478abaa914aab3baebb0f4257852698bccdc889e710d893a27275593",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "cfe1613c55b052f63fb632d52c1d621d221bc0af405460116cda07b3fcb4078c",
+      "title": "Okuma birikimin güvende",
+      "subtitle": "Saklayabileceğin bir kopya."
+    },
+    {
+      "file": "tr/ipad-center.png",
+      "language": "tr",
+      "format": "ipad",
+      "view": "center",
+      "sha256": "f51d50defd5cef7c58b98f05a514d02d6a2991ba57c7384e42651a9d57ab659b",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "c493cfc640ef0a85d5f6c31e98f934daa98ba253417a88f0f8388e4a5f9b6660",
+      "title": "Okuma merkezim",
+      "subtitle": "Kaldığın yer, işaretlerin ve notların bir arada."
+    },
+    {
+      "file": "tr/ipad-bookmarks.png",
+      "language": "tr",
+      "format": "ipad",
+      "view": "bookmarks",
+      "sha256": "d65fe3dfc2b4c78a84b35abd3d09f8cefc7bfe2295b5cf07d6465a22e012ad38",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "227a55fb34a956d8f98e98f87e9405b8ba51f77d37f5caf89713876043f33355",
+      "title": "Kaydedilen ayetler",
+      "subtitle": "Kaldığın yer, işaretlerin ve notların bir arada."
+    },
+    {
+      "file": "tr/ipad-backup.png",
+      "language": "tr",
+      "format": "ipad",
+      "view": "backup",
+      "sha256": "5f552ed72b30f75a653841101500ea80bc754a12953d903e74ca3a2b310e2548",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "33879cc69568d41e4c26e994f78c6507f882bb641d1d8067539f05c6b63e9bbf",
+      "title": "Okuma birikimin güvende",
+      "subtitle": "Saklayabileceğin bir kopya."
+    },
+    {
+      "file": "en/iphone-reader.png",
+      "language": "en",
+      "format": "iphone",
+      "view": "reader",
+      "sha256": "60394113915cda26ef64242ec91587264e44bed17764e72fe060c2bbbf6fd154",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "en/ipad-reader.png",
+      "language": "en",
+      "format": "ipad",
+      "view": "reader",
+      "sha256": "dd51e8b1f797b396538bb6262d93ec20f83f5a0f8a14d372cbe4a5f4b808238c",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "en/iphone-center.png",
+      "language": "en",
+      "format": "iphone",
+      "view": "center",
+      "sha256": "d2ad3766bdb67885260477b87185ff8fe8ea4e984bac2756c469b49da48d9337",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "aec40c9a373cd86aa72118b6155ca896b25f858d7e8104ac1732fe5882ed1537",
+      "title": "My reading space",
+      "subtitle": "Your place, bookmarks and notes, together."
+    },
+    {
+      "file": "en/iphone-bookmarks.png",
+      "language": "en",
+      "format": "iphone",
+      "view": "bookmarks",
+      "sha256": "a157304dfb2c9e807a01cd70c141283273d32fe2136f958a1e604b1ad696abf8",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "3f1ed98f4f2f8f81e6feb60a94971097e786bf8554d7729c3d05761626acd5eb",
+      "title": "Saved verses",
+      "subtitle": "Your place, bookmarks and notes, together."
+    },
+    {
+      "file": "en/iphone-backup.png",
+      "language": "en",
+      "format": "iphone",
+      "view": "backup",
+      "sha256": "970b9ce1bcd9e939f2f03490bf68279f3b34fbbf44eef1f1b4507a9bc98fefb1",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "7e5899f60d286ae720bf82f0cb1fa568a948fae43166802b2575dd07a74c586a",
+      "title": "Your reading, safely kept",
+      "subtitle": "A copy you can keep."
+    },
+    {
+      "file": "en/ipad-center.png",
+      "language": "en",
+      "format": "ipad",
+      "view": "center",
+      "sha256": "627654a7f2ffea8f23ba7a33bcedc6de977c48e04b119c9ba57087e493bf8c8e",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "4d7327d1dfd206f067d03b8a89e5c58c6227fbdfa5eb7cd68fe8959bf27c5389",
+      "title": "My reading space",
+      "subtitle": "Your place, bookmarks and notes, together."
+    },
+    {
+      "file": "en/ipad-bookmarks.png",
+      "language": "en",
+      "format": "ipad",
+      "view": "bookmarks",
+      "sha256": "bd4c487c338ed53d3e4e84a9e14aec69e75b2bfd44c0e5d7f0a1fac7ee3d8260",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "2fd68b588a31973de8c190db2d4251600daae139f87cc2a93f44d276f80daa3e",
+      "title": "Saved verses",
+      "subtitle": "Your place, bookmarks and notes, together."
+    },
+    {
+      "file": "en/ipad-backup.png",
+      "language": "en",
+      "format": "ipad",
+      "view": "backup",
+      "sha256": "bc87715b40bef062abc4f00570f6c084fc748449892b0cebbce25b8c79b635f5",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "293f59d18ebbdf71adec790a38b085852ffa31a1d8477e5b495eb72fcb1b1158",
+      "title": "Your reading, safely kept",
+      "subtitle": "A copy you can keep."
+    },
+    {
+      "file": "de/iphone-reader.png",
+      "language": "de",
+      "format": "iphone",
+      "view": "reader",
+      "sha256": "e4671e67e262919240110020e99c04a3cb0164d8af7e7291be583b6625811837",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "de/ipad-reader.png",
+      "language": "de",
+      "format": "ipad",
+      "view": "reader",
+      "sha256": "682232f044e0da9e91a770f4b157253548970793e3f7a1c5d7d16f77df22d441",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "de/iphone-center.png",
+      "language": "de",
+      "format": "iphone",
+      "view": "center",
+      "sha256": "75af3c216e2308db39eb1a3cf659fbcdb5c3a3c9ca9ca9bdc211a0bad2583ace",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "c0333db5a74644c12de430f1dbe1e7973dfc63c635bba3f7157d80da75571c15",
+      "title": "Mein Lesebereich",
+      "subtitle": "Leseposition, Lesezeichen und Notizen an einem Ort."
+    },
+    {
+      "file": "de/iphone-bookmarks.png",
+      "language": "de",
+      "format": "iphone",
+      "view": "bookmarks",
+      "sha256": "d9f03c730777034f9c7a30ad0b68deb4b1f99f5e49d47de99a7395b58a59956c",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "76a763f7807eaf920efb40463deeb665aab8864c1be0fe92b0f8a0226e7aac6c",
+      "title": "Gespeicherte Verse",
+      "subtitle": "Leseposition, Lesezeichen und Notizen an einem Ort."
+    },
+    {
+      "file": "de/iphone-backup.png",
+      "language": "de",
+      "format": "iphone",
+      "view": "backup",
+      "sha256": "dce759d42b80bd8ab690be5eed54af667f0be9a1aaaad2911aeff4876b28ca6c",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "923c8fa64c76705ec9997943db9c0726db042169d315d72732014e74ab7c02db",
+      "title": "Deine Lektüre sicher aufbewahrt",
+      "subtitle": "Eine Kopie zum Aufbewahren."
+    },
+    {
+      "file": "de/ipad-center.png",
+      "language": "de",
+      "format": "ipad",
+      "view": "center",
+      "sha256": "1afc108087d4b5dcd5805f3adc1b50d46412923717c823e4645563b6b1552a2d",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "0bcb0127e42abddb9b9d3ee9957b0dd8d4a3a22cab3065face3d19b6129270cf",
+      "title": "Mein Lesebereich",
+      "subtitle": "Leseposition, Lesezeichen und Notizen an einem Ort."
+    },
+    {
+      "file": "de/ipad-bookmarks.png",
+      "language": "de",
+      "format": "ipad",
+      "view": "bookmarks",
+      "sha256": "a33d9caf2ee3a4ac0abe2c1e8a29bb88f4a84a97436c47b73fe60efe731b694c",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "296efa3b7f955ddfa83d36fd7b31ec3ba2f9c321e5f4b35d9c1447dc1834f1ce",
+      "title": "Gespeicherte Verse",
+      "subtitle": "Leseposition, Lesezeichen und Notizen an einem Ort."
+    },
+    {
+      "file": "de/ipad-backup.png",
+      "language": "de",
+      "format": "ipad",
+      "view": "backup",
+      "sha256": "b62541eb554080dde01045f717a221f308b00d734c6457a9426d1dafab985bf4",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "266ef1421601e80e7a7b70c65f3f6f3829ff683f457b95bccc031c79761f6a0c",
+      "title": "Deine Lektüre sicher aufbewahrt",
+      "subtitle": "Eine Kopie zum Aufbewahren."
+    },
+    {
+      "file": "fr/iphone-reader.png",
+      "language": "fr",
+      "format": "iphone",
+      "view": "reader",
+      "sha256": "44c8defd3ac5b87947eb8d6707f58aa7308b90b7edd7aa6fddec7aafc8e49b82",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "fr/ipad-reader.png",
+      "language": "fr",
+      "format": "ipad",
+      "view": "reader",
+      "sha256": "313fd6f3fa7e7d3f12da1c8b53b45ee162c2647faf6fa6f6e787d27a07d19ccd",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "fr/iphone-center.png",
+      "language": "fr",
+      "format": "iphone",
+      "view": "center",
+      "sha256": "fb696be7670ef4478eee133b6d66553ab239bb57698f109064f01a01179c1b34",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "e90b48952bc27a4c7e439b5a99da7dc3bd3394c1a40f3ebebbb473af6d4c516e",
+      "title": "Mon espace de lecture",
+      "subtitle": "Votre position, vos signets et vos notes, réunis."
+    },
+    {
+      "file": "fr/iphone-bookmarks.png",
+      "language": "fr",
+      "format": "iphone",
+      "view": "bookmarks",
+      "sha256": "358a740d74c3b7603ba7a3321693ef99ff4c01d96d5ce670d59c864567def32b",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "3c4136ad083682477cb8b5e5cee52ec9704f00f766ce84c25961e2b3375a6003",
+      "title": "Versets enregistrés",
+      "subtitle": "Votre position, vos signets et vos notes, réunis."
+    },
+    {
+      "file": "fr/iphone-backup.png",
+      "language": "fr",
+      "format": "iphone",
+      "view": "backup",
+      "sha256": "b7226090b6cd89ee16c2baec7eb90a1bb583e70a1216f208d0c8d83a20231992",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "dcd1f0dadfcc7098f270574f7f8056906cfff0d2b6be5707e042df172c9a190b",
+      "title": "Vos lectures à l’abri",
+      "subtitle": "Une copie à conserver."
+    },
+    {
+      "file": "fr/ipad-center.png",
+      "language": "fr",
+      "format": "ipad",
+      "view": "center",
+      "sha256": "c3acd248f09fd4537f758e947110ee9311bfe5312209cc026084f49a0b8fc067",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "9fbc8ec5c6a12c7a1c9c5e36e335301284929ccb6ad826003237512a1acdd3ed",
+      "title": "Mon espace de lecture",
+      "subtitle": "Votre position, vos signets et vos notes, réunis."
+    },
+    {
+      "file": "fr/ipad-bookmarks.png",
+      "language": "fr",
+      "format": "ipad",
+      "view": "bookmarks",
+      "sha256": "a86a5f2a6220b5730cc24581ce9723026b77ad18e25907c412f94b694031ca37",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "f81e05637579c7ee50ec5d4e970028359a52821f095381f33d15ac6ddaafcdf8",
+      "title": "Versets enregistrés",
+      "subtitle": "Votre position, vos signets et vos notes, réunis."
+    },
+    {
+      "file": "fr/ipad-backup.png",
+      "language": "fr",
+      "format": "ipad",
+      "view": "backup",
+      "sha256": "5f7065202f5c1dc6ae806961a88216c724906a03b1bff27cb992b5ff45d03033",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "796ece8e8834f6a634f6cbe86e8a36d1a9b2139f66ef155e30c69bcbbc64f59e",
+      "title": "Vos lectures à l’abri",
+      "subtitle": "Une copie à conserver."
+    },
+    {
+      "file": "zh/iphone-reader.png",
+      "language": "zh",
+      "format": "iphone",
+      "view": "reader",
+      "sha256": "c7f961b5dc23c97380d45435dd4b1469bb23e7bd5e033db012262ce17a1fc2de",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "zh/ipad-reader.png",
+      "language": "zh",
+      "format": "ipad",
+      "view": "reader",
+      "sha256": "f43f8490fe6ad7939da8a2877ba4d718a07a8850da8f51718eb33518c88a3972",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "zh/iphone-center.png",
+      "language": "zh",
+      "format": "iphone",
+      "view": "center",
+      "sha256": "95d9230b2b4b98ccaead97fcb3c429d6edd1d3995e184f2d57c3f2cc4a1cf73d",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "cac528174da1254fdc014130cf0620cd2fe80c9968b9abe45d11e0dddc96e905",
+      "title": "我的阅读空间",
+      "subtitle": "阅读位置、书签与笔记，尽在一处。"
+    },
+    {
+      "file": "zh/iphone-bookmarks.png",
+      "language": "zh",
+      "format": "iphone",
+      "view": "bookmarks",
+      "sha256": "a953d181aec56e5d9d2170adca473a39f57e87f03de47eaa581a9246a0080664",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "5a725dee5df5fadcb029832f194ae8978cd3cba8bf8b2ec45b3b379fb232613c",
+      "title": "已收藏经文",
+      "subtitle": "阅读位置、书签与笔记，尽在一处。"
+    },
+    {
+      "file": "zh/iphone-backup.png",
+      "language": "zh",
+      "format": "iphone",
+      "view": "backup",
+      "sha256": "8380965401beb5ec5296107300d29b27fa89698385de52c81e2247614813367e",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "ca57bec4705f13b5d424206b769260ce2f9999dd3d1c3383b97a0ece514f9475",
+      "title": "妥善保存您的阅读资料",
+      "subtitle": "保存一份自己的副本。"
+    },
+    {
+      "file": "zh/ipad-center.png",
+      "language": "zh",
+      "format": "ipad",
+      "view": "center",
+      "sha256": "e10ea5f4bb2739ade2f89b4a9f18d4aeded7150c73eee8c6cbe1caca95ec78ee",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "48dfc979a6bef9d11726420263bb00eb1288e44d3451ca6205cc5af7111fe1f1",
+      "title": "我的阅读空间",
+      "subtitle": "阅读位置、书签与笔记，尽在一处。"
+    },
+    {
+      "file": "zh/ipad-bookmarks.png",
+      "language": "zh",
+      "format": "ipad",
+      "view": "bookmarks",
+      "sha256": "9b1436375f942a5733e5e2c8446d994a48c357215c12672eb0efd46e3d32c1dc",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "592090e748330af4666959a5700671a8173b53cb0fc0e66a872da1fbebbbc2e3",
+      "title": "已收藏经文",
+      "subtitle": "阅读位置、书签与笔记，尽在一处。"
+    },
+    {
+      "file": "zh/ipad-backup.png",
+      "language": "zh",
+      "format": "ipad",
+      "view": "backup",
+      "sha256": "ac57471a1b172bfbe53f89703b04a9608be88ed1d78d3c0b0177abd5f9fd9b67",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "c4826c01e69ba670755dc912aec72911e058f573190741e20dda51eeb3338229",
+      "title": "妥善保存您的阅读资料",
+      "subtitle": "保存一份自己的副本。"
+    },
+    {
+      "file": "ar/iphone-reader.png",
+      "language": "ar",
+      "format": "iphone",
+      "view": "reader",
+      "sha256": "f0e2706ae5e366940aba610109c4ca8fa53aaf05d75c7f54894580fe8939679e",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "ar/ipad-reader.png",
+      "language": "ar",
+      "format": "ipad",
+      "view": "reader",
+      "sha256": "f613067151642ff224aa642f9d8b19fac5261de75d80cf67b5d53a11260f92d0",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "ar/iphone-center.png",
+      "language": "ar",
+      "format": "iphone",
+      "view": "center",
+      "sha256": "f7cd8c8dff3dffcd326759c0402770e04f17e071092e1c61e50a3cc5ec12844d",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "f87e341f1096752fc76f62b9fc2c38bc9437228899e91596a1435e1f2ddaeb20",
+      "title": "مساحة قراءتي",
+      "subtitle": "موضع القراءة والعلامات والملاحظات في مكان واحد."
+    },
+    {
+      "file": "ar/iphone-bookmarks.png",
+      "language": "ar",
+      "format": "iphone",
+      "view": "bookmarks",
+      "sha256": "ba876f9163d7b07bf93fa75fbcb03072e9a099e760286f043e8927cbd5cbd902",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "2e922a30915910be63ef4c85826efc48b7efb51088e8e35900142fdd3eb016af",
+      "title": "الآيات المحفوظة",
+      "subtitle": "موضع القراءة والعلامات والملاحظات في مكان واحد."
+    },
+    {
+      "file": "ar/iphone-backup.png",
+      "language": "ar",
+      "format": "iphone",
+      "view": "backup",
+      "sha256": "8b69479150eda7a74e14a74216950295fb15361ccf4e31bb187808e5a2a974a6",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "0ed8b64a442d625c60fdc68ee0abdad5cfe3591b5a7fd79f08004affbd73f84d",
+      "title": "احتفظ ببيانات قراءتك بأمان",
+      "subtitle": "نسخة يمكنك الاحتفاظ بها."
+    },
+    {
+      "file": "ar/ipad-center.png",
+      "language": "ar",
+      "format": "ipad",
+      "view": "center",
+      "sha256": "dd03a90627e8cb4c2c0dd79c1f4510e1e53a5ddff762d44a769e2af212ae6f1a",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "9e6e46d86133922a075def57ea47f2ab20eb000cf26b9f8b799217c754596c7f",
+      "title": "مساحة قراءتي",
+      "subtitle": "موضع القراءة والعلامات والملاحظات في مكان واحد."
+    },
+    {
+      "file": "ar/ipad-bookmarks.png",
+      "language": "ar",
+      "format": "ipad",
+      "view": "bookmarks",
+      "sha256": "394d910d5fb3610a1c9c6604638b9c8845c9161413a9cf601fd2dc14cfd01a2e",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "f66ee963d3c929270a2b063aa0a3636a8911454bb457efc2d2dcbd62bbd9dc17",
+      "title": "الآيات المحفوظة",
+      "subtitle": "موضع القراءة والعلامات والملاحظات في مكان واحد."
+    },
+    {
+      "file": "ar/ipad-backup.png",
+      "language": "ar",
+      "format": "ipad",
+      "view": "backup",
+      "sha256": "47abf3a8ed38e40911f243554ad59c9f27db05b31415e4a9cc835d3bd72c1e9f",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "12170eb9f1d6c849b4f60f12d88f44d688402076dd3e8c163d65cccaae807ef9",
+      "title": "احتفظ ببيانات قراءتك بأمان",
+      "subtitle": "نسخة يمكنك الاحتفاظ بها."
+    },
+    {
+      "file": "id/iphone-reader.png",
+      "language": "id",
+      "format": "iphone",
+      "view": "reader",
+      "sha256": "08ef74cb296b782af67db4d42c000823086082514951a492b35be1decbd4587b",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "id/ipad-reader.png",
+      "language": "id",
+      "format": "ipad",
+      "view": "reader",
+      "sha256": "54cdb483b4640ce3a25111687d75ffc02f62f12af8c502315b0df398385f8fc0",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "id/iphone-center.png",
+      "language": "id",
+      "format": "iphone",
+      "view": "center",
+      "sha256": "cae1bd422a50235fb4690a95a6e6baabfc281ff7c0273fe45003b1399457ac25",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "45b31e0d5ed3374a8e17a4b33edcfa6c33714e4ee56d2c290834d4ba57369834",
+      "title": "Ruang baca saya",
+      "subtitle": "Posisi, penanda, dan catatan dalam satu tempat."
+    },
+    {
+      "file": "id/iphone-bookmarks.png",
+      "language": "id",
+      "format": "iphone",
+      "view": "bookmarks",
+      "sha256": "923b557ff323cae2cd41121d5c62747dfa3bb9c941cffdbee4a5ec72e6c60eda",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "e1c810952255f37bf02bd472b296f9b7e4568008382361264fa92356b6e77ea1",
+      "title": "Ayat tersimpan",
+      "subtitle": "Posisi, penanda, dan catatan dalam satu tempat."
+    },
+    {
+      "file": "id/iphone-backup.png",
+      "language": "id",
+      "format": "iphone",
+      "view": "backup",
+      "sha256": "f199e46b9b399bc16fe121900609dc73431a08d6c16b438499cc664a3249e15e",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "6e99b607bd8899411759f1da210294f1e18ba924f93002c9f544c718be363db3",
+      "title": "Simpan data bacaan dengan aman",
+      "subtitle": "Salinan untuk disimpan."
+    },
+    {
+      "file": "id/ipad-center.png",
+      "language": "id",
+      "format": "ipad",
+      "view": "center",
+      "sha256": "b27b370760ed219bb874da7f6a10a21d82521ac606d5cb374be0f394406dc610",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "25dd608a86745cd101a38c62663d8534de7271b70f9dd11f218eaaa7438d3c83",
+      "title": "Ruang baca saya",
+      "subtitle": "Posisi, penanda, dan catatan dalam satu tempat."
+    },
+    {
+      "file": "id/ipad-bookmarks.png",
+      "language": "id",
+      "format": "ipad",
+      "view": "bookmarks",
+      "sha256": "1b8d2c3e9d157ba6edc63d08a280f84516f2a4608a734e8d146b8b53d6fd64db",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "45ac9aaa96696fdc3174710fb5ffeeb336ed4c251fc9cf4d4332d68b6044bb98",
+      "title": "Ayat tersimpan",
+      "subtitle": "Posisi, penanda, dan catatan dalam satu tempat."
+    },
+    {
+      "file": "id/ipad-backup.png",
+      "language": "id",
+      "format": "ipad",
+      "view": "backup",
+      "sha256": "b6313caf122886e2a6649423667fa49d1e1d22ef30782333bbb20bd474607a8a",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "87abf6a000f2ed3fb232608cfd3bdad3a325e1fb43ae317a2b40d68042b3ef33",
+      "title": "Simpan data bacaan dengan aman",
+      "subtitle": "Salinan untuk disimpan."
+    },
+    {
+      "file": "ur/iphone-reader.png",
+      "language": "ur",
+      "format": "iphone",
+      "view": "reader",
+      "sha256": "eb3b77e37190db50b3718a52ece03fcd4ffabbefb5b3d556aa293a5eb50c30d2",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "ur/ipad-reader.png",
+      "language": "ur",
+      "format": "ipad",
+      "view": "reader",
+      "sha256": "a2d9811d41a856d861f45077d92ee3ade7942a73867249436b21a9852c40abe3",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "ur/iphone-center.png",
+      "language": "ur",
+      "format": "iphone",
+      "view": "center",
+      "sha256": "a658d4719fbf279914192215469b61c3995b94848a3549e1650faff4328a96db",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "46d4eb47ae58420b2aad9214f27521ff544f48b1cb9cd891cf7417641d3e02b8",
+      "title": "میری مطالعہ گاہ",
+      "subtitle": "پڑھنے کی جگہ، نشان اور نوٹس ایک ساتھ۔"
+    },
+    {
+      "file": "ur/iphone-bookmarks.png",
+      "language": "ur",
+      "format": "iphone",
+      "view": "bookmarks",
+      "sha256": "1d1518fbb616bdfbb8b1d2647a7d7e32c88e252aaac046cfff76323286ceb343",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "59a2ab13a398ab625ebe1888c1b0676a990fb79aeafc88a6dbe7ea3b581725f2",
+      "title": "محفوظ آیات",
+      "subtitle": "پڑھنے کی جگہ، نشان اور نوٹس ایک ساتھ۔"
+    },
+    {
+      "file": "ur/iphone-backup.png",
+      "language": "ur",
+      "format": "iphone",
+      "view": "backup",
+      "sha256": "57ed2db896326abe23da5bad9a700cfb2c4e79cccb4eba52d87e43a5666568dd",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "749989a462742be28a708a0c3b41968ed6c72e563216429fc98b59bfc032e46c",
+      "title": "اپنے مطالعے کا ریکارڈ محفوظ رکھیں",
+      "subtitle": "محفوظ رکھنے کے لیے ایک نقل۔"
+    },
+    {
+      "file": "ur/ipad-center.png",
+      "language": "ur",
+      "format": "ipad",
+      "view": "center",
+      "sha256": "720caaa081270a14e1764134a6f568aa3bd4f2673637b67a525a92fae7dcbe51",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "d829f799d038398d2919f8e6796ca86cd8bc4c305028d5b2ed6bfa43e2b05926",
+      "title": "میری مطالعہ گاہ",
+      "subtitle": "پڑھنے کی جگہ، نشان اور نوٹس ایک ساتھ۔"
+    },
+    {
+      "file": "ur/ipad-bookmarks.png",
+      "language": "ur",
+      "format": "ipad",
+      "view": "bookmarks",
+      "sha256": "0e8543db431054fb78226ec662570bdd42483eb595c38fbdfa6d0599657127de",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "929f7f66232754bc1aab94c59e7e489d431fcae2ca4bd16f2b709d8f4631c8b5",
+      "title": "محفوظ آیات",
+      "subtitle": "پڑھنے کی جگہ، نشان اور نوٹس ایک ساتھ۔"
+    },
+    {
+      "file": "ur/ipad-backup.png",
+      "language": "ur",
+      "format": "ipad",
+      "view": "backup",
+      "sha256": "4e703bef6ed7bd9571d98a7fec7475b75b3bf42edabad18372a4cce4038624f5",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "410f0b9b0a64ade77743cbdda11b0a8345cc301e520ac4bf50e3c548e8f44c90",
+      "title": "اپنے مطالعے کا ریکارڈ محفوظ رکھیں",
+      "subtitle": "محفوظ رکھنے کے لیے ایک نقل۔"
+    },
+    {
+      "file": "bn/iphone-reader.png",
+      "language": "bn",
+      "format": "iphone",
+      "view": "reader",
+      "sha256": "acb0161fe2a2df612d72b4a0c09c4059047901832f2f8a288e4d3d4b4dab5c3e",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "bn/ipad-reader.png",
+      "language": "bn",
+      "format": "ipad",
+      "view": "reader",
+      "sha256": "0d58d84c2ff9636bd1a5773187fd8a34a3329f56666e57ce81e8d886477aa886",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "reusedVerifiedReader": true
+    },
+    {
+      "file": "bn/iphone-center.png",
+      "language": "bn",
+      "format": "iphone",
+      "view": "center",
+      "sha256": "3454f637ae97a7c993413d9ad56ee0e10c9ca392c17fa4ac6e9d5b8d253ba005",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "cf4b251a62826edb3909c8d371b41286615994be41a39278e0a941ad0fbca02a",
+      "title": "আমার পড়ার জায়গা",
+      "subtitle": "পড়ার অবস্থান, চিহ্ন ও নোট একসঙ্গে।"
+    },
+    {
+      "file": "bn/iphone-bookmarks.png",
+      "language": "bn",
+      "format": "iphone",
+      "view": "bookmarks",
+      "sha256": "36ec0728f03a5610dfb355bf02ae005811b4883a554f22d2fe676c8df401111c",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "429551edea1d7ddd050a774eef7970432b879189d3b947f61bae7fa3b1b0ebff",
+      "title": "সংরক্ষিত আয়াত",
+      "subtitle": "পড়ার অবস্থান, চিহ্ন ও নোট একসঙ্গে।"
+    },
+    {
+      "file": "bn/iphone-backup.png",
+      "language": "bn",
+      "format": "iphone",
+      "view": "backup",
+      "sha256": "dc50348acc7cad62c27f71817aa79851b74e57aad8e5e0844f2e5b14f2f31584",
+      "pixelSize": [
+        1179,
+        2556
+      ],
+      "sourceScreenshotSha256": "11b144044c1eed82b540cf9706d223734a3f589b201addb5add4234ea8e4fcfe",
+      "title": "আপনার পড়ার তথ্য নিরাপদে রাখুন",
+      "subtitle": "রাখার জন্য একটি অনুলিপি।"
+    },
+    {
+      "file": "bn/ipad-center.png",
+      "language": "bn",
+      "format": "ipad",
+      "view": "center",
+      "sha256": "2333f38628267bfc12c02594a51c487a7eccc83e3e3c9a7db077feab1c63c5d3",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "1b6a36e2e526d271381af1052f7d07202b272679951f980119ebdab80ed6c57e",
+      "title": "আমার পড়ার জায়গা",
+      "subtitle": "পড়ার অবস্থান, চিহ্ন ও নোট একসঙ্গে।"
+    },
+    {
+      "file": "bn/ipad-bookmarks.png",
+      "language": "bn",
+      "format": "ipad",
+      "view": "bookmarks",
+      "sha256": "81d36a2aa8a832979d9fb9748afb9f2e8bcfb680745a4056c90734f38552e893",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "b1b9a65b8508bfae7acb24ed3ed4c445bba634c0f66bf03251e0ddc04d9b5bae",
+      "title": "সংরক্ষিত আয়াত",
+      "subtitle": "পড়ার অবস্থান, চিহ্ন ও নোট একসঙ্গে।"
+    },
+    {
+      "file": "bn/ipad-backup.png",
+      "language": "bn",
+      "format": "ipad",
+      "view": "backup",
+      "sha256": "c734436a6e40f932e2de7f2763e4edb47db30fdb5f92763f2f0575424d500f3e",
+      "pixelSize": [
+        2732,
+        2048
+      ],
+      "sourceScreenshotSha256": "7b0b46386624a3b6de6f9dc26b44039a5a4511234d70346520f68330df547abe",
+      "title": "আপনার পড়ার তথ্য নিরাপদে রাখুন",
+      "subtitle": "রাখার জন্য একটি অনুলিপি।"
+    }
+  ]
+}

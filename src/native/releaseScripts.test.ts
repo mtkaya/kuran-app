@@ -9,6 +9,19 @@ const root = process.cwd();
 const script = resolve(root, 'scripts/build-ios-archive.sh');
 
 describe('safe store release preparation', () => {
+    it('increments iOS version and build past the authenticated store records', () => {
+        const evidence = JSON.parse(readFileSync('docs/store-release/appstore-submission-20261217.json', 'utf8'));
+        const pbx = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
+        const versions = [...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map(match => match[1]);
+        const builds = [...pbx.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map(match => Number(match[1]));
+        expect(versions).toEqual([evidence.candidateVersion, evidence.candidateVersion]);
+        expect(builds).toEqual([evidence.candidateBuild, evidence.candidateBuild]);
+        expect(evidence.candidateBuild).toBeGreaterThan(evidence.highestObservedUploadedBuild);
+        expect(evidence.candidateVersion).not.toBe(evidence.productionVersion);
+        expect(evidence.bundleId).toBe('com.arfhause.kuran.multilang');
+        expect(evidence.pr24MustRemainDraft).toBe(true);
+    });
+
     it('exports locally without silently uploading the IPA', () => {
         const options = readFileSync('scripts/ios-export-options.plist', 'utf8');
         expect(options).toMatch(/<key>destination<\/key>\s*<string>export<\/string>/);

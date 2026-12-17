@@ -1,5 +1,12 @@
 # Telefon ve tablet yayın hazırlığı — 16 Aralık 2026
 
+> **17 Aralık güncellemesi:** App Store oturumu açıldı; canlı 1.0.9 (8), son
+> yükleme 1.0.9 (15) doğrulandı. Yeni logolu **1.0.10 (16)** dağıtım imzalı IPA
+> üretildi; **537 test** geçti. İçerik hakları beyanı henüz doğrulanmadığından
+> yükleme/inceleme gönderimi yapılmadı. [Güncel rapor](appstore-20261217.md).
+> Aşağıdaki 16 Aralık metni geçmiş kontroldür; sonraki anahtar sıfırlama ve
+> App Store oturumu gelişmelerinden önceki durumu anlatır.
+
 PR #28 / `codex/release-reader-onboarding`; temel main `2390c154`.
 Huawei kapsam dışıdır. PR #24 taslak ve değişmeden kalır.
 

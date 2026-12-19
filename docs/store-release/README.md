@@ -1,5 +1,7 @@
 # Telefon ve tablet yayın hazırlığı — 16 Aralık 2026
 
+> **Diyanet Mushaf takibi / iPad (23):** [Doğrulanmış sayfa–ayet indeksi ve test raporu](diyanet-page-index-20261219.md).
+
 > **19 Aralık güncellemesi:** Intro/arayüz dilleri ve yeni anahtarla imzalı
 > Android internal test paketi için [takip raporu](intro-internal-20261219.md).
 > **17 Aralık:** App Store **1.0.10 (16)** incelemeye gönderildi; son doğrulanan

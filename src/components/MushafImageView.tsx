@@ -1,15 +1,15 @@
 // MushafImageView - Display real Mushaf page images with zoom support
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Loader2, ArrowLeft, Settings, ZoomIn, ZoomOut, Flag, Play, Pause } from 'lucide-react';
-import { getPageForAyah, PAGE_COUNT } from '../data/pageMapping';
+import { firstAyahOnImagePage, imagePageForAyah, imageMushafMappingVerified } from '../utils/imageMushafPages';
+import { imageMushafPageCount } from '../utils/mushafPageBounds';
 import { getMushafPageUrl, MUSHAF_EDITIONS, getMushafEdition } from '../data/mushafProvider';
 import { useAudioStore } from '../store/audioStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { useReadingStore } from '../store/readingStore';
 import { useOrientation } from '../hooks/useOrientation';
 import { MushafNavigator } from './MushafNavigator';
-import { getPageFirstAyah } from '../data/pageMapping';
 import { getJuzForAyah } from '../data/juzData';
 import { useQuranData } from '../hooks/useQuranData';
 import { useLanguage } from '../context/LanguageContext';
@@ -38,7 +38,20 @@ const ZOOM_STEP = 0.25;
 const LONG_PRESS_DURATION = 600; // ms
 
 export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initialAyah, initialPage, followAudioInitially = true, onOpenSettings }) => {
-    const [currentPage, setCurrentPage] = useState(() => initialPage ?? getPageForAyah(surahId, initialAyah || 1));
+    const { currentLanguage } = useLanguage();
+    const { quranData, isLoading: dataLoading, error: dataError } = useQuranData(currentLanguage);
+    const { mushafEdition, setMushafEdition } = useSettingsStore();
+    const pageCount = imageMushafPageCount(mushafEdition);
+    const [currentPage, setCurrentPage] = useState(() => {
+        const page = initialPage ?? imagePageForAyah(mushafEdition, surahId, initialAyah || 1, quranData) ?? 1;
+        return Number.isInteger(page) && page >= 1 && page <= pageCount ? page : 1;
+    });
+    // Diyanet filenames extend to 606; switching to the 604-page Medine
+    // edition must never leave an out-of-range image selected.
+    useLayoutEffect(() => {
+        setCurrentPage(page => Math.min(pageCount, Math.max(1, page)));
+    }, [pageCount]);
+    const getPageFirstAyah = (page: number) => firstAyahOnImagePage(mushafEdition, page, quranData);
     const [isLoading, setIsLoading] = useState(true);
     const [imageError, setImageError] = useState(false);
 
@@ -62,12 +75,10 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const [showMarkerFeedback, setShowMarkerFeedback] = useState(false);
 
     // Context for data
-    const { currentLanguage } = useLanguage();
     const strings = getReadingCenterStrings(currentLanguage);
     const ui = getUIStrings(currentLanguage), navigation = getDigitalReaderStrings(currentLanguage), labels = getAppUiStrings(currentLanguage);
     const reader = getReaderStrings(currentLanguage);
     const audioStrings = getMushafAudioStrings(currentLanguage);
-    const { quranData, isLoading: dataLoading, error: dataError } = useQuranData(currentLanguage);
 
     // Orientation detection
     const { isLandscape } = useOrientation();
@@ -90,12 +101,9 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     }, [currentPage]);
 
     const { currentSurahId, currentAyahNumber, isPlaying, isLoading: audioLoading } = useAudioStore();
-    const { mushafEdition, setMushafEdition } = useSettingsStore();
     const { readingMarker, setLastRead, setReadingMarker } = useReadingStore();
     const currentEdition = getMushafEdition(mushafEdition) || MUSHAF_EDITIONS[0];
-    // Local Diyanet files include front matter and use a different page index.
-    // Never infer an audio target or change a saved image-page marker from it.
-    const supportsPageAudio = currentEdition.id === 'madina';
+    const supportsPageAudio = imageMushafMappingVerified(currentEdition.id);
 
     const isLastReadPage = readingMarker?.page === currentPage &&
         readingMarker.readingMode === 'mushaf' && readingMarker.mushafEdition === mushafEdition;
@@ -116,8 +124,10 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const leftPage = isDualPageMode ? rightPage + 1 : currentPage;
 
     // Ensure valid page numbers
-    const displayRightPage = Math.max(1, Math.min(PAGE_COUNT, rightPage));
-    const displayLeftPage = Math.min(PAGE_COUNT, leftPage);
+    const displayRightPage = Math.max(1, Math.min(pageCount, rightPage));
+    const displayLeftPage = leftPage;
+    const showSpread = isDualPageMode && displayLeftPage <= pageCount && displayLeftPage !== displayRightPage;
+    const firstVisiblePage = showSpread ? displayRightPage : currentPage;
 
     // Automatic progress never moves the independent fixed marker.
     useEffect(() => {
@@ -125,9 +135,14 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
         if (pageInfo) {
             const surah = quranData.find(s => s.id === pageInfo.surah);
             if (surah) {
+                const previous = useReadingStore.getState().lastRead;
+                // A corrected lookup must not rewrite an old saved page or its
+                // metadata just by opening the app. Navigation writes a new position.
+                if (previous?.page === currentPage && previous.readingMode === 'mushaf' &&
+                    (previous.mushafEdition ?? mushafEdition) === mushafEdition) return;
                 setLastRead({
                     surahId: pageInfo.surah,
-                    ayahId: 0,
+                    ayahId: pageInfo.id,
                     ayahNumber: pageInfo.ayah,
                     surahName: surah.name_turkish,
                     page: currentPage,
@@ -138,12 +153,12 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
         }
     }, [currentPage, quranData, setLastRead, mushafEdition]);
 
-    // Use the corpus page index, not the estimated page/ayah interpolation.
-    const audioPage = quranData.find(surah => surah.id === currentSurahId)?.ayahs
-        .find(ayah => ayah.ayah_number === currentAyahNumber)?.page ?? null;
+    const audioPage = currentSurahId && currentAyahNumber
+        ? imagePageForAyah(mushafEdition, currentSurahId, currentAyahNumber, quranData) : null;
     const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying && supportsPageAudio, setCurrentPage, followAudioInitially && supportsPageAudio);
-    const pageSurah = quranData.find(surah => surah.ayahs.some(ayah => ayah.page === displayRightPage));
-    const pageFirstAyah = pageSurah?.ayahs.find(ayah => ayah.page === displayRightPage);
+    const firstVisibleAyah = getPageFirstAyah(firstVisiblePage);
+    const pageSurah = quranData.find(surah => surah.id === firstVisibleAyah?.surah);
+    const pageFirstAyah = pageSurah?.ayahs.find(ayah => ayah.ayah_number === firstVisibleAyah?.ayah);
     const chosenSurah = quranData.find(surah => surah.id === audioSurahId);
     const chosenAyah = chosenSurah?.ayahs.find(ayah => ayah.ayah_number === audioAyahNumber) ?? chosenSurah?.ayahs[0];
     const canStartAudio = !dataLoading && !dataError && (supportsPageAudio ? !!pageFirstAyah : quranData.some(surah => surah.ayahs.length > 0));
@@ -168,9 +183,9 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
             return;
         }
         if (!pageSurah || !pageFirstAyah) return;
-        const pausedPage = quranData.find(surah => surah.id === audio.currentSurahId)?.ayahs
-            .find(ayah => ayah.id === audio.currentAyahId)?.page;
-        const pausedOnVisiblePage = pausedPage === displayRightPage || (isDualPageMode && pausedPage === displayLeftPage);
+        const pausedPage = audio.currentSurahId && audio.currentAyahNumber
+            ? imagePageForAyah(mushafEdition, audio.currentSurahId, audio.currentAyahNumber, quranData) : null;
+        const pausedOnVisiblePage = pausedPage === firstVisiblePage || (showSpread && pausedPage === displayLeftPage);
         if (audio.audioElement?.src && pausedOnVisiblePage) audio.resume();
         else audio.play(pageSurah.id, pageFirstAyah.id, pageFirstAyah.ayah_number, pageSurah.name_turkish, pageSurah.verse_count);
         // Playback and automatic page following are independent controls.
@@ -276,7 +291,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         if (surah) {
                             setReadingMarker({
                                 surahId: pageInfo.surah,
-                                ayahId: 0,
+                                ayahId: pageInfo.id,
                                 ayahNumber: pageInfo.ayah,
                                 surahName: surah.name_turkish,
                                 page: currentPage,
@@ -353,7 +368,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     }, []);
 
     const goToPrevPage = () => {
-        const step = isDualPageMode ? 2 : 1;
+        const step = showSpread ? 2 : 1;
         if (currentPage > 1) {
             stopFollowing();
             setCurrentPage(Math.max(1, currentPage - step));
@@ -361,10 +376,10 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     };
 
     const goToNextPage = () => {
-        const step = isDualPageMode ? 2 : 1;
-        if (currentPage < PAGE_COUNT) {
+        const step = showSpread ? 2 : 1;
+        if (currentPage < pageCount) {
             stopFollowing();
-            setCurrentPage(Math.min(PAGE_COUNT, currentPage + step));
+            setCurrentPage(Math.min(pageCount, currentPage + step));
         }
     };
 
@@ -495,7 +510,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                                     // Save current position as last read
                                     setReadingMarker({
                                         surahId: pageInfo.surah,
-                                        ayahId: 0,
+                                        ayahId: pageInfo.id,
                                         ayahNumber: pageInfo.ayah,
                                         surahName: surah.name_turkish,
                                         page: currentPage,
@@ -521,6 +536,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                             }`}
                         title={strings.pinHere}
                         aria-label={strings.pinHere}
+                        disabled={!getPageFirstAyah(currentPage)}
                     >
                         <Flag className={`w-6 h-6 ${isLastReadPage ? 'fill-white' : ''}`} />
                     </button>
@@ -547,7 +563,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         e.stopPropagation();
                         goToNextPage();
                     }}
-                    disabled={currentPage >= PAGE_COUNT}
+                    disabled={currentPage >= pageCount}
                     className="pointer-events-auto flex items-center justify-center w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-black/40 backdrop-blur-md text-white border border-white/10 hover:bg-black/60 transition-all active:scale-95 disabled:opacity-0 shadow-lg"
                 >
                     <ChevronLeft className="w-7 h-7 lg:w-8 lg:h-8 mr-0.5" />
@@ -590,6 +606,8 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                 isOpen={isNavigatorOpen}
                 onClose={() => setIsNavigatorOpen(false)}
                 currentPage={currentPage}
+                pageCount={pageCount}
+                pageForAyah={(surah, ayah) => imagePageForAyah(mushafEdition, surah, ayah, quranData)}
                 onPageChange={(page) => {
                     stopFollowing();
                     setCurrentPage(page);
@@ -725,7 +743,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                 )}
 
                 {/* Left Side Navigation - NEXT Page (RTL: Quran reads right-to-left) */}
-                {currentPage < PAGE_COUNT && zoom === 1 && (
+                {currentPage < pageCount && zoom === 1 && (
                     <button
                         onClick={goToNextPage}
                         className="absolute left-0 top-0 bottom-0 w-12 sm:w-16 md:w-20 z-20 flex items-center justify-start group transition-all duration-300"
@@ -745,7 +763,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         {/* Page number tooltip - appears on hover */}
                         <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-black/80 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap shadow-lg">
                             <span className="font-medium">{currentPage + 1}</span>
-                            <span className="text-white/60 ml-1">/ {PAGE_COUNT}</span>
+                            <span className="text-white/60 ml-1">/ {pageCount}</span>
                         </div>
                     </button>
                 )}
@@ -771,7 +789,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         {/* Page number tooltip - appears on hover */}
                         <div className="absolute right-full mr-2 top-1/2 -translate-y-1/2 bg-black/80 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap shadow-lg">
                             <span className="font-medium">{currentPage - 1}</span>
-                            <span className="text-white/60 ml-1">/ {PAGE_COUNT}</span>
+                            <span className="text-white/60 ml-1">/ {pageCount}</span>
                         </div>
                     </button>
                 )}
@@ -799,11 +817,11 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                             {ui.retry}
                         </button>
                     </div>
-                ) : isDualPageMode ? (
+                ) : showSpread ? (
                     /* Dual Page Mode - Two pages side by side like a real book */
                     <div className="flex items-center justify-center gap-1 md:gap-2 lg:gap-4 h-full px-2">
                         {/* Left Page (higher page number in Quran) */}
-                        {displayLeftPage <= PAGE_COUNT && (
+                        {displayLeftPage <= pageCount && (
                             <div className="flex-1 h-full flex items-center justify-center max-w-[48%]">
                                 <img
                                     src={getMushafPageUrl(mushafEdition, displayLeftPage)}

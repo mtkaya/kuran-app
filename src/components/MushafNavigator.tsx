@@ -15,6 +15,8 @@ interface MushafNavigatorProps {
     currentPage: number;
     onPageChange: (page: number) => void;
     surahId?: number;
+    pageCount?: number;
+    pageForAyah?: (surahId: number, ayahNumber: number) => number | null;
 }
 
 type Tab = 'page' | 'surah' | 'juz';
@@ -24,7 +26,9 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
     onClose,
     currentPage,
     onPageChange,
-    surahId
+    surahId,
+    pageCount = PAGE_COUNT,
+    pageForAyah = getPageForAyah,
 }) => {
     const [activeTab, setActiveTab] = useState<Tab>('page');
     const [searchTerm, setSearchTerm] = useState('');
@@ -42,20 +46,14 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
 
     const handleSurahClick = (surah: Surah) => {
         onClose();
-        // Delay page change to allow drawer to close smoothly without frame drop
-        setTimeout(() => {
-            const page = getPageForAyah(surah.id, 1);
-            onPageChange(page);
-        }, 300);
+        const page = pageForAyah(surah.id, 1);
+        if (page !== null) onPageChange(page);
     };
 
     const handleJuzClick = (juz: JuzInfo) => {
         onClose();
-        // Delay page change to allow drawer to close smoothly without frame drop
-        setTimeout(() => {
-            const page = getPageForAyah(juz.startSurah, juz.startAyah);
-            onPageChange(page);
-        }, 300);
+        const page = pageForAyah(juz.startSurah, juz.startAyah);
+        if (page !== null) onPageChange(page);
     };
 
     const filteredSurahs = useMemo(() => {
@@ -131,21 +129,22 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                         <div className="flex flex-col gap-8 py-8 items-center justify-center h-full">
                             <div className="text-center space-y-2">
                                 <h3 className="text-4xl font-bold font-mono">{currentPage}</h3>
-                                <p className="text-muted-foreground">/ {PAGE_COUNT}</p>
+                                <p className="text-muted-foreground">/ {pageCount}</p>
                             </div>
 
                             <div className="w-full max-w-sm px-4">
                                 <input
                                     type="range"
+                                    aria-label={ui.page}
                                     min="1"
-                                    max={PAGE_COUNT}
+                                    max={pageCount}
                                     value={currentPage}
                                     onChange={(e) => onPageChange(Number(e.target.value))}
                                     className="w-full h-2 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary"
                                 />
                                 <div className="flex justify-between mt-2 text-xs text-muted-foreground">
                                     <span>1</span>
-                                    <span>{PAGE_COUNT}</span>
+                                    <span>{pageCount}</span>
                                 </div>
                             </div>
 
@@ -160,7 +159,7 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                                     {labels.quickJump}
                                 </div>
                                 <button
-                                    onClick={() => onPageChange(Math.min(PAGE_COUNT, currentPage + 10))}
+                                    onClick={() => onPageChange(Math.min(pageCount, currentPage + 10))}
                                     className="p-3 rounded-xl bg-secondary hover:bg-secondary/80 text-sm font-medium transition-colors active:scale-95"
                                 >
                                     +10

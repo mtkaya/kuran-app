@@ -50,6 +50,20 @@ const data = (): StorageSchema => ({
 });
 const raw = () => JSON.parse(createBackup(data(), 'tr'));
 describe('versioned personal backup', () => {
+    it('roundtrips final Diyanet image pages and fixed coordinates without changing old records', () => {
+        const original = data();
+        original.lastRead = { surahId: 114, ayahId: 6236, ayahNumber: 6, surahName: 'Final fixture', page: 606, readingMode: 'mushaf', mushafEdition: 'diyanet' };
+        original.readingMarker = { ...original.lastRead, manual: true, markerX: 25, markerY: 70 };
+        const before = JSON.stringify(original);
+        expect(parseBackup(createBackup(original, 'tr')).data).toEqual(original);
+        expect(JSON.stringify(original)).toBe(before);
+        for (const [mode, edition] of [['digital', 'diyanet'], ['normal', 'diyanet'], ['mushaf', 'madina']]) {
+            const invalid = JSON.parse(createBackup(original, 'tr'));
+            invalid.data.lastRead.readingMode = mode;
+            invalid.data.lastRead.mushafEdition = edition;
+            expect(() => parseBackup(JSON.stringify(invalid))).toThrow(BackupError);
+        }
+    });
     it('accepts old backups without the digital font field and roundtrips explicit new choices', () => {
         const legacy = raw();
         delete legacy.data.settings.digitalArabicFont;

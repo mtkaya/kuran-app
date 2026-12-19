@@ -6,6 +6,7 @@ import { MushafImageView } from '../components/MushafImageView';
 import { resolveInitialAyah } from '../utils/mushafPosition';
 import { readingTarget } from '../utils/readingTarget';
 import { getPageForAyah } from '../data/pageMapping';
+import { imagePageForAyah } from '../utils/imageMushafPages';
 import { MemorizationPanel } from '../components/MemorizationPanel';
 import { ensureTransliteration } from '../data/transliteration';
 import { useLanguage } from '../context/LanguageContext';
@@ -32,7 +33,7 @@ export default function Reader() {
     const [corpusVersion, setCorpusVersion] = useState(0);
     const [selectedAyah, setSelectedAyah] = useState<Ayah | null>(null);
     const { toast, showToast, hideToast } = useToast();
-    const { readingMode, showTransliteration } = useSettingsStore();
+    const { readingMode, showTransliteration, mushafEdition } = useSettingsStore();
 
     const { quranData, isLoading: isQuranLoading, error: quranError, retry: retryQuranLoad } = useQuranData(currentLanguage);
     const ui = useMemo(() => getUIStrings(currentLanguage), [currentLanguage]);
@@ -120,11 +121,14 @@ export default function Reader() {
         </div>;
     }
 
-    // Image Mushaf is intentionally unchanged by the digital-reader package.
+    // Existing image pages keep their filename-based identity. Digital/normal
+    // page indexes must not be reused as Diyanet image addresses.
+    const savedImagePage = entryPosition?.readingMode === 'mushaf' &&
+        (entryPosition.mushafEdition ?? mushafEdition) === mushafEdition ? entryPosition.page : undefined;
     return <div className="min-h-screen bg-background pb-0">
         <div className="h-[100dvh] w-full"><div className="h-full animate-fade-in">
             <MushafImageView key={location.key + ':' + surah.id} surahId={surah.id}
-                initialAyah={initialAyah} initialPage={entryPosition?.page ?? getPageForAyah(surah.id, initialAyah)}
+                initialAyah={initialAyah} initialPage={savedImagePage ?? imagePageForAyah(mushafEdition, surah.id, initialAyah, quranData) ?? 1}
                 followAudioInitially={!entryPosition} onOpenSettings={() => setIsSettingsOpen(true)} />
         </div></div>
         <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />

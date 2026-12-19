@@ -5,6 +5,7 @@ import { MushafImageView } from './MushafImageView';
 import { useAudioStore } from '../store/audioStore';
 import { useReadingStore } from '../store/readingStore';
 import { useSettingsStore } from '../store/settingsStore';
+import { DEFAULT_SETTINGS } from '../storage/types';
 import type { Surah } from '../types';
 
 const fixtures = vi.hoisted(() => ({ quranData: [] as Surah[], isLoading: false, error: null as string | null, isLandscape: false }));
@@ -151,14 +152,14 @@ describe('image Mushaf audio following', () => {
         expect(useAudioStore.getState().play).not.toHaveBeenCalled();
     });
 
-    it('requires explicit surah/ayah selection for Diyanet images instead of guessing from the image index', () => {
+    it('keeps explicit surah/ayah selection separate from verified Diyanet page following', () => {
         useSettingsStore.setState({ mushafEdition: 'diyanet' });
         useAudioStore.setState({ isPlaying: false, currentSurahId: null, currentAyahId: null, currentAyahNumber: null });
         render(<MemoryRouter><MushafImageView surahId={2} initialAyah={6} initialPage={4} followAudioInitially={true} /></MemoryRouter>);
-        expect(screen.getByRole('button', { name: 'Okunan ayeti takip et' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Okunan ayeti takip et' })).toBeEnabled();
         fireEvent.click(screen.getByRole('button', { name: 'Buraya sabit işaret koy' }));
         const marker = useReadingStore.getState().readingMarker;
-        fireEvent.click(screen.getByRole('button', { name: 'Ayeti Dinle' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Sure / ayet seç' }));
         expect(useAudioStore.getState().play).not.toHaveBeenCalled();
         expect(screen.getByRole('dialog', { name: 'Dinlenecek sure ve ayeti seç' })).toBeInTheDocument();
         expect(screen.getByLabelText('Sure')).toHaveValue('2');
@@ -175,7 +176,7 @@ describe('image Mushaf audio following', () => {
     it('resumes a Diyanet recitation without guessing a new ayah from the current image', () => {
         useSettingsStore.setState({ mushafEdition: 'diyanet' });
         const audio = new Audio(); audio.src = 'https://example.invalid/fixture.mp3';
-        useAudioStore.setState({ isPlaying: false, audioElement: audio });
+        useAudioStore.setState({ isPlaying: false, audioElement: audio, currentSurahId: 2, currentAyahNumber: 7, currentAyahId: 14 });
         render(<MemoryRouter><MushafImageView surahId={2} initialPage={4} /></MemoryRouter>);
         fireEvent.click(screen.getByRole('button', { name: 'Ayeti Dinle' }));
         expect(useAudioStore.getState().resume).toHaveBeenCalledOnce();
@@ -193,5 +194,77 @@ describe('image Mushaf audio following', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
         expect(useAudioStore.getState().play).not.toHaveBeenCalled();
         expect(useAudioStore.getState().resume).not.toHaveBeenCalled();
+    });
+
+    it('starts Diyanet file 4 at its verified first ayah, not corpus page 4', () => {
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: false });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={4} followAudioInitially={false} /></MemoryRouter>);
+        fireEvent.click(screen.getByRole('button', { name: 'Ayeti Dinle' }));
+        expect(useAudioStore.getState().play).toHaveBeenCalledWith(2, 13, 6, 'Fixture 2', 286);
+        expect(screen.getByRole('button', { name: 'Okunan ayeti takip et' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('follows Diyanet audio to the verified image file and suspends following after a manual jump', () => {
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: false, currentSurahId: 2, currentAyahNumber: 6, currentAyahId: 13 });
+        render(<MemoryRouter><MushafImageView surahId={1} initialPage={2} followAudioInitially={false} /></MemoryRouter>);
+        fireEvent.click(screen.getByRole('button', { name: 'Okunan ayeti takip et' }));
+        expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page-002.webp'));
+        act(() => useAudioStore.setState({ isPlaying: true }));
+        expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page-004.webp'));
+        fireEvent.click(screen.getByText('Jump to page 3'));
+        act(() => useAudioStore.setState({ isPlaying: false }));
+        act(() => useAudioStore.setState({ isPlaying: true }));
+        expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page-003.webp'));
+    });
+
+    it('turns the Diyanet image at the reviewed 2:16 → 2:17 boundary, not at a Medine page estimate', () => {
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: true, currentSurahId: 2, currentAyahNumber: 16, currentAyahId: 23 });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={4} followAudioInitially /></MemoryRouter>);
+        expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page-004.webp'));
+        act(() => useAudioStore.setState({ currentAyahNumber: 17, currentAyahId: 24 }));
+        expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page-005.webp'));
+    });
+
+    it('preserves old last-read metadata and fixed-marker bytes when reopening the same saved image', () => {
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: false });
+        const legacy = { surahId: 2, ayahId: 0, ayahNumber: 99, surahName: 'Legacy fixture', page: 4, readingMode: 'mushaf' as const, mushafEdition: 'diyanet', timestamp: 1 };
+        const marker = { ...legacy, markerX: 25, markerY: 70, manual: true };
+        useReadingStore.setState({ lastRead: legacy, readingMarker: marker });
+        localStorage.setItem('kuran-app-data', JSON.stringify({ version: 3,
+            settings: { ...DEFAULT_SETTINGS, readingMode: 'mushaf', mushafEdition: 'diyanet' },
+            notes: [{ id: 'existing-fixture', surahId: 2, ayahId: 8, ayahNumber: 1, surahName: 'Fixture', content: 'Unchanged local fixture', createdAt: 1, updatedAt: 1 }],
+            bookmarks: [{ surahId: 2, ayahId: 8, ayahNumber: 1, surahName: 'Fixture', timestamp: 1 }], lastRead: legacy, readingMarker: marker,
+        }));
+        const raw = localStorage.getItem('kuran-app-data');
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={4} followAudioInitially={false} /></MemoryRouter>);
+        expect(localStorage.getItem('kuran-app-data')).toBe(raw);
+        expect(useReadingStore.getState().lastRead).toEqual(legacy);
+        expect(useReadingStore.getState().readingMarker).toEqual(marker);
+        expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page-004.webp'));
+    });
+
+    it('does not treat the local cover as an ayah or allow a new marker on it', () => {
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: false });
+        render(<MemoryRouter><MushafImageView surahId={1} initialPage={1} followAudioInitially={false} /></MemoryRouter>);
+        expect(screen.getByRole('button', { name: 'Ayeti Dinle' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Buraya sabit işaret koy' })).toBeDisabled();
+        expect(useReadingStore.getState().lastRead).toBeNull();
+    });
+
+    it('shows the final Diyanet image only once on a landscape tablet', () => {
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: false });
+        fixtures.isLandscape = true;
+        render(<MemoryRouter><MushafImageView surahId={114} initialPage={606} followAudioInitially={false} /></MemoryRouter>);
+        expect(screen.getAllByRole('img')).toHaveLength(1);
+        expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page-606.webp'));
+        act(() => useSettingsStore.setState({ mushafEdition: 'madina' }));
+        expect(screen.getAllByRole('img')).toHaveLength(1);
+        expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page604.png'));
     });
 });

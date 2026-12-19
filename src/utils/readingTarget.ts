@@ -1,5 +1,6 @@
 import { ReadingMode, ReadingPosition } from '../storage/types';
 import { SURAH_AYAH_COUNTS } from '../data/pageMapping';
+import { readingPageLimit } from './mushafPageBounds';
 
 export function readingHref(position: ReadingPosition): string {
     const params = new URLSearchParams({ ayah: String(position.ayahNumber) });
@@ -30,7 +31,7 @@ export function readingTarget(
         ayahId: 0,
         ayahNumber: ayah,
         surahName: '',
-        ...(Number.isInteger(page) && page >= 1 && page <= 604 && { page }),
+        ...(Number.isInteger(page) && page >= 1 && page <= readingPageLimit(mode, edition ?? undefined) && { page }),
         ...(mode &&
             ['normal', 'digital', 'mushaf'].includes(mode) && {
                 readingMode: mode as ReadingMode,

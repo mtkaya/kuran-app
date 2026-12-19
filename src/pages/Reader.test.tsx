@@ -7,6 +7,7 @@ import { Surah } from '../types';
 import { useReadingStore } from '../store/readingStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { DEFAULT_SETTINGS } from '../storage/types';
+import { imagePageForAyah } from '../utils/imageMushafPages';
 
 const fixture = vi.hoisted(() => ({ quranData: [] as Surah[], isLoading: false, error: null as Error | null, retry: vi.fn() }));
 const normal = vi.hoisted(() => vi.fn());
@@ -35,6 +36,20 @@ const route = (url: string) => <MemoryRouter initialEntries={[url]}>
 </MemoryRouter>;
 
 describe('reader navigation applies resume mode before mounting a tracker', () => {
+    it.each([[1, 2], [114, 606]])('opens surah %s at its verified Diyanet image %s without using a corpus page as a filename', async (id, page) => {
+        useSettingsStore.setState({ readingMode: 'mushaf', mushafEdition: 'diyanet' });
+        render(route(`/surah/${id}`));
+        expect(await screen.findByText(`Image page ${page}`)).toBeInTheDocument();
+    });
+    it('resolves a digital resume ayah into the image edition when the user changes reading mode', async () => {
+        useSettingsStore.setState({ readingMode: 'digital', mushafEdition: 'diyanet' });
+        render(route('/surah/2'));
+        await screen.findByText('Digital page 20');
+        act(() => useSettingsStore.getState().setReadingMode('mushaf'));
+        const page = imagePageForAyah('diyanet', 2, 100, data);
+        expect(page).not.toBe(20);
+        expect(await screen.findByText(`Image page ${page}`)).toBeInTheDocument();
+    });
     it.each([['mushaf', 'Image'], ['digital', 'Digital']])('opens a fixed %s target instead of automatic progress', async (mode, label) => {
         render(route(`/surah/2?ayah=45&page=7&mode=${mode}&edition=madina`));
         expect(await screen.findByText(`${label} page 7`)).toHaveAttribute('data-follow', 'false');

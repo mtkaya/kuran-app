@@ -1,5 +1,9 @@
 # Görsel Mushaf ses kontrolü — 19 Aralık 2026
 
+> Güncel takip: [doğrulanmış Diyanet sayfa indeksi](diyanet-page-index-20261219.md)
+> ve iPad (23) paketi bu rapordaki geçici Diyanet takip kısıtının yerini alır.
+> Aşağıdaki metin (21) paketinin tarihsel kontrolüdür.
+
 Dal: `codex/intro-i18n-android-internal` (PR #29). PR #24 taslak bırakıldı;
 main'e birleştirme veya mağazaya yükleme yapılmadı.
 

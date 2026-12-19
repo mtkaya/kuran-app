@@ -3,7 +3,7 @@
 - Kaynak: güncel main `42e04537772cfa257d8e402951fa42559c681753` (PR #28 ve #29 birleştirilmiş).
 - Huawei PR #24 açık, taslak ve değişmeden korundu; saat özellikleri dahil değil.
 - Sürüm: Android **1.0.10 (10)**, iOS **1.0.10 (27)**.
-- Canlı kayıt: Google Play en yüksek kod 9; Apple en yüksek yüklenen build 19. Apple'ın eski **1.0.10 (16)** paketi Pending Developer Release durumunda, yayımlanmadı; bu paket son Mushaf düzeltmelerini içermiyor.
+- Gönderim öncesi canlı kayıt: Google Play en yüksek kod 9; Apple en yüksek yüklenen build 19. Apple'ın eski **1.0.10 (16)** paketi Pending Developer Release durumundaydı; son Mushaf düzeltmelerini içermediği için yayımlanmadı ve yeni gönderimle değiştirildi.
 
 ## Doğrulama
 
@@ -19,7 +19,10 @@
 ## Gönderim durumu
 
 - **Google Play:** Üretim 1.0.10 (10), mevcut hedef ülkeler ve %100 dağıtım korunarak gönderildi. Dokuz dilde mevcut sürüm notları kullanıldı. Arayüz “1 değişiklik incelemeye gönderildi” onayını verdi; durum “İncelenmekte olan değişiklikler”, otomatik hızlı kontroller sürüyor. Onay veya yayınlandığı iddia edilmez. R8 kapalı olduğundan eksik deobfuscation dosyası uyarısı engelleyici değil; telefon/tablet cihaz desteğinde kayıp yok.
-- **App Store:** Yeni imzalı paket yerelde hazır. Kullanıcının Xcode girişini bildirmesinden sonra yükleme yeniden denendi; `Failed to Use Accounts` hatası sürdü. Hesap yenileme izniyle deneme de aynı hatayı verdi. Xcode → Apple Accounts penceresinde hâlâ “Sign in to your Apple Account.” ve Continue/Cancel düğmeleri olan giriş formu görüldü; parola veya doğrulama kodu okunmadı. Tarayıcı girişi açık. Yeni build seçimini açmak için eski onaylı build 16'nın yayın bekleyişi iptal edildi; sürüm durumu **Developer Rejected** (geliştiricinin iptali, Apple reddi değil), canlı 1.0.9 değişmedi. Yeni build henüz yüklenmedi/seçilmedi/gönderilmedi.
-- Var olan dokuz dil / 72 Apple mağaza görseli önceki gönderimden korunuyor; bu tur yeni görsel yüklenmedi. Tüm içerik haklarına ilişkin bağımsız doğrulama yapılmış sayılmaz; önceki sahip beyanı değiştirilmedi.
+- **App Store:** Xcode hesabı ve ekip girişi tamamlandıktan sonra yükleme başarılı oldu (`Upload succeeded`, `EXPORT SUCCEEDED`). TestFlight Build Uploads'ta **1.0.10 (27): Complete** doğrulandı. Sürüme build **27** seçilip kaydedildi ve incelemeye gönderildi. Arayüz **1 Item Submitted**, gönderim ayrıntıları **1.0.10 (27) / Waiting for Review** gösteriyor. Gönderim ID: `6287b403-f815-4c2a-a88c-061e75919792`. Henüz onay/yayın yok; önceki manuel yayın tercihi ve mevcut puanlar korunuyor. Eski build 16'nın yalnız sürüm ilişkisi değiştirildi; önceki yükleme silinmedi.
+- Dokuz dilin açıklama, sürüm notları ve anahtar kelimeleri yerel onaylı içerikle birebir eşleşiyor. Son kontrolde Türkçe iPad bölümünün boş olduğu görüldü; manifest SHA256 değerleri doğrulanan dört mevcut görsel yüklenip kaydedildi. Böylece her dilde dört iPhone ve dört iPad görseli, toplam **72** görsel doğrulandı. Tüm içerik haklarına ilişkin bağımsız doğrulama yapılmış sayılmaz; önceki sahip beyanı değiştirilmedi.
+- Bu gönderim turunda **676 test** yeniden başarılı oldu; üretim IPA'sındaki 775 web dosyası dist ile yeniden eşleştirildi. Yeni fiziksel cihaz kurulumu yapılmadı.
+
+Makine okunur gönderim kaydı: [appstore-submission-20261219.json](appstore-submission-20261219.json).
 
 Hiçbir anahtar, profil, eski paket, kullanıcı kaydı veya metin silinmedi. İmzalama bilgileri depoya eklenmedi.

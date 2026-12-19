@@ -24,7 +24,7 @@ describe('image Mushaf audio following', () => {
     it('keeps a requested marker page even if audio is already playing elsewhere', () => {
         render(<MemoryRouter><MushafImageView surahId={2} initialPage={7} followAudioInitially={false} /></MemoryRouter>);
         expect(screen.getByRole('img')).toHaveAttribute('alt', expect.stringContaining('sayfa 7'));
-        expect(screen.getByRole('button', { name: 'Sesi takip et' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'Okunan ayeti takip et' })).toHaveAttribute('aria-pressed', 'false');
     });
 
     it('places a fixed marker immediately and keeps it while automatic page tracking advances', () => {
@@ -52,7 +52,7 @@ describe('image Mushaf audio following', () => {
         // The navigator hides the controls, just as in the application. A tap
         // on the image brings the follow control back.
         fireEvent.click(screen.getByRole('img'));
-        fireEvent.click(screen.getByRole('button', { name: 'Sesi takip et' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Okunan ayeti takip et' }));
         expect(screen.getByRole('img')).toHaveAttribute('alt', expect.stringContaining('sayfa 1'));
     });
 });

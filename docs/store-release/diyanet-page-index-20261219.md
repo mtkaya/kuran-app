@@ -1,5 +1,9 @@
 # Diyanet görsel Mushaf: doğrulanmış sayfa–ayet indeksi
 
+> Son cihaz kontrolü: (23) açıldı ve açılış sonrası kayıtlar korundu;
+> Dinle sırasında iki sayfalı görünürlük hatası bulundu. Düzeltme ve (24)
+> paketinin bağlantı durumu için [son rapor](ipad-spread-visibility-20261219.md).
+
 19 Aralık 2026 · PR #29 takip paketi · PR #24 taslak ve değişmeden kaldı.
 Main'e birleştirme ve mağazaya yükleme yapılmadı.
 

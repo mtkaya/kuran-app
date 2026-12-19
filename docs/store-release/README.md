@@ -1,5 +1,7 @@
 # Telefon ve tablet yayın hazırlığı — 16 Aralık 2026
 
+> **iPad Dinle sonrası kararma / (24):** [Düzeltme, kayıt kontrolü ve cihaz bağlantı durumu](ipad-spread-visibility-20261219.md).
+
 > **Diyanet Mushaf takibi / iPad (23):** [Doğrulanmış sayfa–ayet indeksi ve test raporu](diyanet-page-index-20261219.md).
 
 > **19 Aralık güncellemesi:** Intro/arayüz dilleri ve yeni anahtarla imzalı

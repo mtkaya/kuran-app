@@ -6,6 +6,7 @@ import { useAudioStore } from '../store/audioStore';
 import { useReadingStore } from '../store/readingStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { DEFAULT_SETTINGS } from '../storage/types';
+import { getUIStrings } from '../i18n/strings';
 import type { Surah } from '../types';
 
 const fixtures = vi.hoisted(() => ({ quranData: [] as Surah[], isLoading: false, error: null as string | null, isLandscape: false }));
@@ -226,6 +227,72 @@ describe('image Mushaf audio following', () => {
         expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page-004.webp'));
         act(() => useAudioStore.setState({ currentAyahNumber: 17, currentAyahId: 24 }));
         expect(screen.getByRole('img')).toHaveAttribute('src', expect.stringContaining('page-005.webp'));
+    });
+
+    it('keeps loaded spread images visible when Listen starts on the right-hand page of the same spread', () => {
+        fixtures.isLandscape = true;
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: false, currentSurahId: 2, currentAyahNumber: 6, currentAyahId: 13 });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={5} followAudioInitially /></MemoryRouter>);
+        for (const image of screen.getAllByRole('img')) fireEvent.load(image);
+        expect(screen.getAllByRole('img')).toHaveLength(2);
+        for (const image of screen.getAllByRole('img')) expect(image).toHaveStyle({ opacity: '1' });
+        fireEvent.click(screen.getByRole('button', { name: 'Ayeti Dinle' }));
+        act(() => useAudioStore.setState({ isPlaying: true }));
+        expect(useAudioStore.getState().play).toHaveBeenCalledWith(2, 13, 6, 'Fixture 2', 286);
+        for (const image of screen.getAllByRole('img')) expect(image).toHaveStyle({ opacity: '1' });
+    });
+
+    it('keeps both loaded images visible when audio advances within the same two-page spread', () => {
+        fixtures.isLandscape = true;
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: true, currentSurahId: 2, currentAyahNumber: 16, currentAyahId: 23 });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={4} followAudioInitially /></MemoryRouter>);
+        for (const image of screen.getAllByRole('img')) fireEvent.load(image);
+        act(() => useAudioStore.setState({ currentAyahNumber: 17, currentAyahId: 24 }));
+        expect(screen.getAllByRole('img')).toHaveLength(2);
+        for (const image of screen.getAllByRole('img')) expect(image).toHaveStyle({ opacity: '1' });
+    });
+
+    it('shows each spread image as it loads rather than hiding a ready page behind the other page', () => {
+        fixtures.isLandscape = true;
+        useAudioStore.setState({ isPlaying: false });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={3} followAudioInitially={false} /></MemoryRouter>);
+        const [left, right] = screen.getAllByRole('img');
+        fireEvent.load(left);
+        expect(left).toHaveStyle({ opacity: '1' });
+        expect(right).toHaveStyle({ opacity: '0' });
+        fireEvent.load(right);
+        expect(right).toHaveStyle({ opacity: '1' });
+    });
+
+    it('remounts an errored image on retry and ignores old request events', () => {
+        fixtures.isLandscape = true;
+        useAudioStore.setState({ isPlaying: false });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={3} followAudioInitially={false} /></MemoryRouter>);
+        const [oldLeft, oldRight] = screen.getAllByRole('img');
+        fireEvent.load(oldLeft);
+        fireEvent.error(oldRight);
+        expect(screen.getByText(getUIStrings('tr').pageLoadError)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: getUIStrings('tr').retry }));
+        const images = screen.getAllByRole('img');
+        expect(images[0]).not.toBe(oldLeft);
+        expect(images[1]).not.toBe(oldRight);
+        fireEvent.load(oldRight);
+        for (const image of images) expect(image).toHaveStyle({ opacity: '0' });
+        for (const image of images) fireEvent.load(image);
+        for (const image of images) expect(image).toHaveStyle({ opacity: '1' });
+    });
+
+    it('keeps the cached single page visible when rotating into a two-page spread', () => {
+        useAudioStore.setState({ isPlaying: false });
+        const view = render(<MemoryRouter><MushafImageView surahId={2} initialPage={3} followAudioInitially={false} /></MemoryRouter>);
+        fireEvent.load(screen.getByRole('img'));
+        fixtures.isLandscape = true;
+        view.rerender(<MemoryRouter><MushafImageView surahId={2} initialPage={3} followAudioInitially={false} /></MemoryRouter>);
+        expect(screen.getAllByRole('img')).toHaveLength(2);
+        const cached = screen.getAllByRole('img').find(image => image.getAttribute('src')?.endsWith('page003.png'))!;
+        expect(cached).toHaveStyle({ opacity: '1' });
     });
 
     it('preserves old last-read metadata and fixed-marker bytes when reopening the same saved image', () => {

@@ -52,8 +52,8 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
         setCurrentPage(page => Math.min(pageCount, Math.max(1, page)));
     }, [pageCount]);
     const getPageFirstAyah = (page: number) => firstAyahOnImagePage(mushafEdition, page, quranData);
-    const [isLoading, setIsLoading] = useState(true);
-    const [imageError, setImageError] = useState(false);
+    const [imageStates, setImageStates] = useState<Record<string, 'loaded' | 'error'>>({});
+    const [imageAttempt, setImageAttempt] = useState(0);
 
     // Zoom and pan state
     const [zoom, setZoom] = useState(1);
@@ -85,7 +85,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const navigate = useNavigate();
 
     const containerRef = useRef<HTMLDivElement>(null);
-    const imageRef = useRef<HTMLImageElement>(null);
+    const imageRef = useRef<HTMLImageElement | null>(null);
     const lastTouchDistance = useRef<number>(0);
     const longPressTimer = useRef<NodeJS.Timeout | null>(null);
     const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -128,6 +128,13 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const displayLeftPage = leftPage;
     const showSpread = isDualPageMode && displayLeftPage <= pageCount && displayLeftPage !== displayRightPage;
     const firstVisiblePage = showSpread ? displayRightPage : currentPage;
+    const singleImageUrl = getMushafPageUrl(mushafEdition, currentPage);
+    const rightImageUrl = getMushafPageUrl(mushafEdition, displayRightPage);
+    const leftImageUrl = getMushafPageUrl(mushafEdition, displayLeftPage);
+    const imageRequestKey = (url: string) => `${imageAttempt}:${url}`;
+    const visibleImageUrls = showSpread ? [leftImageUrl, rightImageUrl] : [singleImageUrl];
+    const imageError = visibleImageUrls.some(url => imageStates[imageRequestKey(url)] === 'error');
+    const isLoading = !imageError && visibleImageUrls.some(url => imageStates[imageRequestKey(url)] !== 'loaded');
 
     // Automatic progress never moves the independent fixed marker.
     useEffect(() => {
@@ -191,10 +198,10 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
         // Playback and automatic page following are independent controls.
     };
 
-    // Reset loading state and zoom when page changes
+    // An audio cursor can move between the two already-rendered pages of a
+    // spread. Reset zoom, but never hide those images waiting for another load
+    // event: their URLs did not change and that event will not fire again.
     useEffect(() => {
-        setIsLoading(true);
-        setImageError(false);
         resetZoom();
     }, [currentPage]);
 
@@ -383,13 +390,27 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
         }
     };
 
-    const handleImageLoad = () => {
-        setIsLoading(false);
+    const handleImageLoad = (url: string) => {
+        const key = imageRequestKey(url);
+        setImageStates(previous => previous[key] === 'loaded' ? previous : { ...previous, [key]: 'loaded' });
     };
 
-    const handleImageError = () => {
-        setIsLoading(false);
-        setImageError(true);
+    const handleImageError = (url: string) => {
+        const key = imageRequestKey(url);
+        setImageStates(previous => previous[key] === 'error' ? previous : { ...previous, [key]: 'error' });
+    };
+
+    const observeImage = (image: HTMLImageElement | null, url: string, primary = false) => {
+        if (primary) imageRef.current = image;
+        // A remounted, decoded cache hit is ready even before its load callback.
+        if (image?.complete && image.naturalWidth > 0 && imageStates[imageRequestKey(url)] !== 'loaded') {
+            handleImageLoad(url);
+        }
+    };
+
+    const retryImages = () => {
+        setImageStates({});
+        setImageAttempt(attempt => attempt + 1);
     };
 
     const handleZoomIn = (e: React.MouseEvent) => {
@@ -630,8 +651,6 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                                 onClick={() => {
                                     setMushafEdition(edition.id);
                                     setShowEditionSelector(false);
-                                    setIsLoading(true);
-                                    setImageError(false);
                                 }}
                                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-left ${mushafEdition === edition.id
                                     ? 'bg-primary/10 border border-primary/30'
@@ -808,10 +827,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         <p className="mb-2">{ui.pageLoadError}</p>
                         <p className="text-xs mb-3">{currentEdition.name}</p>
                         <button
-                            onClick={() => {
-                                setImageError(false);
-                                setIsLoading(true);
-                            }}
+                            onClick={retryImages}
                             className="text-primary hover:underline text-sm"
                         >
                             {ui.retry}
@@ -824,14 +840,16 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         {displayLeftPage <= pageCount && (
                             <div className="flex-1 h-full flex items-center justify-center max-w-[48%]">
                                 <img
-                                    src={getMushafPageUrl(mushafEdition, displayLeftPage)}
+                                    key={imageRequestKey(leftImageUrl)}
+                                    ref={image => observeImage(image, leftImageUrl)}
+                                    src={leftImageUrl}
                                     alt={`Kur'an sayfa ${displayLeftPage} - ${currentEdition.name}`}
-                                    onLoad={() => { }} // Loading tracked globally
-                                    onError={handleImageError}
+                                    onLoad={() => handleImageLoad(leftImageUrl)}
+                                    onError={() => handleImageError(leftImageUrl)}
                                     draggable={false}
                                     className="max-w-full max-h-full object-contain select-none shadow-lg rounded-sm"
                                     style={{
-                                        opacity: isLoading ? 0 : 1,
+                                        opacity: imageStates[imageRequestKey(leftImageUrl)] === 'loaded' ? 1 : 0,
                                         transition: 'opacity 0.3s ease'
                                     }}
                                 />
@@ -842,15 +860,16 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         {/* Right Page (lower page number in Quran) */}
                         <div className="flex-1 h-full flex items-center justify-center max-w-[48%]">
                             <img
-                                ref={imageRef}
-                                src={getMushafPageUrl(mushafEdition, displayRightPage)}
+                                key={imageRequestKey(rightImageUrl)}
+                                ref={image => observeImage(image, rightImageUrl, true)}
+                                src={rightImageUrl}
                                 alt={`Kur'an sayfa ${displayRightPage} - ${currentEdition.name}`}
-                                onLoad={handleImageLoad}
-                                onError={handleImageError}
+                                onLoad={() => handleImageLoad(rightImageUrl)}
+                                onError={() => handleImageError(rightImageUrl)}
                                 draggable={false}
                                 className="max-w-full max-h-full object-contain select-none shadow-lg rounded-sm"
                                 style={{
-                                    opacity: isLoading ? 0 : 1,
+                                    opacity: imageStates[imageRequestKey(rightImageUrl)] === 'loaded' ? 1 : 0,
                                     transition: 'opacity 0.3s ease'
                                 }}
                             />
@@ -859,15 +878,16 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                 ) : (
                     /* Single Page Mode */
                     <img
-                        ref={imageRef}
-                        src={getMushafPageUrl(mushafEdition, currentPage)}
+                        key={imageRequestKey(singleImageUrl)}
+                        ref={image => observeImage(image, singleImageUrl, true)}
+                        src={singleImageUrl}
                         alt={`Kur'an sayfa ${currentPage} - ${currentEdition.name}`}
-                        onLoad={handleImageLoad}
-                        onError={handleImageError}
+                        onLoad={() => handleImageLoad(singleImageUrl)}
+                        onError={() => handleImageError(singleImageUrl)}
                         draggable={false}
                         className="max-w-full max-h-full object-contain select-none"
                         style={{
-                            opacity: isLoading ? 0 : 1,
+                            opacity: imageStates[imageRequestKey(singleImageUrl)] === 'loaded' ? 1 : 0,
                             transition: isDragging ? 'none' : 'transform 0.2s ease, opacity 0.3s ease',
                             transform: `scale(${zoom}) translate(${position.x / zoom}px, ${position.y / zoom}px)`,
                             transformOrigin: 'center center'

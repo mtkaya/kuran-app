@@ -67,5 +67,45 @@ ses/okuma denemeleri sırasında otomatik konum değişmiş. Otomatik konum sabi
 işaretten ayrıdır; geri alma veya eski konumu zorla yazma yapılmadı.
 
 Eski kayıt kopyaları ve başarısız aktarım klasörleri korunuyor; uygulama
-kaldırılmadı. Fiziksel iPad ekranında (24) ile Dinle/takip görünürlüğü için
-kullanıcı teyidi bekleniyor; tarayıcı sonuçları cihaz teyidi yerine sunulmaz.
+kaldırılmadı.
+
+## Fiziksel takip testi ve (25) tanılama iyileştirmesi
+
+Kullanıcı (24) ile iki sayfanın görünür kaldığını doğruladı: kararma düzeltmesi
+cihazda teyit edildi. Ancak ardından Bakara 24 → 25 denemesinde ses ilerlediği
+halde sayfaların değişmediğini bildirdi. **Fiziksel otomatik takip testi başarısız
+kabul edilir; çözülmüş veya yayın için doğrulanmış sayılmaz.**
+
+Ayırt edici sınır hem Chromium hem WebKit dokunmatik tablet tarayıcısında canlı
+CDN kaydıyla yeniden denendi:
+ses 2:25'e geçerken açık görseller 4–5'ten 6–7'ye geçti; iki görselin çözümlenmesi
+ve görünürlüğü doğrulandı. Sesin sonuna programatik sarma kullanıldı; birim
+testindeki doğrudan durum ataması veya fiziksel iPad sonucu yerine sunulmaz.
+
+Kod incelemesinde bağımsız bir kullanılabilirlik açığı doğrulandı: takip düğmesi
+açık ve kapalı durumda aynı metni gösteriyor, durum yalnız renk/`aria-pressed`
+ile anlaşılıyordu. Manuel sayfa değişimi veya kayıtlı konuma girişte takip kapalı
+olabilir; bunun kullanıcıdaki başarısızlığın kökü olduğu **doğrulanmadı**.
+
+(25) bu belirsizliği görünür kılar; takip algoritması veya başlangıç tercihi
+sessizce değiştirilmedi:
+
+- Takip düğmesinde 9 dilde açık/kapalı metni; erişilebilir adı ve basılı durumu korunur.
+- Mushaf'ta gerçek ses durumundan sure/ayet numarası gösterilir. Oynatma veya
+  sayfa çevirme yapmaz; yeni kalıcı kayıt, telemetri veya özel günlük eklemez.
+- Her iki tarayıcı motorunda yeni durum etiketleri, 2:24 → 2:25 gerçek ses geçişi,
+  yeni iki görselin görünürlüğü ve dik/yatay dönüş kontrolü geçti. Mac WebKit
+  otomasyonu fiziksel iPad/WKWebView testi yerine sunulmaz.
+- 2:24 → 2:25 yatay kitap sınırı; takip kapalıyken sayfanın sabit kalması ve
+  açıkça yeniden etkinleştirilince mevcut ses sayfasına yetişmesi test edildi.
+- **55 dosya / 662 test**, TypeScript, web ve iOS geliştirme derlemesi başarılı.
+  28 korunan veri dosyası/özgün font main ile, 616 görsel de kayıtlı özetle aynı.
+- (25) aynı test uygulamasına kuruldu ve başlatıldı. Cihazdan 1.0.10 (25) okundu;
+  imza ve 775 native web dosyasının dist ile eşliği doğrulandı.
+- Kurulum ve açılış sonrası iki yerel kayıt, (25) kurulumu öncesiyle bayt düzeyinde
+  aynı. (24) öncesine göre notlar/yer imleri/sabit işaret/ayarlar/dil aynı; yalnız
+  kullanıcının okuma denemeleri sırasında otomatik konum değişmiş.
+
+Sonraki fiziksel kontrol: ekranda **Takip açık** ve ses konumunda **Bakara · Ayet 25**
+görünürken sayfalar değişmiyorsa bu iki durumun aynı ekran görüntüsüyle ayrıştırılması.
+Fiziksel takip sorunu açık; PR #29 taslak, PR #24 taslak ve değişmeden kalır.

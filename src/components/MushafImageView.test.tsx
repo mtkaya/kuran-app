@@ -254,6 +254,38 @@ describe('image Mushaf audio following', () => {
         for (const image of screen.getAllByRole('img')) expect(image).toHaveStyle({ opacity: '1' });
     });
 
+    it('shows follow state explicitly and turns the landscape spread at 2:24 → 2:25', () => {
+        fixtures.isLandscape = true;
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: true, currentSurahId: 2, currentAyahNumber: 24, currentAyahId: 31 });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={5} followAudioInitially /></MemoryRouter>);
+        expect(screen.getByText('Takip açık')).toBeVisible();
+        expect(screen.getByRole('status')).toHaveTextContent('Fixture 2 · Ayet 24');
+        const sources = () => screen.getAllByRole('img').map(image => image.getAttribute('src'));
+        expect(sources()).toEqual([expect.stringContaining('page-005.webp'), expect.stringContaining('page-004.webp')]);
+        act(() => useAudioStore.setState({ currentAyahNumber: 25, currentAyahId: 32 }));
+        expect(sources()).toEqual([expect.stringContaining('page-007.webp'), expect.stringContaining('page-006.webp')]);
+        for (const image of screen.getAllByRole('img')) fireEvent.load(image);
+        for (const image of screen.getAllByRole('img')) expect(image).toHaveStyle({ opacity: '1' });
+        expect(screen.getByRole('status')).toHaveTextContent('Fixture 2 · Ayet 25');
+    });
+
+    it('reports audio movement while follow is off and catches up only on explicit request', () => {
+        fixtures.isLandscape = true;
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: true, currentSurahId: 2, currentAyahNumber: 24, currentAyahId: 31 });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={5} followAudioInitially={false} /></MemoryRouter>);
+        expect(screen.getByText('Takip kapalı')).toBeVisible();
+        act(() => useAudioStore.setState({ currentAyahNumber: 25, currentAyahId: 32 }));
+        expect(screen.getByRole('status')).toHaveTextContent('Fixture 2 · Ayet 25');
+        expect(screen.getAllByRole('img')[0]).toHaveAttribute('src', expect.stringContaining('page-005.webp'));
+        fireEvent.click(screen.getByRole('button', { name: 'Okunan ayeti takip et' }));
+        expect(screen.getByText('Takip açık')).toBeVisible();
+        expect(screen.getAllByRole('img')[0]).toHaveAttribute('src', expect.stringContaining('page-007.webp'));
+        expect(useAudioStore.getState().play).not.toHaveBeenCalled();
+        expect(useAudioStore.getState().pause).not.toHaveBeenCalled();
+    });
+
     it('shows each spread image as it loads rather than hiding a ready page behind the other page', () => {
         fixtures.isLandscape = true;
         useAudioStore.setState({ isPlaying: false });

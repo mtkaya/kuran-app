@@ -21,6 +21,7 @@ import { getDigitalReaderStrings } from '../i18n/digitalReader';
 import { getAppUiStrings } from '../i18n/appUi';
 import { getReaderStrings } from '../i18n/readerStrings';
 import { getMushafAudioStrings } from '../i18n/mushafAudio';
+import { getAudioFollowStrings } from '../i18n/audioFollow';
 import { ReaderDialog } from './ReaderDialog';
 import '../styles/reader.css';
 
@@ -79,6 +80,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const ui = getUIStrings(currentLanguage), navigation = getDigitalReaderStrings(currentLanguage), labels = getAppUiStrings(currentLanguage);
     const reader = getReaderStrings(currentLanguage);
     const audioStrings = getMushafAudioStrings(currentLanguage);
+    const followStrings = getAudioFollowStrings(currentLanguage);
 
     // Orientation detection
     const { isLandscape } = useOrientation();
@@ -162,6 +164,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
 
     const audioPage = currentSurahId && currentAyahNumber
         ? imagePageForAyah(mushafEdition, currentSurahId, currentAyahNumber, quranData) : null;
+    const playingSurah = quranData.find(surah => surah.id === currentSurahId);
     const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying && supportsPageAudio, setCurrentPage, followAudioInitially && supportsPageAudio);
     const firstVisibleAyah = getPageFirstAyah(firstVisiblePage);
     const pageSurah = quranData.find(surah => surah.id === firstVisibleAyah?.surah);
@@ -449,6 +452,13 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                     {isPlaying ? ui.pause : audioLoading ? ui.loading : reader.listen}
                 </button>
                 <AudioFollowButton isFollowing={supportsPageAudio && isFollowing} disabled={!supportsPageAudio} onToggle={() => setIsFollowing(value => !value)} />
+                {playingSurah && currentAyahNumber !== null && (
+                    <p role="status" aria-live="polite" aria-atomic="true"
+                        className="rounded-xl border border-border bg-card/95 px-3 py-2 text-sm text-foreground shadow-sm">
+                        <span className="block text-xs text-muted-foreground">{followStrings.position}</span>
+                        <bdi>{playingSurah.name_turkish} · {audioStrings.ayah} {currentAyahNumber}</bdi>
+                    </p>
+                )}
                 <button type="button" onClick={openAudioChooser} disabled={dataLoading || !!dataError || !quranData.length}
                     className="min-h-11 rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm disabled:opacity-50">
                     {audioStrings.choose}

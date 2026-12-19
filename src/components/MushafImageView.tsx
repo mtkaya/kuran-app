@@ -16,6 +16,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { useAudioFollow } from '../hooks/useAudioFollow';
 import { AudioFollowButton } from './AudioFollowButton';
+import { getUIStrings } from '../i18n/strings';
+import { getDigitalReaderStrings } from '../i18n/digitalReader';
+import { getAppUiStrings } from '../i18n/appUi';
 
 interface MushafImageViewProps {
     surahId: number;
@@ -53,6 +56,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     // Context for data
     const { currentLanguage } = useLanguage();
     const strings = getReadingCenterStrings(currentLanguage);
+    const ui = getUIStrings(currentLanguage), navigation = getDigitalReaderStrings(currentLanguage), labels = getAppUiStrings(currentLanguage);
     const { quranData } = useQuranData(currentLanguage);
 
     // Orientation detection
@@ -377,15 +381,15 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                     <span className="text-[10px] text-white/70 font-medium tracking-wide uppercase">
                         {(() => {
                             const pageInfo = getPageFirstAyah(currentPage);
-                            if (!pageInfo) return 'Cüz 1';
+                            if (!pageInfo) return `${labels.juz} 1`;
                             const juz = getJuzForAyah(pageInfo.surah, pageInfo.ayah);
-                            return `${juz}. Cüz • Sayfa ${currentPage}`;
+                            return `${labels.juz} ${juz} • ${ui.page} ${currentPage}`;
                         })()}
                     </span>
                     <span className="font-semibold text-sm">
                         {(() => {
                             const pageInfo = getPageFirstAyah(currentPage);
-                            if (!pageInfo) return 'Kuran-ı Kerim';
+                            if (!pageInfo) return ui.appTitle;
                             const surah = quranData.find(s => s.id === pageInfo.surah);
                             return surah ? surah.name_turkish : '...';
                         })()}
@@ -514,7 +518,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                 showEditionSelector && (
                     <div className="absolute top-14 left-1/2 -translate-x-1/2 z-50 bg-card border border-border rounded-xl shadow-xl p-2 min-w-[280px] max-h-[60vh] overflow-y-auto">
                         <div className="text-xs font-semibold text-muted-foreground px-2 py-1 mb-1">
-                            Mushaf Seçin
+                            {labels.selectMushaf}
                         </div>
                         {MUSHAF_EDITIONS.map((edition) => (
                             <button
@@ -639,7 +643,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                     <button
                         onClick={goToNextPage}
                         className="absolute left-0 top-0 bottom-0 w-12 sm:w-16 md:w-20 z-20 flex items-center justify-start group transition-all duration-300"
-                        aria-label="Sonraki sayfa"
+                        aria-label={navigation.nextPage}
                     >
                         {/* Full height gradient background */}
                         <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-black/20 to-transparent opacity-30 group-hover:opacity-80 group-active:opacity-100 transition-opacity duration-300" />
@@ -665,7 +669,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                     <button
                         onClick={goToPrevPage}
                         className="absolute right-0 top-0 bottom-0 w-12 sm:w-16 md:w-20 z-20 flex items-center justify-end group transition-all duration-300"
-                        aria-label="Önceki sayfa"
+                        aria-label={navigation.previousPage}
                     >
                         {/* Full height gradient background */}
                         <div className="absolute inset-0 bg-gradient-to-l from-black/40 via-black/20 to-transparent opacity-30 group-hover:opacity-80 group-active:opacity-100 transition-opacity duration-300" />
@@ -697,7 +701,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
 
                 {imageError ? (
                     <div className="text-center text-muted-foreground p-8">
-                        <p className="mb-2">Sayfa yüklenemedi</p>
+                        <p className="mb-2">{ui.pageLoadError}</p>
                         <p className="text-xs mb-3">{currentEdition.name}</p>
                         <button
                             onClick={() => {
@@ -706,7 +710,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                             }}
                             className="text-primary hover:underline text-sm"
                         >
-                            Tekrar dene
+                            {ui.retry}
                         </button>
                     </div>
                 ) : isDualPageMode ? (

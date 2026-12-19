@@ -8,11 +8,15 @@ import { useLanguage } from '../context/LanguageContext';
 import { useQuranData } from '../hooks/useQuranData';
 import { REVELATION_ORDER, MEKKI_COUNT, MEDENI_COUNT } from '../data/revelationOrder';
 import { useMemo, useState } from 'react';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
+import { getUIStrings } from '../i18n/strings';
+import { getAppUiStrings } from '../i18n/appUi';
 
 type FilterType = 'all' | 'mekki' | 'medeni';
 
 export default function RevelationOrder() {
     const { currentLanguage } = useLanguage();
+    const labels = getAppUiStrings(currentLanguage), reading = getReadingCenterStrings(currentLanguage), ui = getUIStrings(currentLanguage);
     const { quranData } = useQuranData(currentLanguage);
     const [filter, setFilter] = useState<FilterType>('all');
 
@@ -32,7 +36,7 @@ export default function RevelationOrder() {
     }, [quranData, filter]);
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-background" dir={currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr'}>
             {/* Header */}
             <header
                 className="gradient-header text-white px-safe"
@@ -42,13 +46,14 @@ export default function RevelationOrder() {
                     <div className="flex items-center gap-3 mb-4">
                         <Link
                             to="/"
+                            aria-label={labels.back}
                             className="p-2 -ml-2 hover:bg-white/10 rounded-full transition-colors"
                         >
                             <ArrowLeft className="w-5 h-5" />
                         </Link>
                         <div className="flex-1">
-                            <h1 className="text-lg font-bold">İniş Sırasına Göre</h1>
-                            <p className="text-white/60 text-xs">Nüzul Tertibi</p>
+                            <h1 className="text-lg font-bold">{reading.revelation}</h1>
+                            <p className="text-white/60 text-xs">{reading.revelation}</p>
                         </div>
                         <BookOpen className="w-6 h-6 opacity-60" />
                     </div>
@@ -57,11 +62,11 @@ export default function RevelationOrder() {
                     <div className="flex gap-4 text-sm">
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
-                            <span className="text-white/80">Mekki: {MEKKI_COUNT}</span>
+                            <span className="text-white/80">{labels.mekki}: {MEKKI_COUNT}</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-blue-400"></div>
-                            <span className="text-white/80">Medeni: {MEDENI_COUNT}</span>
+                            <span className="text-white/80">{labels.medeni}: {MEDENI_COUNT}</span>
                         </div>
                     </div>
                 </div>
@@ -78,7 +83,7 @@ export default function RevelationOrder() {
                                     : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
                                 }`}
                         >
-                            Tümü (114)
+                            {ui.all} (114)
                         </button>
                         <button
                             onClick={() => setFilter('mekki')}
@@ -87,7 +92,7 @@ export default function RevelationOrder() {
                                     : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
                                 }`}
                         >
-                            Mekki ({MEKKI_COUNT})
+                            {labels.mekki} ({MEKKI_COUNT})
                         </button>
                         <button
                             onClick={() => setFilter('medeni')}
@@ -96,7 +101,7 @@ export default function RevelationOrder() {
                                     : 'bg-secondary text-muted-foreground hover:bg-secondary/80'
                                 }`}
                         >
-                            Medeni ({MEDENI_COUNT})
+                            {labels.medeni} ({MEDENI_COUNT})
                         </button>
                     </div>
                 </div>
@@ -132,13 +137,13 @@ export default function RevelationOrder() {
                                             ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                                             : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
                                         }`}>
-                                        {surah.period === 'mekki' ? 'Mekki' : 'Medeni'}
+                                        {surah.period === 'mekki' ? labels.mekki : labels.medeni}
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <span>Mushaf: {surah.surahId}. sure</span>
+                                    <span>{reading.mushaf}: {labels.surah} {surah.surahId}</span>
                                     <span>•</span>
-                                    <span>{surah.verse_count} ayet</span>
+                                    <span>{surah.verse_count} {ui.verses}</span>
                                 </div>
                             </div>
 
@@ -152,11 +157,9 @@ export default function RevelationOrder() {
 
                 {/* Info Card */}
                 <div className="mt-6 p-4 bg-secondary/30 rounded-xl border border-border">
-                    <h3 className="font-semibold text-foreground mb-2">📖 Nüzul Tertibi Nedir?</h3>
+                    <h3 className="font-semibold text-foreground mb-2">📖 {labels.revelationAboutTitle}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                        Nüzul tertibi, Kur'an-ı Kerim surelerinin Hz. Muhammed'e (s.a.v.) iniş sırasına göre
-                        dizilişidir. İlk inen sure Alak suresidir. Mekki sureler Hicret'ten önce,
-                        Medeni sureler ise Hicret'ten sonra inmiştir.
+                        {labels.revelationAbout}
                     </p>
                 </div>
             </main>

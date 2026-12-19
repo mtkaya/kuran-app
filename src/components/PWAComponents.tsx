@@ -1,12 +1,17 @@
 import React from 'react';
 import { usePWA } from '../hooks/usePWA';
 import { Download, X, RefreshCw, Wifi, WifiOff } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { getAppUiStrings } from '../i18n/appUi';
+import { getUIStrings } from '../i18n/strings';
 
 /**
  * PWA Install Banner - Shows installation prompt for supported browsers
  */
 export function PWAInstallBanner() {
-    const { isInstallable, isInstalled, isIOS, isIPad, isMacOS, promptInstall } = usePWA();
+    const { isInstallable, isInstalled, isIOS, isIPad, promptInstall } = usePWA();
+    const { currentLanguage } = useLanguage();
+    const labels = getAppUiStrings(currentLanguage), ui = getUIStrings(currentLanguage);
     const [isDismissed, setIsDismissed] = React.useState(false);
     const [showIOSGuide, setShowIOSGuide] = React.useState(false);
 
@@ -40,21 +45,15 @@ export function PWAInstallBanner() {
                 <div className="pwa-banner-content">
                     <Download size={20} />
                     <div className="pwa-banner-text">
-                        <strong>Uygulamayı Kur</strong>
-                        <span>
-                            {isMacOS
-                                ? "Mac'ine kur ve offline kullan"
-                                : isIPad
-                                    ? "iPad'ine kur ve offline kullan"
-                                    : 'Cihazına kur ve offline kullan'}
-                        </span>
+                        <strong>{labels.installApp}</strong>
+                        <span>{labels.installHint}</span>
                     </div>
                 </div>
                 <div className="pwa-banner-actions">
                     <button onClick={handleInstall} className="pwa-install-btn">
-                        Kur
+                        {labels.install}
                     </button>
-                    <button onClick={handleDismiss} className="pwa-dismiss-btn" aria-label="Kapat">
+                    <button onClick={handleDismiss} className="pwa-dismiss-btn" aria-label={ui.close}>
                         <X size={18} />
                     </button>
                 </div>
@@ -64,24 +63,24 @@ export function PWAInstallBanner() {
             {showIOSGuide && (
                 <div className="pwa-ios-guide-overlay" onClick={() => setShowIOSGuide(false)}>
                     <div className="pwa-ios-guide" onClick={(e) => e.stopPropagation()}>
-                        <button className="pwa-guide-close" onClick={() => setShowIOSGuide(false)}>
+                        <button className="pwa-guide-close" aria-label={ui.close} onClick={() => setShowIOSGuide(false)}>
                             <X size={20} />
                         </button>
-                        <h3>📱 {isIPad ? "iPad'e" : "iPhone'a"} Kurulum</h3>
+                        <h3>📱 {isIPad ? 'iPad' : 'iPhone'} · {labels.install}</h3>
                         <ol>
                             <li>
-                                Safari'de <strong>Paylaş</strong> butonuna tıkla
+                                {labels.safariShare}
                                 <span className="ios-share-icon">⬆️</span>
                             </li>
                             <li>
-                                Aşağı kaydır ve <strong>"Ana Ekrana Ekle"</strong> seçeneğini bul
+                                {labels.addHome}
                             </li>
                             <li>
-                                Sağ üstteki <strong>"Ekle"</strong> butonuna dokun
+                                {labels.tapAdd}
                             </li>
                         </ol>
                         <p className="pwa-guide-note">
-                            Bu işlem sonrasında uygulama ana ekranına eklenir ve tam ekran modunda çalışır.
+                            {labels.installNote}
                         </p>
                     </div>
                 </div>
@@ -95,6 +94,8 @@ export function PWAInstallBanner() {
  */
 export function PWAUpdateBanner() {
     const { isUpdateAvailable, updateApp } = usePWA();
+    const { currentLanguage } = useLanguage();
+    const labels = getAppUiStrings(currentLanguage);
 
     if (!isUpdateAvailable) return null;
 
@@ -102,10 +103,10 @@ export function PWAUpdateBanner() {
         <div className="pwa-update-banner">
             <div className="pwa-banner-content">
                 <RefreshCw size={20} />
-                <span>Yeni sürüm mevcut!</span>
+                <span>{labels.updateAvailable}</span>
             </div>
             <button onClick={updateApp} className="pwa-update-btn">
-                Güncelle
+                {labels.update}
             </button>
         </div>
     );
@@ -116,13 +117,14 @@ export function PWAUpdateBanner() {
  */
 export function OfflineIndicator() {
     const { isOnline } = usePWA();
+    const { currentLanguage } = useLanguage();
 
     if (isOnline) return null;
 
     return (
         <div className="offline-indicator">
             <WifiOff size={16} />
-            <span>Çevrimdışı mod</span>
+            <span>{getAppUiStrings(currentLanguage).offline}</span>
         </div>
     );
 }
@@ -132,6 +134,7 @@ export function OfflineIndicator() {
  */
 export function OnlineIndicator() {
     const { isOnline } = usePWA();
+    const { currentLanguage } = useLanguage();
     const [showOnline, setShowOnline] = React.useState(false);
     const wasOffline = React.useRef(false);
 
@@ -153,7 +156,7 @@ export function OnlineIndicator() {
     return (
         <div className="online-indicator">
             <Wifi size={16} />
-            <span>Bağlantı kuruldu</span>
+            <span>{getAppUiStrings(currentLanguage).online}</span>
         </div>
     );
 }

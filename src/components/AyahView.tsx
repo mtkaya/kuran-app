@@ -14,6 +14,7 @@ import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { getTransliteration, hasCorpus } from '../data/transliteration';
 import { arabicFontStack } from '../utils/arabicFont';
 import { hasPendingChanges } from '../storage/storage';
+import { getReaderStrings } from '../i18n/readerStrings';
 
 interface AyahViewProps {
     ayah: Ayah;
@@ -81,7 +82,7 @@ export const AyahView: React.FC<AyahViewProps> = ({ ayah, surahName, totalAyahs,
         } catch (err) {
             // Modern browsers require user interaction for clipboard access
             console.error('Clipboard API failed:', err);
-            onCopy?.('Kopyalama başarısız');
+            onCopy?.(getReaderStrings(currentLanguage).copyFailed);
         }
     };
 
@@ -187,7 +188,7 @@ export const AyahView: React.FC<AyahViewProps> = ({ ayah, surahName, totalAyahs,
                     <div className="mt-3 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
                         <div className="flex items-center gap-2 mb-1">
                             <FileText className="w-4 h-4 text-amber-500" />
-                            <span className="text-xs font-medium text-amber-600 dark:text-amber-400">Notum</span>
+                            <span className="text-xs font-medium text-amber-600 dark:text-amber-400">{ui.myNotes}</span>
                         </div>
                         <p className="text-sm text-foreground/80">{ayahNotes[0].content}</p>
                     </div>
@@ -277,7 +278,7 @@ export const AyahView: React.FC<AyahViewProps> = ({ ayah, surahName, totalAyahs,
                     {/* Related Verses Placeholder */}
                     {ayah.related_ayahs && (
                         <span className="text-xs px-2 py-1 bg-primary/10 text-primary rounded-md self-center ml-auto">
-                            Bağlantılı Ayetler
+                            {ui.relatedVerses}
                         </span>
                     )}
                 </div>

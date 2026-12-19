@@ -41,22 +41,13 @@ export const ContinueReading: React.FC = () => {
 };
 
 function getTimeAgo(timestamp: number, lang: string): string {
-    const seconds = Math.floor((Date.now() - timestamp) / 1000);
-
-    if (seconds < 60) {
-        return lang === 'tr' ? 'Az önce' : 'Just now';
-    }
-
+    const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+    const relative = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+    if (seconds < 60) return relative.format(0, 'second');
     const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) {
-        return lang === 'tr' ? `${minutes} dakika önce` : `${minutes}m ago`;
-    }
-
+    if (minutes < 60) return relative.format(-minutes, 'minute');
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) {
-        return lang === 'tr' ? `${hours} saat önce` : `${hours}h ago`;
-    }
-
+    if (hours < 24) return relative.format(-hours, 'hour');
     const days = Math.floor(hours / 24);
-    return lang === 'tr' ? `${days} gün önce` : `${days}d ago`;
+    return relative.format(-days, 'day');
 }

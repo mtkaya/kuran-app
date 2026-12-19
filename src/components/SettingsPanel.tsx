@@ -1,5 +1,5 @@
 // Settings Panel Component
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Minus, Plus, Volume2, Type, Palette, Brain, BookOpen, Globe, FileText, Monitor } from 'lucide-react';
 import { useSettingsStore } from '../store/settingsStore';
 import { useAudioStore } from '../store/audioStore';
@@ -9,6 +9,12 @@ import { RECITERS } from '../data/reciterProvider';
 import { ARABIC_FONT_OPTIONS, arabicFontStack, digitalArabicFontChoice, resolveArabicFont, UNAVAILABLE_ARABIC_FONT } from '../utils/arabicFont';
 import { getLegacyFontNotice } from '../i18n/fontStrings';
 import { PersistenceNotice } from './PersistenceNotice';
+import { getAppUiStrings } from '../i18n/appUi';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
+import { INTRO_REPLAY_EVENT } from '../utils/intro';
+import { version } from '../../package.json';
+import { Capacitor } from '@capacitor/core';
+import { App as NativeApp, type AppInfo } from '@capacitor/app';
 
 interface SettingsPanelProps {
     isOpen: boolean;
@@ -30,6 +36,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
     const { selectedReciterId, setReciter } = useAudioStore();
     const { currentLanguage, setLanguage } = useLanguage();
     const ui = getUIStrings(currentLanguage);
+    const labels = getAppUiStrings(currentLanguage), reading = getReadingCenterStrings(currentLanguage);
+    const [nativeInfo, setNativeInfo] = useState<AppInfo | null>(null);
+    useEffect(() => {
+        if (!isOpen || !Capacitor.isNativePlatform()) return;
+        let current = true;
+        NativeApp.getInfo().then(info => { if (current) setNativeInfo(info); }).catch(() => {});
+        return () => { current = false; };
+    }, [isOpen]);
     const isDigitalReader = readingMode !== 'mushaf';
     const rawArabicFont = isDigitalReader ? digitalArabicFont ?? legacyArabicFont : legacyArabicFont;
     const arabicFont = isDigitalReader ? digitalArabicFontChoice(digitalArabicFont, legacyArabicFont) : resolveArabicFont(legacyArabicFont);
@@ -46,13 +60,13 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
             />
 
             {/* Panel */}
-            <div className="fixed bottom-0 left-0 right-0 z-50 bg-card rounded-t-2xl p-6 shadow-xl max-h-[80vh] overflow-y-auto">
+            <div className="fixed bottom-0 left-0 right-0 z-50 bg-card rounded-t-2xl p-6 shadow-xl max-h-[80vh] overflow-y-auto" dir={currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr'}>
                 <div className="flex items-center justify-between mb-6">
                     <h2 className="text-lg font-bold">{ui.settings}</h2>
                     <button
                         onClick={onClose}
                         className="p-2 hover:bg-secondary rounded-full transition-colors"
-                        aria-label="Close"
+                        aria-label={ui.close}
                     >
                         <X className="w-5 h-5" />
                     </button>
@@ -85,7 +99,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                 <div className="mb-6">
                     <label className="text-sm font-medium text-muted-foreground mb-3 flex items-center gap-2">
                         <Globe className="w-4 h-4" />
-                        Dil / Language
+                        {labels.language}
                     </label>
                     <div className="grid grid-cols-3 gap-2">
                         {LANGUAGES.map((lang) => (
@@ -161,7 +175,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                 <div className="mb-6">
                     <label className="text-sm font-medium text-muted-foreground mb-3 flex items-center gap-2">
                         <BookOpen className="w-4 h-4" />
-                        Okuma Modu
+                        {labels.readingMode}
                     </label>
                     <div className="grid grid-cols-3 gap-2">
                         <button
@@ -173,7 +187,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                                 }`}
                         >
                             <FileText className="w-5 h-5" />
-                            <span>Normal</span>
+                            <span>{reading.normal}</span>
                         </button>
                         <button
                             onClick={() => setReadingMode('mushaf')}
@@ -184,7 +198,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                                 }`}
                         >
                             <BookOpen className="w-5 h-5" />
-                            <span>Mushaf</span>
+                            <span>{reading.mushaf}</span>
                         </button>
                         <button
                             onClick={() => setReadingMode('digital')}
@@ -195,13 +209,13 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                                 }`}
                         >
                             <Monitor className="w-5 h-5" />
-                            <span>Dijital</span>
+                            <span>{reading.digital}</span>
                         </button>
                     </div>
                     <p className="text-xs text-muted-foreground mt-2">
-                        {readingMode === 'normal' && 'Ayet ayet metin ve meal'}
-                        {readingMode === 'mushaf' && 'Gerçek Kur\'an sayfaları'}
-                        {readingMode === 'digital' && 'Dijital Mushaf görünümü'}
+                        {readingMode === 'normal' && labels.normalHint}
+                        {readingMode === 'mushaf' && labels.mushafHint}
+                        {readingMode === 'digital' && labels.digitalHint}
                     </p>
                 </div>
 
@@ -250,7 +264,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                         ))}
                     </select>
                     <p className="text-xs text-muted-foreground mt-2">
-                        {RECITERS.length} kâri mevcut
+                        {RECITERS.length} {labels.recitersAvailable}
                     </p>
                 </div>
 
@@ -381,7 +395,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                                 className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
                             >
                                 <span>📧</span>
-                                <span>İletişim</span>
+                                <span>{labels.contact}</span>
                             </a>
                             <a
                                 href="https://mtkaya.github.io/kuran-app/privacy-policy.html"
@@ -390,7 +404,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                                 className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
                             >
                                 <span>🔒</span>
-                                <span>Gizlilik Politikası</span>
+                                <span>{labels.privacy}</span>
                             </a>
                         </div>
 
@@ -435,8 +449,13 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ isOpen, onClose })
                         <div className="flex flex-col items-center gap-1">
                             <div className="w-12 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
                             <p className="text-xs text-muted-foreground/70 font-light tracking-wider">
-                                Bir <span className="font-semibold text-primary/80">ARFHAUSE</span> markasıdır
+                                {labels.brandBy}
                             </p>
+                            <p className="text-xs text-muted-foreground" dir="ltr">{labels.version} {nativeInfo?.version ?? version}{nativeInfo ? ` (${nativeInfo.build}) · ${nativeInfo.name}` : ''}</p>
+                            <button type="button" className="min-h-12 px-4 text-sm text-primary underline underline-offset-4"
+                                onClick={() => { onClose(); window.dispatchEvent(new Event(INTRO_REPLAY_EVENT)); }}>
+                                {labels.replayIntro}
+                            </button>
                             <p className="text-[10px] text-muted-foreground/50 tracking-widest">
                                 © 2026
                             </p>

@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { Search, Trash2, Edit3, FileText, ChevronRight, X, Save } from 'lucide-react';
 import { useNotesStore } from '../store/notesStore';
 import { Note } from '../storage/types';
+import { useLanguage } from '../context/LanguageContext';
+import { getUIStrings } from '../i18n/strings';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
+import { formatNoteDate, getAppUiStrings } from '../i18n/appUi';
 
 interface NotesPanelProps {
     onNavigateToAyah?: (surahId: number, ayahNumber: number) => void;
@@ -9,6 +13,8 @@ interface NotesPanelProps {
 
 export const NotesPanel: React.FC<NotesPanelProps> = ({ onNavigateToAyah }) => {
     const { notes, updateNote, deleteNote } = useNotesStore();
+    const { currentLanguage } = useLanguage();
+    const ui = getUIStrings(currentLanguage), labels = getAppUiStrings(currentLanguage), reading = getReadingCenterStrings(currentLanguage);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
@@ -49,22 +55,9 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ onNavigateToAyah }) => {
     };
 
     const handleDelete = (noteId: string) => {
-        if (confirm('Bu notu silmek istediğinizden emin misiniz?')) {
+        if (confirm(labels.confirmDeleteNote)) {
             deleteNote(noteId);
         }
-    };
-
-    const formatDate = (timestamp: number) => {
-        const date = new Date(timestamp);
-        const now = new Date();
-        const diffMs = now.getTime() - date.getTime();
-        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-        if (diffDays === 0) return 'Bugün';
-        if (diffDays === 1) return 'Dün';
-        if (diffDays < 7) return `${diffDays} gün önce`;
-        if (diffDays < 30) return `${Math.floor(diffDays / 7)} hafta önce`;
-        return date.toLocaleDateString('tr-TR');
     };
 
     return (
@@ -73,7 +66,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ onNavigateToAyah }) => {
             <div className="flex items-center justify-between p-4 border-b border-border">
                 <div className="flex items-center gap-2">
                     <FileText className="w-5 h-5 text-primary" />
-                    <h2 className="text-lg font-semibold">Notlarım</h2>
+                    <h2 className="text-lg font-semibold">{ui.myNotes}</h2>
                     <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
                         {notes.length}
                     </span>
@@ -88,7 +81,8 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ onNavigateToAyah }) => {
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Notlarda ara..."
+                        placeholder={ui.searchNotes}
+                        aria-label={ui.searchNotes}
                         className="w-full pl-10 pr-4 py-2 bg-secondary rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
                     />
                 </div>
@@ -100,10 +94,10 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ onNavigateToAyah }) => {
                     <div className="text-center py-12 text-muted-foreground">
                         <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
                         <p className="text-sm">
-                            {searchQuery ? 'Sonuç bulunamadı' : 'Henüz not eklenmemiş'}
+                            {searchQuery ? ui.noSearchResults : ui.noNotes}
                         </p>
                         <p className="text-xs mt-1 opacity-70">
-                            Ayetlere not eklemek için okuma sayfasına gidin
+                            {ui.goToReadingPage}
                         </p>
                     </div>
                 ) : (
@@ -122,7 +116,7 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ onNavigateToAyah }) => {
                                     <ChevronRight className="w-3 h-3" />
                                 </button>
                                 <span className="text-xs text-muted-foreground">
-                                    {formatDate(note.updatedAt)}
+                                    {formatNoteDate(note.updatedAt, currentLanguage)}
                                 </span>
                             </div>
 
@@ -135,6 +129,8 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ onNavigateToAyah }) => {
                                         className="w-full p-3 bg-secondary rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/50"
                                         rows={4}
                                         autoFocus
+                                        aria-label={ui.editNote}
+                                        dir="auto"
                                     />
                                     <div className="flex gap-2 justify-end">
                                         <button
@@ -142,20 +138,20 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ onNavigateToAyah }) => {
                                             className="flex items-center gap-1 px-3 py-1.5 text-sm text-muted-foreground hover:bg-secondary rounded-lg transition-colors"
                                         >
                                             <X className="w-3 h-3" />
-                                            İptal
+                                            {reading.cancel}
                                         </button>
                                         <button
                                             onClick={handleSave}
                                             className="flex items-center gap-1 px-3 py-1.5 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
                                         >
                                             <Save className="w-3 h-3" />
-                                            Kaydet
+                                            {ui.cardSave}
                                         </button>
                                     </div>
                                 </div>
                             ) : (
                                 <>
-                                    <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+                                    <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap" dir="auto">
                                         {note.content}
                                     </p>
 
@@ -166,14 +162,14 @@ export const NotesPanel: React.FC<NotesPanelProps> = ({ onNavigateToAyah }) => {
                                             className="flex items-center gap-1 px-2 py-1 text-xs text-muted-foreground hover:text-primary hover:bg-primary/10 rounded transition-colors"
                                         >
                                             <Edit3 className="w-3 h-3" />
-                                            Düzenle
+                                            {ui.editNote}
                                         </button>
                                         <button
                                             onClick={() => handleDelete(note.id)}
                                             className="flex items-center gap-1 px-2 py-1 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded transition-colors"
                                         >
                                             <Trash2 className="w-3 h-3" />
-                                            Sil
+                                            {ui.deleteNote}
                                         </button>
                                     </div>
                                 </>

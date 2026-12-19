@@ -7,6 +7,7 @@ import { clearAllData } from '../storage/storage';
 import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { getReaderStrings } from '../i18n/readerStrings';
 import type { LanguageCode } from '../context/LanguageContext';
+import { INTRO_REPLAY_EVENT } from '../utils/intro';
 
 const locale = vi.hoisted(() => ({ language: 'tr' as LanguageCode }));
 vi.mock('../context/LanguageContext', () => ({ useLanguage: () => ({ currentLanguage: locale.language }) }));
@@ -32,6 +33,23 @@ describe('updated first-run introduction', () => {
     it('does not replay for existing users who already completed the introduction', () => {
         useSettingsStore.setState({ hasSeenTutorial: true }); render(<TutorialOverlay />);
         expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    it('can replay all three steps on request without resetting or rewriting existing saved data', () => {
+        useSettingsStore.getState().setHasSeenTutorial(true);
+        const before = localStorage.getItem('kuran-app-data');
+        render(<TutorialOverlay />);
+        act(() => { window.dispatchEvent(new Event(INTRO_REPLAY_EVENT)); });
+        expect(screen.getByRole('dialog', { name: getReadingCenterStrings('tr').title })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Sonraki' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Sonraki' }));
+        fireEvent.click(screen.getByRole('button', { name: getReadingCenterStrings('tr').start }));
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(useSettingsStore.getState().hasSeenTutorial).toBe(true);
+        expect(localStorage.getItem('kuran-app-data')).toBe(before);
+        act(() => { window.dispatchEvent(new Event(INTRO_REPLAY_EVENT)); });
+        expect(screen.getByRole('dialog', { name: getReadingCenterStrings('tr').title })).toBeInTheDocument();
+        fireEvent.keyDown(document, { key: 'Escape' });
+        expect(localStorage.getItem('kuran-app-data')).toBe(before);
     });
     it('introduces the reading centre, fixed marker and file backup in the current language', () => {
         const s = getReadingCenterStrings('tr'); render(<TutorialOverlay />);

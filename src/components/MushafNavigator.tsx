@@ -5,6 +5,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { JUZ_DATA, JuzInfo } from '../data/juzData';
 import { getPageForAyah, PAGE_COUNT } from '../data/pageMapping';
 import { Surah } from '../types';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
+import { getUIStrings } from '../i18n/strings';
+import { getAppUiStrings } from '../i18n/appUi';
 
 interface MushafNavigatorProps {
     isOpen: boolean;
@@ -27,6 +30,7 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
     const [searchTerm, setSearchTerm] = useState('');
     const { currentLanguage } = useLanguage();
     const { quranData } = useQuranData(currentLanguage);
+    const reading = getReadingCenterStrings(currentLanguage), ui = getUIStrings(currentLanguage), labels = getAppUiStrings(currentLanguage);
 
     // Reset state when opening
     React.useEffect(() => {
@@ -97,7 +101,7 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                             }`}
                     >
                         <FileText className="w-5 h-5" />
-                        Sayfa
+                        {ui.page}
                     </button>
                     <button
                         onClick={() => setActiveTab('surah')}
@@ -107,7 +111,7 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                             }`}
                     >
                         <BookOpen className="w-5 h-5" />
-                        Sureler
+                        {reading.chapters}
                     </button>
                     <button
                         onClick={() => setActiveTab('juz')}
@@ -117,7 +121,7 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                             }`}
                     >
                         <Layers className="w-5 h-5" />
-                        Cüzler
+                        {reading.juz}
                     </button>
                 </div>
 
@@ -153,7 +157,7 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                                     -10
                                 </button>
                                 <div className="p-3 text-center text-sm font-medium text-muted-foreground">
-                                    Hızlı Geçiş
+                                    {labels.quickJump}
                                 </div>
                                 <button
                                     onClick={() => onPageChange(Math.min(PAGE_COUNT, currentPage + 10))}
@@ -171,7 +175,8 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <input
                                     type="text"
-                                    placeholder="Sure ara..."
+                                    placeholder={ui.searchPlaceholder}
+                                    aria-label={ui.searchPlaceholder}
                                     className="w-full pl-9 pr-4 py-2.5 bg-secondary rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}

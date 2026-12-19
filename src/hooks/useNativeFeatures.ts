@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { App } from '@capacitor/app';
 import { useAudioStore } from '../store/audioStore';
+import { useLanguage } from '../context/LanguageContext';
+import { getUIStrings } from '../i18n/strings';
 
 /**
  * Hook to handle Android back button behavior
@@ -44,6 +46,7 @@ export function useBackButton() {
  * This enables media controls in notification bar and lock screen
  */
 export function useMediaSession() {
+    const { currentLanguage } = useLanguage();
     const {
         isPlaying,
         currentAyahNumber,
@@ -65,7 +68,7 @@ export function useMediaSession() {
         // Update metadata when current track changes
         if (surahName && currentAyahNumber) {
             navigator.mediaSession.metadata = new MediaMetadata({
-                title: `Ayet ${currentAyahNumber}`,
+                title: `${getUIStrings(currentLanguage).verses} ${currentAyahNumber}`,
                 artist: surahName,
                 album: 'The Holy Quran',
                 artwork: [
@@ -82,7 +85,7 @@ export function useMediaSession() {
         // Update playback state
         navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
 
-    }, [isPlaying, surahName, currentAyahNumber]);
+    }, [isPlaying, surahName, currentAyahNumber, currentLanguage]);
 
     useEffect(() => {
         if (!('mediaSession' in navigator)) return;

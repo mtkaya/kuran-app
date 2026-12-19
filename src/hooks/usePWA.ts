@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Capacitor } from '@capacitor/core';
 
 interface BeforeInstallPromptEvent extends Event {
     prompt: () => Promise<void>;
@@ -43,10 +44,7 @@ export function usePWA(): UsePWAReturn {
     const isMacOS = /macintosh|mac os x/.test(userAgent) && navigator.maxTouchPoints === 0;
 
     // Detect if running as a native Capacitor app
-    const isNativeApp = !!(window as any).Capacitor?.isNativePlatform?.() ||
-        !!(window as any).Capacitor?.platform ||
-        document.URL.startsWith('capacitor://') ||
-        document.URL.startsWith('ionic://');
+    const isNativeApp = Capacitor.isNativePlatform();
 
     // Check if running as standalone PWA
     const isStandalone =
@@ -108,7 +106,7 @@ export function usePWA(): UsePWAReturn {
 
     // Monitor service worker updates
     useEffect(() => {
-        if ('serviceWorker' in navigator) {
+        if (!isNativeApp && 'serviceWorker' in navigator) {
             navigator.serviceWorker.ready.then((reg) => {
                 setRegistration(reg);
 
@@ -122,9 +120,9 @@ export function usePWA(): UsePWAReturn {
                         });
                     }
                 });
-            });
+            }).catch(() => {});
         }
-    }, []);
+    }, [isNativeApp]);
 
     // Prompt installation
     const promptInstall = useCallback(async (): Promise<boolean> => {

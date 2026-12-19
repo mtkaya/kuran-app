@@ -6,6 +6,7 @@ import { SettingsPanel } from './components/SettingsPanel'
 import { useState, useMemo, useEffect, lazy, Suspense, useCallback } from 'react'
 import { useLanguage } from './context/LanguageContext'
 import { getUIStrings } from './i18n/strings'
+import { getReadingCenterStrings } from './i18n/readingCenter'
 import { ThemeToggle } from './components/ThemeToggle'
 // ContinueReading import removed for cleaner home design
 import { useSettingsStore } from './store/settingsStore'
@@ -54,6 +55,7 @@ function App() {
     // Get Quran data and UI strings for the selected language
     const { quranData, isLoading: isQuranLoading, error: quranError, retry: retryQuranLoad } = useQuranData(currentLanguage)
     const ui = useMemo(() => getUIStrings(currentLanguage), [currentLanguage])
+    const labels = getReadingCenterStrings(currentLanguage)
 
     const filteredSurahs = quranData.filter(surah =>
         surah.name_turkish.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -105,7 +107,7 @@ function App() {
     }
 
     return (
-        <div className="reader-theme min-h-screen bg-background text-foreground">
+        <div className="reader-theme min-h-screen bg-background text-foreground" dir={currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr'}>
             <Routes>
                 {['/', '/reading-center'].map(path => <Route key={path} path={path} element={
                     <Suspense fallback={<div role="status" className="p-8 text-center">{ui.loading}</div>}>
@@ -136,10 +138,10 @@ function App() {
                                         <Link
                                             to="/notes"
                                             className="p-2 lg:px-3 lg:py-2 hover:bg-white/10 rounded-full lg:rounded-lg text-white/80 transition-colors flex items-center gap-2"
-                                            aria-label="Notlarım"
+                                            aria-label={ui.myNotes}
                                         >
                                             <FileText className="w-5 h-5" />
-                                            <span className="hidden lg:inline text-sm font-medium">Notlar</span>
+                                            <span className="hidden lg:inline text-sm font-medium">{ui.notes}</span>
                                         </Link>
                                         <ThemeToggle />
                                         <button
@@ -148,7 +150,7 @@ function App() {
                                             aria-label={ui.settings}
                                         >
                                             <Settings className="w-5 h-5" />
-                                            <span className="hidden lg:inline text-sm font-medium">Ayarlar</span>
+                                            <span className="hidden lg:inline text-sm font-medium">{ui.settings}</span>
                                         </button>
                                     </div>
                                 </div>
@@ -169,7 +171,7 @@ function App() {
                                             }`}
                                     >
                                         <ScrollText className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                                        <span className="font-medium text-[10px] lg:text-sm">Normal</span>
+                                        <span className="font-medium text-[10px] lg:text-sm">{labels.normal}</span>
                                     </button>
                                     <button
                                         onClick={() => setReadingMode('mushaf')}
@@ -179,7 +181,7 @@ function App() {
                                             }`}
                                     >
                                         <BookOpen className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                                        <span className="font-medium text-[10px] lg:text-sm">Mushaf</span>
+                                        <span className="font-medium text-[10px] lg:text-sm">{labels.mushaf}</span>
                                     </button>
 
                                     {/* Digital Mode Dropdown */}
@@ -192,7 +194,7 @@ function App() {
                                                 }`}
                                         >
                                             <BookOpen className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                                            <span className="font-medium text-[10px] lg:text-sm">Dijital</span>
+                                            <span className="font-medium text-[10px] lg:text-sm">{labels.digital}</span>
                                             <ChevronDown className={`w-3 h-3 transition-transform ${showDigitalMenu ? 'rotate-180' : ''}`} />
                                         </button>
 
@@ -212,7 +214,7 @@ function App() {
                                                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-secondary transition-colors text-left"
                                                     >
                                                         <BookOpen className="w-4 h-4 text-primary" />
-                                                        <span className="text-sm font-medium">Dijital Mod</span>
+                                                        <span className="text-sm font-medium">{labels.digital}</span>
                                                     </button>
                                                     <Link
                                                         to="/revelation-order"
@@ -220,7 +222,7 @@ function App() {
                                                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-secondary transition-colors"
                                                     >
                                                         <ArrowDownUp className="w-4 h-4 text-amber-500" />
-                                                        <span className="text-sm font-medium">Nüzul Sırası</span>
+                                                        <span className="text-sm font-medium">{labels.revelation}</span>
                                                     </Link>
                                                     <Link
                                                         to="/juz-list"
@@ -228,7 +230,7 @@ function App() {
                                                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-secondary transition-colors"
                                                     >
                                                         <Layers className="w-4 h-4 text-emerald-500" />
-                                                        <span className="text-sm font-medium">Cüzler</span>
+                                                        <span className="text-sm font-medium">{labels.juz}</span>
                                                     </Link>
                                                 </div>
                                             </>
@@ -239,7 +241,7 @@ function App() {
                                         className="flex items-center justify-center gap-1 lg:gap-2 py-2 lg:py-2.5 px-2 lg:px-4 rounded-lg border border-border bg-card text-muted-foreground hover:border-primary/50 hover:bg-primary/5 transition-all duration-200"
                                     >
                                         <SearchIcon className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                                        <span className="font-medium text-[10px] lg:text-sm">Ara</span>
+                                        <span className="font-medium text-[10px] lg:text-sm">{ui.searchInQuran}</span>
                                     </Link>
                                 </div>
 
@@ -260,7 +262,7 @@ function App() {
                             <div className="flex items-center justify-between pt-2 mt-4">
                                 <div className="flex items-center gap-2">
                                     <div className="w-1 h-5 bg-primary rounded-full"></div>
-                                    <h2 className="font-semibold text-foreground lg:text-lg">Sureler</h2>
+                                    <h2 className="font-semibold text-foreground lg:text-lg">{labels.chapters}</h2>
                                     <span className="text-xs lg:text-sm text-muted-foreground">({filteredSurahs.length})</span>
                                 </div>
 
@@ -271,7 +273,7 @@ function App() {
                                         className={`p-1.5 lg:p-2 rounded-md transition-all ${surahViewMode === 'list'
                                             ? 'bg-primary text-primary-foreground shadow-sm'
                                             : 'text-muted-foreground hover:text-foreground'}`}
-                                        aria-label="Liste Görünümü"
+                                        aria-label={labels.list}
                                     >
                                         <List className="w-4 h-4 lg:w-5 lg:h-5" />
                                     </button>
@@ -280,7 +282,7 @@ function App() {
                                         className={`p-1.5 lg:p-2 rounded-md transition-all ${surahViewMode === 'grid'
                                             ? 'bg-primary text-primary-foreground shadow-sm'
                                             : 'text-muted-foreground hover:text-foreground'}`}
-                                        aria-label="Izgara Görünümü"
+                                        aria-label={labels.grid}
                                     >
                                         <Grid3X3 className="w-4 h-4 lg:w-5 lg:h-5" />
                                     </button>

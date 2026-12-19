@@ -3,6 +3,8 @@ const CACHE_NAME = 'kuran-app-v1';
 const STATIC_CACHE = 'kuran-static-v1';
 const DYNAMIC_CACHE = 'kuran-dynamic-v1';
 const AUDIO_CACHE = 'kuran-audio-v1';
+// HTML must not be served stale after a release. Keep media caches intact.
+const SHELL_CACHE = 'kuran-shell-v2';
 // Keep fonts separate: adding offline font support must not evict downloaded
 // Mushaf pages or audio from the existing caches.
 const FONT_CACHE = 'kuran-fonts-v2';
@@ -47,6 +49,7 @@ self.addEventListener('activate', (event) => {
                                 name !== STATIC_CACHE &&
                                 name !== DYNAMIC_CACHE &&
                                 name !== AUDIO_CACHE &&
+                                name !== SHELL_CACHE &&
                                 name !== FONT_CACHE;
                         })
                         .map((name) => {
@@ -69,6 +72,11 @@ self.addEventListener('fetch', (event) => {
 
     // Skip chrome-extension and other non-http(s) requests
     if (!url.protocol.startsWith('http')) return;
+
+    if (url.origin === self.location.origin && request.mode === 'navigate') {
+        event.respondWith(handleNavigation(request));
+        return;
+    }
 
     if (url.origin === self.location.origin && BUNDLED_FONTS.includes(request.url)) {
         event.respondWith(handleBundledFontRequest(request));
@@ -96,6 +104,32 @@ self.addEventListener('fetch', (event) => {
     // For all other requests, use stale-while-revalidate strategy
     event.respondWith(staleWhileRevalidate(request));
 });
+
+async function handleNavigation(request) {
+    const shellUrl = new URL('index.html', self.registration.scope).href;
+    let cache;
+    try { cache = await caches.open(SHELL_CACHE); } catch { /* Online reading still works. */ }
+    let response;
+    try {
+        response = await fetch(request, { cache: 'no-store' });
+        if (response.ok) {
+            if (cache) {
+                try {
+                    await cache.put(shellUrl, response.clone());
+                    await cache.put(request, response.clone());
+                } catch { /* A full cache must not replace a successful response. */ }
+            }
+            return response;
+        }
+    } catch { /* Use the last usable shell only when the network is unavailable. */ }
+    try {
+        const cached = cache && (await cache.match(request) || await cache.match(shellUrl));
+        if (cached) return cached;
+        const installed = await (await caches.open(STATIC_CACHE)).match('/index.html');
+        if (installed) return installed;
+    } catch { /* Storage may be blocked. */ }
+    return response || new Response(null, { status: 503, statusText: 'App unavailable offline' });
+}
 
 // The immutable bundled font is available as soon as installation succeeds,
 // without depending on a previous visit to the reader or on a CDN.

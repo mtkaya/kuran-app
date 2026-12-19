@@ -56,7 +56,7 @@ describe('safe store release preparation', () => {
     });
 
     it('increments iOS version and build past the authenticated store records', () => {
-        const evidence = JSON.parse(readFileSync('docs/store-release/appstore-submission-20261217.json', 'utf8'));
+        const evidence = JSON.parse(readFileSync('docs/store-release/appstore-candidate-20261219.json', 'utf8'));
         const pbx = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8');
         const versions = [...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map(match => match[1]);
         const builds = [...pbx.matchAll(/CURRENT_PROJECT_VERSION = (\d+);/g)].map(match => Number(match[1]));

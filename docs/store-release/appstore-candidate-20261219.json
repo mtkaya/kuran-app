@@ -1,0 +1,15 @@
+{
+  "checkedOn": "2026-12-19",
+  "bundleId": "com.arfhause.kuran.multilang",
+  "source": "Authenticated App Store Connect distribution and TestFlight Build Uploads",
+  "baseCommit": "42e04537772cfa257d8e402951fa42559c681753",
+  "productionVersion": "1.0.9",
+  "productionBuild": 8,
+  "approvedUnreleasedVersion": "1.0.10",
+  "approvedUnreleasedBuild": 16,
+  "highestObservedUploadedBuild": 19,
+  "candidateVersion": "1.0.10",
+  "candidateBuild": 27,
+  "pr24MustRemainDraft": true,
+  "huaweiIncluded": false
+}

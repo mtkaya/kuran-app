@@ -108,4 +108,45 @@ sessizce değiştirilmedi:
 
 Sonraki fiziksel kontrol: ekranda **Takip açık** ve ses konumunda **Bakara · Ayet 25**
 görünürken sayfalar değişmiyorsa bu iki durumun aynı ekran görüntüsüyle ayrıştırılması.
-Fiziksel takip sorunu açık; PR #29 taslak, PR #24 taslak ve değişmeden kalır.
+Bu aşamada fiziksel takip sorunu açıktı; aşağıdaki cihaz oturumu bu kontrolü
+doğrudan tekrarlar. PR #29 taslak, PR #24 taslak ve değişmeden kalır.
+
+## Web Denetçisi izninden sonra gerçek iPad doğrulaması
+
+Kullanıcı Safari Web Denetçisi iznini açtı. Yalnız ayrı test uygulamasının
+`capacitor://localhost` WebView'ına yerel USB bağlantısıyla erişildi. İlk canlı
+durumda `/surah/2`, takip `true`, ses konumu 2:25, görseller 007/006, her iki
+görselde `naturalWidth: 1123` ve hesaplanan `opacity: 1` okundu. WebView ekran
+yakalamalarında da iki yeni görselin çizilmiş olduğu gözlendi; yalnız kaydedilmiş
+son konuma bakılarak başarı çıkarımı yapılmadı.
+
+**Mevcut 1.0.10 (25) üzerinde iki doğal ses geçişi denendi.** Yeni uygulama
+kodu yüklenmedi, `currentTime` ile sarma yapılmadı, yapay `ended` olayı veya
+store'a doğrudan ayet/sayfa yazımı kullanılmadı. Görünür sure/ayet seçicisinden
+2:24 seçilip Dinle başlatıldı; bu oynatma tıklaması denetçide kullanıcı hareketi
+olarak çalıştırıldı. Kayıt doğal sonuna gelince:
+
+- İlk denemede yaklaşık 16,7 saniyede ses konumu 2:25 oldu, görseller 005/004'ten
+  007/006'ya değişti; takip açık ve her iki görsel görünürdü.
+- İkinci denemede 2:24 oynarken 005/004, 2:25 oynarken 007/006 WebView ekranları
+  ayrı ayrı alındı ve incelendi. Deneme yaklaşık 16,5 saniyede geçti. İlk örnekte
+  ses hâlâ yüklenirken eski görsellerin kısa süre kalması, oynatma başlamış gibi
+  raporlanmadı; başarı için Duraklat düğmesi, hedef konum ve hazır görseller
+  birlikte arandı. İkinci deneme bu eşzamanlı koşulları sağladı.
+- Test sonunda yalnız Dinle/Duraklat kontrolüyle ses duraklatıldı. Notlar, yer
+  imleri, sabit işaret, ayarlar ve dil önceki cihaz kopyasıyla aynı; otomatik son
+  konum test sırasında doğal biçimde güncellendi. Hiçbir kayıt geri yazılmadı.
+- 55 dosya / 662 test yeniden başarılı. 28 korunan veri dosyası ve özgün font
+  main ile aynı; metin veya görsel dosyası değiştirilmedi.
+
+Bu dar kapsamlı cihaz testinde **sayfa takibi çalıştı, önceki kullanıcı bildirimi
+tekrarlanmadı**. Bunun her koşulda giderilmiş bir hata veya ek bir düzeltme
+olduğu iddia edilmez. Mevcut görsel Mushaf, aynı sayfa içindeki ayeti satır/sözcük
+bazında vurgulamaz; bu özellik için doğrulanmış görsel koordinatları yoktur.
+Sayfa takibi ile ayet üstü vurgu ayrımı kullanıcıya açıklandı. Arka plan, farklı
+edisyonlar ve tüm sayfa sınırları bu iki denemeyle doğrulanmış sayılmaz.
+
+Ham deneme çıktıları ve iki gerçek WebView ekranı yalnız yerel özel test
+klasöründe tutulur; cihaz tanımlayıcıları, kullanıcı kayıtları veya anahtarlar
+depoya/PR'a eklenmedi. İnceleme bağlantısı test sonunda kapatılır.
+PR #29 taslak; PR #24 aynı commit'te taslak. Main veya mağazalar değiştirilmedi.

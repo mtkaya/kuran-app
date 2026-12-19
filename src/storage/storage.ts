@@ -92,6 +92,8 @@ export function sanitizeSettings(obj: unknown): UserSettings {
             ? (s.readingMode as UserSettings['readingMode'])
             : legacyDigital ? 'digital' : DEFAULT_SETTINGS.readingMode,
         arabicFont: typeof s.arabicFont === 'string' ? s.arabicFont : DEFAULT_SETTINGS.arabicFont,
+        ...(typeof s.digitalArabicFont === 'string' && s.digitalArabicFont.trim()
+            ? { digitalArabicFont: s.digitalArabicFont } : {}),
         mushafEdition: typeof s.mushafEdition === 'string' ? s.mushafEdition : DEFAULT_SETTINGS.mushafEdition,
         hasSeenTutorial: typeof s.hasSeenTutorial === 'boolean' ? s.hasSeenTutorial : DEFAULT_SETTINGS.hasSeenTutorial,
     };

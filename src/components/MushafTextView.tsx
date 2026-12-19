@@ -8,7 +8,7 @@ import { getPageFirstAyah } from '../data/pageMapping';
 import { useQuranData } from '../hooks/useQuranData';
 import { useLanguage } from '../context/LanguageContext';
 import { getReadingCenterStrings } from '../i18n/readingCenter';
-import { arabicFontStack } from '../utils/arabicFont';
+import { arabicFontStack, digitalArabicFontChoice } from '../utils/arabicFont';
 
 interface MushafTextViewProps {
     initialPage?: number;
@@ -33,7 +33,8 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
     const MAX_ZOOM = 2.5;
     const ZOOM_STEP = 0.1;
 
-    const { arabicFont, arabicFontSize } = useSettingsStore();
+    const { arabicFont: legacyArabicFont, digitalArabicFont, arabicFontSize } = useSettingsStore();
+    const arabicFont = digitalArabicFontChoice(digitalArabicFont, legacyArabicFont);
     const { currentSurahId, currentAyahNumber, isPlaying } = useAudioStore();
     const { readingMarker, setLastRead, setReadingMarker } = useReadingStore();
     const { currentLanguage } = useLanguage();

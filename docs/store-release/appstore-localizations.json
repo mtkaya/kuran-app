@@ -1,0 +1,86 @@
+{
+  "ownerApprovedOn": "2026-12-17",
+  "nativeSpeakerReview": false,
+  "scope": "phone-and-tablet-only",
+  "expandedArtwork": {
+    "root": "design/store-assets/release-reader-complete-20261217",
+    "views": ["reader", "center", "bookmarks", "backup"],
+    "devices": ["iphone", "ipad"],
+    "filePattern": "{locale}/{device}-{view}.png",
+    "assetCount": 72
+  },
+  "locales": {
+    "en": {
+      "storeLanguage": "English (U.K.)",
+      "description": "The Holy Quran: Indexed\n\nMore room to read.\nVerses and shared translations, in a simple reading layout.\n\nA clearer digital reading layout for phones and tablets. Refreshed onboarding and visual design. Offline Arabic font support and iPad startup improvements. Existing notes, markers and settings are preserved.",
+      "whatsNew": "A clearer digital reading layout for phones and tablets. Refreshed onboarding and visual design. Offline Arabic font support and iPad startup improvements. Existing notes, markers and settings are preserved.",
+      "keywords": "mushaf,translation,recitation,reading,bookmarks,notes,offline",
+      "iphoneArtwork": "design/store-assets/release-reader-20261211/en/iphone.png",
+      "ipadArtwork": "design/store-assets/release-reader-20261211/en/ipad.png"
+    },
+    "tr": {
+      "storeLanguage": "Turkish",
+      "description": "The Holy Quran: Indexed\n\nOkumaya daha çok alan.\nAyetler ve ortak mealler, sade bir okuma düzeninde.\n\nTelefon ve tablet için daha ferah dijital okuma düzeni. Yeni açılış tanıtımı ve güncellenen görünüm. Çevrimdışı Arapça font desteği ve iPad açılış iyileştirmeleri. Mevcut notlar, işaretler ve ayarlar korunur.",
+      "whatsNew": "Telefon ve tablet için daha ferah dijital okuma düzeni. Yeni açılış tanıtımı ve güncellenen görünüm. Çevrimdışı Arapça font desteği ve iPad açılış iyileştirmeleri. Mevcut notlar, işaretler ve ayarlar korunur.",
+      "keywords": "mushaf,meal,ayet,tilavet,ezber,not,yer imi",
+      "iphoneArtwork": "design/store-assets/release-reader-20261211/tr/iphone.png",
+      "ipadArtwork": "design/store-assets/release-reader-20261211/tr/ipad.png"
+    },
+    "de": {
+      "storeLanguage": "German",
+      "description": "The Holy Quran: Indexed\n\nMehr Raum zum Lesen.\nVerse und gemeinsame Übersetzungen in einer übersichtlichen Leseansicht.\n\nÜbersichtlicheres digitales Lesen auf Smartphone und Tablet. Überarbeitete Einführung und Gestaltung. Arabische Schriftarten auch offline und Verbesserungen beim iPad-Start. Vorhandene Notizen, Markierungen und Einstellungen bleiben erhalten.",
+      "whatsNew": "Übersichtlicheres digitales Lesen auf Smartphone und Tablet. Überarbeitete Einführung und Gestaltung. Arabische Schriftarten auch offline und Verbesserungen beim iPad-Start. Vorhandene Notizen, Markierungen und Einstellungen bleiben erhalten.",
+      "keywords": "mushaf,übersetzung,rezitation,lesen,lesezeichen,notizen",
+      "iphoneArtwork": "design/store-assets/release-reader-20261211/de/iphone.png",
+      "ipadArtwork": "design/store-assets/release-reader-20261211/de/ipad.png"
+    },
+    "fr": {
+      "storeLanguage": "French",
+      "description": "The Holy Quran: Indexed\n\nPlus d’espace pour lire.\nVersets et traductions communes, dans une mise en page épurée.\n\nUne lecture numérique plus claire sur téléphone et tablette. Présentation initiale et interface renouvelées. Polices arabes hors ligne et améliorations du démarrage sur iPad. Vos notes, repères et réglages sont conservés.",
+      "whatsNew": "Une lecture numérique plus claire sur téléphone et tablette. Présentation initiale et interface renouvelées. Polices arabes hors ligne et améliorations du démarrage sur iPad. Vos notes, repères et réglages sont conservés.",
+      "keywords": "mushaf,traduction,récitation,lecture,signets,notes",
+      "iphoneArtwork": "design/store-assets/release-reader-20261211/fr/iphone.png",
+      "ipadArtwork": "design/store-assets/release-reader-20261211/fr/ipad.png"
+    },
+    "zh": {
+      "storeLanguage": "Chinese (Simplified)",
+      "description": "The Holy Quran: Indexed\n\n为阅读， 留出更多空间。\n经文与合并译文， 呈现简洁的阅读布局。\n\n优化手机和平板电脑的数字阅读布局，更新首次使用引导和界面设计。支持离线阿拉伯语字体，改善 iPad 启动体验。保留现有笔记、阅读标记和设置。",
+      "whatsNew": "优化手机和平板电脑的数字阅读布局，更新首次使用引导和界面设计。支持离线阿拉伯语字体，改善 iPad 启动体验。保留现有笔记、阅读标记和设置。",
+      "keywords": "古兰经,阿拉伯语,诵读,译文,书签,笔记",
+      "iphoneArtwork": "design/store-assets/release-reader-20261211/zh/iphone.png",
+      "ipadArtwork": "design/store-assets/release-reader-20261211/zh/ipad.png"
+    },
+    "ar": {
+      "storeLanguage": "Arabic",
+      "description": "The Holy Quran: Indexed\n\nمساحة أوسع للقراءة.\nالآيات والترجمات المشتركة، في تصميم قراءة بسيط.\n\nتخطيط أوضح للقراءة الرقمية على الهواتف والأجهزة اللوحية. تحديث مقدمة الاستخدام والتصميم، ودعم الخطوط العربية دون اتصال، وتحسين بدء التشغيل على iPad. تبقى الملاحظات والعلامات والإعدادات الحالية محفوظة.",
+      "whatsNew": "تخطيط أوضح للقراءة الرقمية على الهواتف والأجهزة اللوحية. تحديث مقدمة الاستخدام والتصميم، ودعم الخطوط العربية دون اتصال، وتحسين بدء التشغيل على iPad. تبقى الملاحظات والعلامات والإعدادات الحالية محفوظة.",
+      "keywords": "مصحف,تلاوة,ترجمة,قراءة,علامات",
+      "iphoneArtwork": "design/store-assets/release-reader-20261211/ar/iphone.png",
+      "ipadArtwork": "design/store-assets/release-reader-20261211/ar/ipad.png"
+    },
+    "id": {
+      "storeLanguage": "Indonesian",
+      "description": "The Holy Quran: Indexed\n\nLebih leluasa membaca.\nAyat dan terjemahan gabungan, dalam tampilan baca yang sederhana.\n\nTata letak bacaan digital yang lebih jelas untuk ponsel dan tablet. Panduan awal dan tampilan diperbarui. Dukungan font Arab offline serta peningkatan saat membuka aplikasi di iPad. Catatan, penanda, dan pengaturan yang ada tetap tersimpan.",
+      "whatsNew": "Tata letak bacaan digital yang lebih jelas untuk ponsel dan tablet. Panduan awal dan tampilan diperbarui. Dukungan font Arab offline serta peningkatan saat membuka aplikasi di iPad. Catatan, penanda, dan pengaturan yang ada tetap tersimpan.",
+      "keywords": "mushaf,terjemahan,tilawah,bacaan,penanda,catatan",
+      "iphoneArtwork": "design/store-assets/release-reader-20261211/id/iphone.png",
+      "ipadArtwork": "design/store-assets/release-reader-20261211/id/ipad.png"
+    },
+    "ur": {
+      "storeLanguage": "Urdu",
+      "description": "The Holy Quran: Indexed\n\nپڑھنے کے لیے زیادہ جگہ۔\nآیات اور مشترکہ تراجم، مطالعے کی ایک سادہ ترتیب میں۔\n\nفون اور ٹیبلیٹ پر ڈیجیٹل مطالعے کے لیے زیادہ واضح ترتیب۔ ابتدائی تعارف اور ڈیزائن میں تازگی، آف لائن عربی فونٹ کی سہولت اور iPad پر آغاز میں بہتری۔ موجودہ نوٹس، نشانات اور ترتیبات محفوظ رہتی ہیں۔",
+      "whatsNew": "فون اور ٹیبلیٹ پر ڈیجیٹل مطالعے کے لیے زیادہ واضح ترتیب۔ ابتدائی تعارف اور ڈیزائن میں تازگی، آف لائن عربی فونٹ کی سہولت اور iPad پر آغاز میں بہتری۔ موجودہ نوٹس، نشانات اور ترتیبات محفوظ رہتی ہیں۔",
+      "keywords": "مصحف,تلاوت,ترجمہ,مطالعہ,نوٹس",
+      "iphoneArtwork": "design/store-assets/release-reader-20261211/ur/iphone.png",
+      "ipadArtwork": "design/store-assets/release-reader-20261211/ur/ipad.png"
+    },
+    "bn": {
+      "storeLanguage": "Bangla",
+      "description": "The Holy Quran: Indexed\n\nপড়ার জন্য আরও জায়গা।\nআয়াত ও একত্রিত অনুবাদ, একটি সহজ পাঠ বিন্যাসে।\n\nফোন ও ট্যাবলেটে ডিজিটাল পড়ার আরও পরিষ্কার বিন্যাস। নতুন ব্যবহারকারীর পরিচিতি ও নকশা হালনাগাদ করা হয়েছে। অফলাইন আরবি ফন্ট সমর্থন এবং iPad-এ চালু হওয়ার উন্নতি। আগের নোট, চিহ্ন ও সেটিংস সংরক্ষিত থাকে।",
+      "whatsNew": "ফোন ও ট্যাবলেটে ডিজিটাল পড়ার আরও পরিষ্কার বিন্যাস। নতুন ব্যবহারকারীর পরিচিতি ও নকশা হালনাগাদ করা হয়েছে। অফলাইন আরবি ফন্ট সমর্থন এবং iPad-এ চালু হওয়ার উন্নতি। আগের নোট, চিহ্ন ও সেটিংস সংরক্ষিত থাকে।",
+      "keywords": "মুসহাফ,তিলাওয়াত,অনুবাদ,পাঠ",
+      "iphoneArtwork": "design/store-assets/release-reader-20261211/bn/iphone.png",
+      "ipadArtwork": "design/store-assets/release-reader-20261211/bn/ipad.png"
+    }
+  }
+}

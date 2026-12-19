@@ -1,0 +1,21 @@
+.app-intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: max(28px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(60px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px)); opacity: 1; transition: opacity 180ms ease-out; }
+.app-intro.is-leaving { opacity: 0; }
+.app-intro-content { width: 100%; max-width: 520px; text-align: center; }
+.app-intro-mark { position: relative; display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: 24px; background: hsl(var(--primary) / .09); color: hsl(var(--primary)); margin: 0 auto 32px; }
+.app-intro-mark::after { content: ''; width: 6px; height: 6px; position: absolute; bottom: -13px; background: hsl(var(--primary) / .5); transform: rotate(45deg); }
+.app-intro h1 { font-size: clamp(27px, 5vw, 40px); font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.app-intro-subtitle { margin-top: 12px; font-size: 14px; line-height: 1.7; color: hsl(var(--muted-foreground)); }
+.app-intro-loading { display: flex; flex-direction: column; align-items: center; gap: 14px; color: hsl(var(--muted-foreground)); font-size: 12px; margin-top: 48px; }
+.app-intro-track { width: 116px; height: 2px; background: hsl(var(--primary) / .13); overflow: hidden; }
+.app-intro-track > span { display: block; width: 36%; height: 100%; background: hsl(var(--primary)); animation: intro-loading 1.1s ease-in-out infinite alternate; }
+.app-intro-brand { position: absolute; bottom: max(24px, env(safe-area-inset-bottom, 0px)); margin: 0; font-size: 11px; letter-spacing: 1.5px; color: hsl(var(--muted-foreground)); }
+.app-welcome .reader-dialog { width: min(calc(100% - 32px), 420px); }
+.app-welcome-content { padding: 20px 12px 8px; text-align: center; }
+.app-welcome .app-intro-mark { width: 80px; height: 80px; border-radius: 20px; margin-bottom: 28px; }
+.app-welcome-step { color: hsl(var(--primary)); font-size: 12px; margin-bottom: 14px; }
+.app-welcome-description { font-size: 15px; line-height: 1.85; color: hsl(var(--muted-foreground)); margin-bottom: 28px; }
+.app-welcome-action { width: 100%; min-height: 48px; border-radius: 12px; padding: 12px 16px; background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); font-size: 15px; font-weight: 500; }
+@keyframes intro-loading { from { transform: translateX(0); } to { transform: translateX(180%); } }
+@media (prefers-reduced-motion: reduce) { .app-intro { transition: none; } .app-intro-track > span { animation: none; transform: translateX(90%); } }
+@media (min-width: 768px) { .app-intro-mark { width: 112px; height: 112px; border-radius: 28px; margin-bottom: 40px; } }
+@media (max-height: 420px) { .app-intro-mark { width: 64px; height: 64px; margin-bottom: 22px; } .app-intro-loading { margin-top: 20px; } }

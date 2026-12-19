@@ -50,6 +50,19 @@ const data = (): StorageSchema => ({
 });
 const raw = () => JSON.parse(createBackup(data(), 'tr'));
 describe('versioned personal backup', () => {
+    it('accepts old backups without the digital font field and roundtrips explicit new choices', () => {
+        const legacy = raw();
+        delete legacy.data.settings.digitalArabicFont;
+        expect(parseBackup(JSON.stringify(legacy)).data.settings.digitalArabicFont).toBeUndefined();
+        const original = data();
+        original.settings.digitalArabicFont = 'Amiri Quran';
+        expect(parseBackup(createBackup(original, 'tr')).data).toEqual(original);
+    });
+    it.each([null, 42, '', '   '])('rejects a malformed explicit digital font preference: %s', font => {
+        const backup = raw();
+        backup.data.settings.digitalArabicFont = font;
+        expect(() => parseBackup(JSON.stringify(backup))).toThrow(BackupError);
+    });
     it('does not export unknown fields inherited from older stored objects', () => {
         const original = data();
         const withExtra = {

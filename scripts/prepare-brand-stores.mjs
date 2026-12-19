@@ -14,6 +14,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4186';
 if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname)) throw new Error('Use a local production preview.');
 const out = resolve(process.env.OUT_DIR || resolve(root, 'design/store-assets/modern-emblem'));
+const mode = process.env.READER_MODE || 'normal';
+if (!['normal', 'digital'].includes(mode)) throw new Error('READER_MODE must be normal or digital.');
 if (existsSync(out)) throw new Error('Refusing to overwrite an existing store package; choose a new OUT_DIR.');
 const raw = resolve(root, 'screenshots/brand-sources', String(Date.now()));
 const copy = JSON.parse(readFileSync(resolve(root, 'src/i18n/brand.json'), 'utf8'));
@@ -26,13 +28,16 @@ const imageUri = file => `data:image/png;base64,${readFileSync(file).toString('b
 const mark = imageUri(resolve(root, 'assets/brand/web-logo.png'));
 const settings = {
     theme:'dark', arabicFontSize:28, mealFontSize:18, showTransliteration:false,
-    showTajweed:false, memorizationMode:false, readingMode:'normal',
+    showTajweed:false, memorizationMode:false, readingMode:mode,
     arabicFont:'Amiri Quran', mushafEdition:'diyanet', hasSeenTutorial:true,
 };
-const position = {surahId:2, ayahId:ayah.number, ayahNumber:45, surahName:'Bakara', readingMode:'normal'};
+const position = {surahId:2, ayahId:ayah.number, ayahNumber:45, surahName:'Bakara', readingMode:mode, ...(mode === 'digital' ? {page:ayah.page} : {})};
 const manifest = {
     baseCommit:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),
     kind:'browser-captured-store-artwork',
+    readingMode:mode,
+    webBuildIndexSha256:sha(readFileSync(resolve(root,'dist/index.html'))),
+    sourceWorkingTreeDirty:execFileSync('git',['status','--porcelain','--','src','public'],{cwd:root,encoding:'utf8'}).trim().length > 0,
     nativeDeviceCertification:false, translationNativeSpeakerReview:false,
     religiousText:'Unchanged repository data; no generated Quran/translation text.',
     sourceArabicSha256:sha(readFileSync(resolve(root,'src/data/ar.json'))),
@@ -59,17 +64,23 @@ async function capture(language, tablet) {
     await page.goto(base,{waitUntil:'networkidle'});
     await page.locator('.reading-masthead').waitFor();
     await page.locator('a[href^="/surah/2?ayah=45"]').first().click();
-    await page.locator('.reader-scroll').waitFor();
+    await page.locator(mode === 'digital' ? '.digital-reader' : '.reader-scroll').waitFor();
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForFunction(() => [...document.querySelectorAll('.reader-ayah')].some(e => e.textContent.includes('45')));
+    await page.waitForFunction(mode => [...document.querySelectorAll(mode === 'digital' ? '.digital-end' : '.reader-ayah')].some(e => e.textContent.includes('45')), mode);
     // Initial resume scroll runs after layout; wait until the target passage is visible.
-    await page.locator('.reader-passage').filter({has:page.locator('button.reader-ayah-select', {hasText:'45'})}).first().waitFor();
+    if (mode === 'normal') {
+        await page.locator('.reader-passage').filter({has:page.locator('button.reader-ayah-select', {hasText:'45'})}).first().waitFor();
+    } else {
+        // Select the real source verse; expose its existing translation on phones.
+        await page.locator(`#digital-ayah-${ayah.number} .digital-verse-button`).click();
+        await page.locator(`#digital-ayah-${ayah.number}`).scrollIntoViewIfNeeded();
+    }
     await page.waitForTimeout(350);
     const expected = JSON.parse(readFileSync(resolve(root,`src/data/${language}.json`),'utf8')).data.surahs.find(s => s.number === 2).ayahs.find(a => a.numberInSurah === 45).text;
     const sourceArabic = ayah.text;
     const textCheck = await page.evaluate(({sourceArabic,expected}) => ({
-        arabicUnchanged:[...document.querySelectorAll('.reader-arabic')].some(e => e.textContent === sourceArabic),
-        translationUnchanged:[...document.querySelectorAll('.reader-meal')].some(e => e.textContent === expected),
+        arabicUnchanged:[...document.querySelectorAll('.reader-arabic, .digital-arabic')].some(e => e.textContent === sourceArabic),
+        translationUnchanged:[...document.querySelectorAll('.reader-meal, .digital-meal-text')].some(e => e.textContent === expected),
         overflow:document.documentElement.scrollWidth > innerWidth,
     }),{sourceArabic,expected});
     if(errors.length || !textCheck.arabicUnchanged || !textCheck.translationUnchanged || textCheck.overflow) {

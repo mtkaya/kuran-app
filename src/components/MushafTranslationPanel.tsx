@@ -4,7 +4,7 @@ import { useSettingsStore } from '../store/settingsStore';
 import { useNotesStore } from '../store/notesStore';
 import { NoteModal } from './NoteModal';
 import { Ayah } from '../types';
-import { arabicFontStack } from '../utils/arabicFont';
+import { arabicFontStack, digitalArabicFontChoice } from '../utils/arabicFont';
 
 interface MushafTranslationPanelProps {
     pageAyahs: Ayah[];
@@ -19,7 +19,8 @@ export const MushafTranslationPanel: React.FC<MushafTranslationPanelProps> = ({
     onAyahClick,
     ui
 }) => {
-    const { arabicFont } = useSettingsStore();
+    const { arabicFont: legacyArabicFont, digitalArabicFont } = useSettingsStore();
+    const arabicFont = digitalArabicFontChoice(digitalArabicFont, legacyArabicFont);
     const { getNotesByAyah, addNote } = useNotesStore();
 
     // Note Modal State

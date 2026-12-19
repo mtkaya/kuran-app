@@ -1,7 +1,7 @@
 // MushafImageView - Display real Mushaf page images with zoom support
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Loader2, ArrowLeft, Settings, ZoomIn, ZoomOut, Flag } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, ArrowLeft, Settings, ZoomIn, ZoomOut, Flag, Play, Pause } from 'lucide-react';
 import { getPageForAyah, PAGE_COUNT } from '../data/pageMapping';
 import { getMushafPageUrl, MUSHAF_EDITIONS, getMushafEdition } from '../data/mushafProvider';
 import { useAudioStore } from '../store/audioStore';
@@ -19,6 +19,10 @@ import { AudioFollowButton } from './AudioFollowButton';
 import { getUIStrings } from '../i18n/strings';
 import { getDigitalReaderStrings } from '../i18n/digitalReader';
 import { getAppUiStrings } from '../i18n/appUi';
+import { getReaderStrings } from '../i18n/readerStrings';
+import { getMushafAudioStrings } from '../i18n/mushafAudio';
+import { ReaderDialog } from './ReaderDialog';
+import '../styles/reader.css';
 
 interface MushafImageViewProps {
     surahId: number;
@@ -49,6 +53,10 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const [isDualPageMode, setIsDualPageMode] = useState(false);
     const [showControls, setShowControls] = useState(true);
     const [isNavigatorOpen, setIsNavigatorOpen] = useState(false);
+    const [audioChooserOpen, setAudioChooserOpen] = useState(false);
+    const [audioSurahId, setAudioSurahId] = useState(surahId);
+    const [audioAyahNumber, setAudioAyahNumber] = useState(initialAyah || 1);
+    const closeAudioChooser = useCallback(() => setAudioChooserOpen(false), []);
 
     // Marker position state (percentage based)
     const [showMarkerFeedback, setShowMarkerFeedback] = useState(false);
@@ -57,7 +65,9 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     const { currentLanguage } = useLanguage();
     const strings = getReadingCenterStrings(currentLanguage);
     const ui = getUIStrings(currentLanguage), navigation = getDigitalReaderStrings(currentLanguage), labels = getAppUiStrings(currentLanguage);
-    const { quranData } = useQuranData(currentLanguage);
+    const reader = getReaderStrings(currentLanguage);
+    const audioStrings = getMushafAudioStrings(currentLanguage);
+    const { quranData, isLoading: dataLoading, error: dataError } = useQuranData(currentLanguage);
 
     // Orientation detection
     const { isLandscape } = useOrientation();
@@ -79,10 +89,13 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
         if (feedbackTimer.current) clearTimeout(feedbackTimer.current);
     }, [currentPage]);
 
-    const { currentSurahId, currentAyahNumber, isPlaying } = useAudioStore();
+    const { currentSurahId, currentAyahNumber, isPlaying, isLoading: audioLoading } = useAudioStore();
     const { mushafEdition, setMushafEdition } = useSettingsStore();
     const { readingMarker, setLastRead, setReadingMarker } = useReadingStore();
     const currentEdition = getMushafEdition(mushafEdition) || MUSHAF_EDITIONS[0];
+    // Local Diyanet files include front matter and use a different page index.
+    // Never infer an audio target or change a saved image-page marker from it.
+    const supportsPageAudio = currentEdition.id === 'madina';
 
     const isLastReadPage = readingMarker?.page === currentPage &&
         readingMarker.readingMode === 'mushaf' && readingMarker.mushafEdition === mushafEdition;
@@ -125,9 +138,43 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
         }
     }, [currentPage, quranData, setLastRead, mushafEdition]);
 
-    const audioPage = currentSurahId && currentAyahNumber
-        ? getPageForAyah(currentSurahId, currentAyahNumber) : null;
-    const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying, setCurrentPage, followAudioInitially);
+    // Use the corpus page index, not the estimated page/ayah interpolation.
+    const audioPage = quranData.find(surah => surah.id === currentSurahId)?.ayahs
+        .find(ayah => ayah.ayah_number === currentAyahNumber)?.page ?? null;
+    const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying && supportsPageAudio, setCurrentPage, followAudioInitially && supportsPageAudio);
+    const pageSurah = quranData.find(surah => surah.ayahs.some(ayah => ayah.page === displayRightPage));
+    const pageFirstAyah = pageSurah?.ayahs.find(ayah => ayah.page === displayRightPage);
+    const chosenSurah = quranData.find(surah => surah.id === audioSurahId);
+    const chosenAyah = chosenSurah?.ayahs.find(ayah => ayah.ayah_number === audioAyahNumber) ?? chosenSurah?.ayahs[0];
+    const canStartAudio = !dataLoading && !dataError && (supportsPageAudio ? !!pageFirstAyah : quranData.some(surah => surah.ayahs.length > 0));
+    const openAudioChooser = () => {
+        const audio = useAudioStore.getState();
+        setAudioSurahId(audio.currentSurahId ?? surahId);
+        setAudioAyahNumber(audio.currentAyahNumber ?? initialAyah ?? 1);
+        setAudioChooserOpen(true);
+    };
+    const playChosenAyah = () => {
+        if (dataLoading || dataError || !chosenSurah || !chosenAyah) return;
+        useAudioStore.getState().play(chosenSurah.id, chosenAyah.id, chosenAyah.ayah_number, chosenSurah.name_turkish, chosenSurah.verse_count);
+        closeAudioChooser();
+    };
+    const toggleAudio = () => {
+        const audio = useAudioStore.getState();
+        if (audio.isPlaying) { audio.pause(); return; }
+        if (audio.isLoading || dataLoading || dataError) return;
+        if (!supportsPageAudio) {
+            if (audio.audioElement?.src && audio.currentAyahId !== null) audio.resume();
+            else openAudioChooser();
+            return;
+        }
+        if (!pageSurah || !pageFirstAyah) return;
+        const pausedPage = quranData.find(surah => surah.id === audio.currentSurahId)?.ayahs
+            .find(ayah => ayah.id === audio.currentAyahId)?.page;
+        const pausedOnVisiblePage = pausedPage === displayRightPage || (isDualPageMode && pausedPage === displayLeftPage);
+        if (audio.audioElement?.src && pausedOnVisiblePage) audio.resume();
+        else audio.play(pageSurah.id, pageFirstAyah.id, pageFirstAyah.ayah_number, pageSurah.name_turkish, pageSurah.verse_count);
+        // Playback and automatic page following are independent controls.
+    };
 
     // Reset loading state and zoom when page changes
     useEffect(() => {
@@ -349,11 +396,50 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
     return (
         <div className="flex flex-col h-full bg-background relative">
             <div
-                className={`absolute left-4 z-50 ${showControls ? '' : 'hidden'}`}
+                className={`absolute left-4 right-4 z-50 flex flex-wrap items-center gap-2 ${showControls ? '' : 'hidden'}`}
                 style={{ top: 'calc(env(safe-area-inset-top, 0px) + 6rem)' }}
+                dir={currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr'}
             >
-                <AudioFollowButton isFollowing={isFollowing} onToggle={() => setIsFollowing(value => !value)} />
+                <button
+                    type="button"
+                    onClick={toggleAudio}
+                    disabled={!isPlaying && (audioLoading || !canStartAudio)}
+                    aria-label={isPlaying ? ui.pause : ui.playAyah}
+                    aria-busy={audioLoading}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm disabled:opacity-50"
+                >
+                    {audioLoading && !isPlaying ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        : isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+                    {isPlaying ? ui.pause : audioLoading ? ui.loading : reader.listen}
+                </button>
+                <AudioFollowButton isFollowing={supportsPageAudio && isFollowing} disabled={!supportsPageAudio} onToggle={() => setIsFollowing(value => !value)} />
+                <button type="button" onClick={openAudioChooser} disabled={dataLoading || !!dataError || !quranData.length}
+                    className="min-h-11 rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground shadow-sm disabled:opacity-50">
+                    {audioStrings.choose}
+                </button>
+                {!supportsPageAudio && <p className="w-full max-w-sm rounded-lg bg-card/95 px-3 py-2 text-xs text-foreground">{audioStrings.unavailable}</p>}
             </div>
+            {audioChooserOpen && <div className="reader-theme" dir={currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr'}>
+                <ReaderDialog title={audioStrings.title} closeLabel={ui.close} onClose={closeAudioChooser}>
+                    {!supportsPageAudio && <p className="mb-4 text-sm text-muted-foreground">{audioStrings.explanation}</p>}
+                    <div className="flex flex-col gap-4">
+                        <label className="flex flex-col gap-2">{audioStrings.surah}
+                            <select className="min-h-11 rounded-xl border border-border bg-card p-2 text-foreground" value={audioSurahId}
+                                onChange={event => { setAudioSurahId(Number(event.target.value)); setAudioAyahNumber(1); }}>
+                                {quranData.map(surah => <option key={surah.id} value={surah.id}>{surah.id}. {surah.name_turkish}</option>)}
+                            </select>
+                        </label>
+                        <label className="flex flex-col gap-2">{audioStrings.ayah}
+                            <select className="min-h-11 rounded-xl border border-border bg-card p-2 text-foreground" value={chosenAyah?.ayah_number ?? ''}
+                                onChange={event => setAudioAyahNumber(Number(event.target.value))}>
+                                {chosenSurah?.ayahs.map(ayah => <option key={ayah.id} value={ayah.ayah_number}>{ayah.ayah_number}</option>)}
+                            </select>
+                        </label>
+                        <button type="button" onClick={playChosenAyah} disabled={audioLoading || dataLoading || !!dataError || !chosenAyah}
+                            className="min-h-11 rounded-xl bg-primary px-4 py-3 font-medium text-primary-foreground disabled:opacity-50">{reader.listen}</button>
+                    </div>
+                </ReaderDialog>
+            </div>}
             {/* Floating Toggle Button - Always visible when controls hidden */}
             {/* Floating Toggle Button removed - Use tap to toggle */}
 

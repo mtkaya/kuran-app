@@ -32,4 +32,14 @@ describe('audio follow control wording', () => {
         rerender(<AudioFollowButton isFollowing={true} onToggle={onToggle} />);
         expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
     });
+
+    it('does not enable following when page mapping is unavailable', () => {
+        language.currentLanguage = 'tr';
+        const onToggle = vi.fn();
+        render(<AudioFollowButton isFollowing={false} onToggle={onToggle} disabled />);
+        const button = screen.getByRole('button', { name: labels.tr });
+        expect(button).toBeDisabled();
+        fireEvent.click(button);
+        expect(onToggle).not.toHaveBeenCalled();
+    });
 });

@@ -121,7 +121,7 @@ describe('digital Mushaf approved layout and text integrity', () => {
         act(() => useAudioStore.setState({ isPlaying: false })); act(() => useAudioStore.setState({ isPlaying: true }));
         expect(page()).toHaveAttribute('data-page', '9');
         fireEvent.click(controls().getByRole('button', { name: 'Diğer' }));
-        fireEvent.click(screen.getByRole('button', { name: 'Sesi takip et' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Okunan ayeti takip et' }));
         expect(page()).toHaveAttribute('data-page', '8');
     });
     it('restores the saved page when no explicit page was requested and paused audio points elsewhere', () => {

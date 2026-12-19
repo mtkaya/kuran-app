@@ -2,9 +2,13 @@
 import React from 'react';
 import { Sun, Moon, Monitor } from 'lucide-react';
 import { useSettingsStore } from '../store/settingsStore';
+import { useLanguage } from '../context/LanguageContext';
+import { getUIStrings } from '../i18n/strings';
 
 export const ThemeToggle: React.FC = () => {
     const { theme, setTheme } = useSettingsStore();
+    const { currentLanguage } = useLanguage();
+    const ui = getUIStrings(currentLanguage);
 
     const toggleTheme = () => {
         if (theme === 'light') {
@@ -29,9 +33,9 @@ export const ThemeToggle: React.FC = () => {
 
     const getLabel = () => {
         switch (theme) {
-            case 'light': return 'Light';
-            case 'dark': return 'Dark';
-            case 'system': return 'Auto';
+            case 'light': return ui.lightMode;
+            case 'dark': return ui.darkMode;
+            case 'system': return ui.systemMode;
         }
     };
 
@@ -39,7 +43,7 @@ export const ThemeToggle: React.FC = () => {
         <button
             onClick={toggleTheme}
             className="p-2 rounded-full hover:bg-white/10 text-white/80 transition-colors"
-            aria-label={`Theme: ${getLabel()}`}
+            aria-label={`${ui.theme}: ${getLabel()}`}
         >
             {getIcon()}
         </button>

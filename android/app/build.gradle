@@ -2,7 +2,7 @@ apply plugin: 'com.android.application'
 
 // Imzalama bilgisi depoya girmez: android/keystore.properties dosyasindan okunur.
 // Dosya yoksa release derlemesi imzasiz cikar, yapilandirma hata vermez.
-def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystorePropertiesFile = rootProject.file(System.getenv('QURAN_KEYSTORE_PROPERTIES') ?: "keystore.properties")
 def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
@@ -43,6 +43,11 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+}
+
+// Optional isolated release output: keep previous APK/AAB artifacts untouched.
+if (System.getenv('QURAN_ANDROID_BUILD_DIR')) {
+    layout.buildDirectory = file(System.getenv('QURAN_ANDROID_BUILD_DIR'))
 }
 
 

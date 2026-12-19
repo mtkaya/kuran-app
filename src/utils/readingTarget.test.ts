@@ -9,6 +9,13 @@ const saved = {
     readingMode: 'digital' as const,
 };
 describe('explicit resume targets', () => {
+    it('keeps final Diyanet image-file addresses without accepting them for other reading modes', () => {
+        const marker = { ...saved, surahId: 114, ayahNumber: 6, page: 606, readingMode: 'mushaf' as const, mushafEdition: 'diyanet' };
+        expect(readingTarget(114, readingHref(marker).split('?')[1], null)).toMatchObject({ page: 606, readingMode: 'mushaf', mushafEdition: 'diyanet' });
+        for (const mode of ['digital', 'normal']) expect(readingTarget(114, `?ayah=6&page=606&mode=${mode}&edition=diyanet`, null)).not.toHaveProperty('page');
+        expect(readingTarget(114, '?ayah=6&page=606&mode=mushaf&edition=madina', null)).not.toHaveProperty('page');
+        expect(readingTarget(114, '?ayah=6&page=607&mode=mushaf&edition=diyanet', null)).not.toHaveProperty('page');
+    });
     it('does not change the image edition when opening a normal verse marker', () => {
         expect(
             readingHref({

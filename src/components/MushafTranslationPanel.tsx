@@ -5,12 +5,13 @@ import { useNotesStore } from '../store/notesStore';
 import { NoteModal } from './NoteModal';
 import { Ayah } from '../types';
 import { arabicFontStack, digitalArabicFontChoice } from '../utils/arabicFont';
+import type { getUIStrings } from '../i18n/strings';
 
 interface MushafTranslationPanelProps {
     pageAyahs: Ayah[];
     currentAyahId: number | null;
     onAyahClick: (ayah: Ayah) => void;
-    ui: any; // UI strings object
+    ui: ReturnType<typeof getUIStrings>;
 }
 
 export const MushafTranslationPanel: React.FC<MushafTranslationPanelProps> = ({
@@ -113,10 +114,11 @@ export const MushafTranslationPanel: React.FC<MushafTranslationPanelProps> = ({
                                             ? 'text-amber-600 bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-400'
                                             : 'text-muted-foreground hover:bg-secondary opacity-0 group-hover:opacity-100'
                                         }`}
-                                    title="Not Ekle/Düzenle"
+                                    title={ui.editNote}
+                                    aria-label={ui.editNote}
                                 >
                                     <FileText className="w-3.5 h-3.5" />
-                                    {hasNotes && <span>Notum Var</span>}
+                                    {hasNotes && <span>{ui.myNotes}</span>}
                                 </button>
                             </div>
                         </div>

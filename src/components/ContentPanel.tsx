@@ -21,6 +21,9 @@ import { contentService } from '../services/contentService';
 import { ContentType, TefsirContent, ContentProvider } from '../types/content';
 import { Ayah } from '../types';
 import { arabicFontStack } from '../utils/arabicFont';
+import { useLanguage } from '../context/LanguageContext';
+import { getUIStrings } from '../i18n/strings';
+import { getAppUiStrings } from '../i18n/appUi';
 
 interface ContentPanelProps {
     currentAyah: Ayah | null;
@@ -30,9 +33,9 @@ interface ContentPanelProps {
 }
 
 // Tab configuration
-const TABS: { id: ContentType; label: string; labelTr: string; icon: React.ReactNode }[] = [
-    { id: 'meal', label: 'Translation', labelTr: 'Meal', icon: <BookOpen className="w-4 h-4" /> },
-    { id: 'tefsir', label: 'Tafsir', labelTr: 'Tefsir', icon: <Book className="w-4 h-4" /> },
+const TABS: { id: ContentType; icon: React.ReactNode }[] = [
+    { id: 'meal', icon: <BookOpen className="w-4 h-4" /> },
+    { id: 'tefsir', icon: <Book className="w-4 h-4" /> },
 ];
 
 export const ContentPanel: React.FC<ContentPanelProps> = ({
@@ -42,6 +45,8 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
     embedded = false,
 }) => {
     const { arabicFont } = useSettingsStore();
+    const { currentLanguage } = useLanguage();
+    const ui = getUIStrings(currentLanguage), labels = getAppUiStrings(currentLanguage);
     const {
         activeTab,
         setActiveTab,
@@ -108,7 +113,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
             return (
                 <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                     <BookOpen className="w-12 h-12 mb-4 opacity-50" />
-                    <p className="text-sm">Görüntülemek için bir ayet seçin</p>
+                    <p className="text-sm">{labels.selectVerse}</p>
                 </div>
             );
         }
@@ -160,14 +165,14 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                                 className="flex items-center gap-1 px-2 py-1 text-xs rounded-lg bg-secondary text-muted-foreground hover:bg-secondary/80"
                             >
                                 <Settings2 className="w-3 h-3" />
-                                Kaynak
+                                {ui.sources}
                             </button>
                         </div>
 
                         {/* Provider Selection Modal */}
                         {showProviderSelect && (
                             <div className="p-3 rounded-xl bg-secondary/50 border border-border/50">
-                                <p className="text-xs font-medium text-muted-foreground mb-2">Tefsir Kaynağı Seçin</p>
+                                <p className="text-xs font-medium text-muted-foreground mb-2">{labels.selectTafsir}</p>
                                 <div className="space-y-2">
                                     {tefsirProviders.map((provider) => (
                                         <ProviderOption
@@ -193,13 +198,13 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                         {isLoadingContent ? (
                             <div className="flex items-center justify-center py-8">
                                 <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                                <span className="ml-2 text-sm text-muted-foreground">Yükleniyor...</span>
+                                <span className="ml-2 text-sm text-muted-foreground">{ui.loading}</span>
                             </div>
                         ) : contentError ? (
                             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-                                <p className="text-sm">{contentError}</p>
+                                <p className="text-sm">{ui.pageLoadError}</p>
                                 <p className="text-xs mt-2">
-                                    Bu tefsir henüz yapılandırılmamış veya API bağlantısı gerekli.
+                                    {labels.unavailable}
                                 </p>
                             </div>
                         ) : tefsirContent ? (
@@ -207,7 +212,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                                 <p className="text-base leading-relaxed">{tefsirContent.text}</p>
                                 {tefsirContent.references && tefsirContent.references.length > 0 && (
                                     <div className="mt-4 pt-4 border-t border-border/50">
-                                        <p className="text-xs font-medium text-muted-foreground mb-2">Referanslar:</p>
+                                        <p className="text-xs font-medium text-muted-foreground mb-2">{ui.sources}</p>
                                         <ul className="text-xs text-muted-foreground">
                                             {tefsirContent.references.map((ref, i) => (
                                                 <li key={i}>{ref}</li>
@@ -219,8 +224,8 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                         ) : (
                             <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
                                 <Book className="w-10 h-10 mb-3 opacity-50" />
-                                <p className="text-sm">Tefsir içeriği hazırlanıyor</p>
-                                <p className="text-xs mt-1">Yakında eklenecek</p>
+                                <p className="text-sm">{ui.tefsir}</p>
+                                <p className="text-xs mt-1">{labels.unavailable}</p>
                             </div>
                         )}
                     </div>
@@ -230,8 +235,8 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                 return (
                     <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
                         <Link2 className="w-12 h-12 mb-4 opacity-50" />
-                        <p className="text-sm">İlgili ayetler özelliği</p>
-                        <p className="text-xs mt-1">Yakında AI destekli olarak eklenecek</p>
+                        <p className="text-sm">{ui.relatedVerses}</p>
+                        <p className="text-xs mt-1">{labels.unavailable}</p>
                     </div>
                 );
 
@@ -271,7 +276,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
 
                 <div className="flex items-center gap-2">
                     <span className="text-xs text-muted-foreground">
-                        {isExpanded ? 'Daralt' : 'Genişlet'}
+                        {isExpanded ? labels.collapse : labels.expand}
                     </span>
                     {isExpanded ? (
                         <ChevronDown className="w-5 h-5 text-muted-foreground" />
@@ -300,7 +305,7 @@ export const ContentPanel: React.FC<ContentPanelProps> = ({
                 `}
                             >
                                 {tab.icon}
-                                <span className="hidden sm:inline">{tab.labelTr}</span>
+                                <span className="hidden sm:inline">{tab.id === 'meal' ? ui.translation : ui.tefsir}</span>
                             </button>
                         ))}
                     </div>

@@ -1,0 +1,5 @@
+# Development-only, reproducible read-only image/number verification.
+# Not used by the app, native packages, or npm installation.
+numpy==2.5.1
+Pillow==12.3.0
+scipy==1.18.1

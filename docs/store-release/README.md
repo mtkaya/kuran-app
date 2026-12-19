@@ -1,9 +1,15 @@
 # Telefon ve tablet yayın hazırlığı — 16 Aralık 2026
 
-> **17 Aralık güncellemesi:** App Store oturumu açıldı; canlı 1.0.9 (8), son
-> yükleme 1.0.9 (15) doğrulandı. Yeni logolu **1.0.10 (16)** dağıtım imzalı IPA
-> üretildi; **537 test** geçti. İçerik hakları beyanı henüz doğrulanmadığından
-> yükleme/inceleme gönderimi yapılmadı. [Güncel rapor](appstore-20261217.md).
+> **Diyanet ayet numarası işaretçisi / (26):** [6236 konumun doğrulaması, regresyonlar ve cihaz durumu](diyanet-ayah-markers-20261219.md). Sabit işaret ayrıdır; metinler/kayıt şeması değişmedi. PR #24 taslak.
+
+> **iPad Dinle sonrası kararma / (24):** [Düzeltme, kayıt kontrolü ve cihaz bağlantı durumu](ipad-spread-visibility-20261219.md).
+
+> **Diyanet Mushaf takibi / iPad (23):** [Doğrulanmış sayfa–ayet indeksi ve test raporu](diyanet-page-index-20261219.md).
+
+> **19 Aralık güncellemesi:** Intro/arayüz dilleri ve yeni anahtarla imzalı
+> Android internal test paketi için [takip raporu](intro-internal-20261219.md).
+> **17 Aralık:** App Store **1.0.10 (16)** incelemeye gönderildi; son doğrulanan
+> durum Waiting for Review, manuel yayın. [Gönderim raporu](appstore-20261217.md).
 > Aşağıdaki 16 Aralık metni geçmiş kontroldür; sonraki anahtar sıfırlama ve
 > App Store oturumu gelişmelerinden önceki durumu anlatır.
 

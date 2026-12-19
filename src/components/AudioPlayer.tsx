@@ -210,7 +210,7 @@ export const AudioPlayer: React.FC = () => {
                         <button
                             onClick={stop}
                             className="p-2 rounded-lg hover:bg-secondary transition-colors text-muted-foreground"
-                            aria-label="Close"
+                            aria-label={ui.close}
                         >
                             <X className="w-4 h-4" />
                         </button>

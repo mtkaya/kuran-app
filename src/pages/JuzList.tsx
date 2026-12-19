@@ -10,9 +10,13 @@ import { JUZ_DATA, TOTAL_JUZ } from '../data/juzData';
 import { useMemo, useState } from 'react';
 import { useSettingsStore } from '../store/settingsStore';
 import { arabicFontStack } from '../utils/arabicFont';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
+import { getUIStrings } from '../i18n/strings';
+import { getAppUiStrings } from '../i18n/appUi';
 
 export default function JuzList() {
     const { currentLanguage } = useLanguage();
+    const labels = getAppUiStrings(currentLanguage), reading = getReadingCenterStrings(currentLanguage), ui = getUIStrings(currentLanguage);
     const { quranData } = useQuranData(currentLanguage);
     const { arabicFont } = useSettingsStore();
     const [expandedJuz, setExpandedJuz] = useState<number | null>(null);
@@ -42,7 +46,7 @@ export default function JuzList() {
     };
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-background" dir={currentLanguage === 'ar' || currentLanguage === 'ur' ? 'rtl' : 'ltr'}>
             {/* Header */}
             <header
                 className="gradient-header text-white px-safe"
@@ -52,13 +56,14 @@ export default function JuzList() {
                     <div className="flex items-center gap-3 mb-4">
                         <Link
                             to="/"
+                            aria-label={labels.back}
                             className="p-2 -ml-2 hover:bg-white/10 rounded-full transition-colors"
                         >
                             <ArrowLeft className="w-5 h-5" />
                         </Link>
                         <div className="flex-1">
-                            <h1 className="text-lg font-bold">Cüz Cüz Kur'an</h1>
-                            <p className="text-white/60 text-xs">30 Cüz • 60 Hizb</p>
+                            <h1 className="text-lg font-bold">{reading.juz}</h1>
+                            <p className="text-white/60 text-xs">30 {labels.juz} • 60 {labels.hizb}</p>
                         </div>
                         <BookOpen className="w-6 h-6 opacity-60" />
                     </div>
@@ -66,13 +71,13 @@ export default function JuzList() {
                     {/* Stats */}
                     <div className="flex gap-4 text-sm">
                         <div className="px-3 py-1.5 bg-white/10 rounded-full">
-                            <span className="text-white/80">{TOTAL_JUZ} Cüz</span>
+                            <span className="text-white/80">{TOTAL_JUZ} {labels.juz}</span>
                         </div>
                         <div className="px-3 py-1.5 bg-white/10 rounded-full">
-                            <span className="text-white/80">60 Hizb</span>
+                            <span className="text-white/80">60 {labels.hizb}</span>
                         </div>
                         <div className="px-3 py-1.5 bg-white/10 rounded-full">
-                            <span className="text-white/80">604 Sayfa</span>
+                            <span className="text-white/80">604 {ui.page}</span>
                         </div>
                     </div>
                 </div>
@@ -94,7 +99,7 @@ export default function JuzList() {
                             >
                                 {/* Juz Number */}
                                 <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary/70 flex flex-col items-center justify-center text-primary-foreground shadow-lg">
-                                    <span className="text-xs font-medium opacity-80">Cüz</span>
+                                    <span className="text-xs font-medium opacity-80">{labels.juz}</span>
                                     <span className="text-xl font-bold">{juz.juzNumber}</span>
                                 </div>
 
@@ -126,7 +131,7 @@ export default function JuzList() {
                             {expandedJuz === juz.juzNumber && (
                                 <div className="border-t border-border bg-secondary/30 p-3">
                                     <p className="text-xs text-muted-foreground mb-2 px-1">
-                                        Bu cüzdeki sureler:
+                                        {labels.surahsInJuz}
                                     </p>
                                     <div className="grid grid-cols-2 gap-2">
                                         {juz.surahsInJuz.map(surah => (
@@ -151,7 +156,7 @@ export default function JuzList() {
                                         className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:bg-primary/90 transition-colors"
                                     >
                                         <BookOpen className="w-4 h-4" />
-                                        Cüzü Oku
+                                        {labels.readJuz}
                                     </Link>
                                 </div>
                             )}
@@ -161,11 +166,9 @@ export default function JuzList() {
 
                 {/* Info Card */}
                 <div className="mt-6 p-4 bg-secondary/30 rounded-xl border border-border">
-                    <h3 className="font-semibold text-foreground mb-2">📚 Cüz Nedir?</h3>
+                    <h3 className="font-semibold text-foreground mb-2">📚 {labels.juzAboutTitle}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                        Kur'an-ı Kerim 30 eşit parçaya (cüz) bölünmüştür. Her cüz yaklaşık 20 sayfa içerir
-                        ve 2 hizbe ayrılır. Ramazan ayında her gün bir cüz okuyarak bir ayda Kur'an
-                        hatmi tamamlanabilir.
+                        {labels.juzAbout}
                     </p>
                 </div>
             </main>

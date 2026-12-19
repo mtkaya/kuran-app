@@ -9,6 +9,8 @@ import { useQuranData } from '../hooks/useQuranData';
 import { useLanguage } from '../context/LanguageContext';
 import { getReadingCenterStrings } from '../i18n/readingCenter';
 import { arabicFontStack, digitalArabicFontChoice } from '../utils/arabicFont';
+import { getUIStrings } from '../i18n/strings';
+import { getDigitalReaderStrings } from '../i18n/digitalReader';
 
 interface MushafTextViewProps {
     initialPage?: number;
@@ -39,6 +41,7 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
     const { readingMarker, setLastRead, setReadingMarker } = useReadingStore();
     const { currentLanguage } = useLanguage();
     const strings = getReadingCenterStrings(currentLanguage);
+    const ui = getUIStrings(currentLanguage), navigation = getDigitalReaderStrings(currentLanguage);
     const { quranData } = useQuranData(currentLanguage);
 
     const isLastReadPage = readingMarker?.page === currentPage && readingMarker.readingMode === 'digital';
@@ -124,7 +127,7 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                 }
             } catch (err) {
                 if (isMounted) {
-                    setError('Sayfa yüklenemedi');
+                    setError('pageLoadError');
                 }
             } finally {
                 if (isMounted) {
@@ -315,7 +318,7 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                     onClick={handleZoomOut}
                     disabled={zoom <= MIN_ZOOM}
                     className="p-1.5 rounded-full hover:bg-secondary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                    aria-label="Uzaklaştır"
+                    aria-label={navigation.zoomOut}
                 >
                     <ZoomOut className="w-4 h-4" />
                 </button>
@@ -326,7 +329,7 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                     onClick={handleZoomIn}
                     disabled={zoom >= MAX_ZOOM}
                     className="p-1.5 rounded-full hover:bg-secondary disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                    aria-label="Yakınlaştır"
+                    aria-label={navigation.zoomIn}
                 >
                     <ZoomIn className="w-4 h-4" />
                 </button>
@@ -334,7 +337,7 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                     <button
                         onClick={resetZoom}
                         className="p-1.5 rounded-full hover:bg-secondary transition-colors ml-1"
-                        aria-label="Sıfırla"
+                        aria-label={navigation.resetZoom}
                     >
                         <RotateCcw className="w-4 h-4" />
                     </button>
@@ -353,7 +356,7 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                         goToNextPage();
                     }}
                     className="absolute left-0 top-0 bottom-0 w-12 sm:w-16 z-20 flex items-center justify-start group transition-all duration-300 outline-none"
-                    aria-label="Sonraki sayfa"
+                    aria-label={navigation.nextPage}
                 >
                     {/* Full height gradient background */}
                     <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -375,7 +378,7 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                         goToPrevPage();
                     }}
                     className="absolute right-0 top-0 bottom-0 w-12 sm:w-16 z-20 flex items-center justify-end group transition-all duration-300 outline-none"
-                    aria-label="Önceki sayfa"
+                    aria-label={navigation.previousPage}
                 >
                     {/* Full height gradient background */}
                     <div className="absolute inset-0 bg-gradient-to-l from-background/80 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
@@ -418,12 +421,12 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                 {/* Error State */}
                 {error && (
                     <div className="text-center py-12 text-destructive">
-                        <p>{error}</p>
+                        <p>{ui.pageLoadError}</p>
                         <button
                             onClick={() => setCurrentPage(currentPage)}
                             className="mt-4 px-4 py-2 bg-primary/10 text-primary rounded-lg"
                         >
-                            Tekrar Dene
+                            {ui.retry}
                         </button>
                     </div>
                 )}
@@ -481,7 +484,7 @@ export const MushafTextView: React.FC<MushafTextViewProps> = ({
                         <Flag className={`w-5 h-5 ${isLastReadPage ? 'fill-white' : ''}`} />
                     </button>
 
-                    <span className="text-sm text-muted-foreground">Sayfa</span>
+                    <span className="text-sm text-muted-foreground">{ui.page}</span>
                     <span className="px-3 py-1 bg-primary/10 text-primary font-bold rounded-lg">
                         {currentPage}
                     </span>

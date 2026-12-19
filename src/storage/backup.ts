@@ -1,4 +1,5 @@
 import { LanguageCode } from '../context/LanguageContext';
+import { readingPageLimit } from '../utils/mushafPageBounds';
 import {
     Bookmark,
     Note,
@@ -88,7 +89,7 @@ function position(value: unknown): ReadingPosition | null {
         throw new BackupError('invalid');
     if (
         value.page !== undefined &&
-        (!Number.isInteger(value.page) || value.page < 1 || value.page > 604)
+        (!Number.isInteger(value.page) || value.page < 1 || value.page > readingPageLimit(value.readingMode, value.mushafEdition))
     )
         throw new BackupError('invalid');
     if (value.timestamp !== undefined && !finite(value.timestamp))

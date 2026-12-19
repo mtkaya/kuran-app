@@ -3,6 +3,10 @@ import { X, Save, FileText } from 'lucide-react';
 import { useSettingsStore } from '../store/settingsStore';
 import { arabicFontStack } from '../utils/arabicFont';
 import { PersistenceNotice } from './PersistenceNotice';
+import { useLanguage } from '../context/LanguageContext';
+import { getUIStrings } from '../i18n/strings';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
+import { getAppUiStrings } from '../i18n/appUi';
 
 interface NoteModalProps {
     isOpen: boolean;
@@ -27,6 +31,8 @@ export const NoteModal: React.FC<NoteModalProps> = ({
 }) => {
     const { arabicFont } = useSettingsStore();
     const [content, setContent] = useState(initialContent);
+    const { currentLanguage } = useLanguage();
+    const ui = getUIStrings(currentLanguage), labels = getAppUiStrings(currentLanguage), reading = getReadingCenterStrings(currentLanguage);
 
     useEffect(() => {
         setContent(initialContent);
@@ -41,10 +47,11 @@ export const NoteModal: React.FC<NoteModalProps> = ({
                 <div className="flex items-center justify-between p-4 border-b border-border">
                     <div className="flex items-center gap-2">
                         <FileText className="w-5 h-5 text-amber-500" />
-                        <h3 className="font-semibold">Not Ekle</h3>
+                        <h3 className="font-semibold">{initialContent ? ui.editNote : ui.addNote}</h3>
                     </div>
                     <button
                         onClick={onClose}
+                        aria-label={ui.close}
                         className="p-1 hover:bg-secondary rounded-lg transition-colors"
                     >
                         <X className="w-5 h-5" />
@@ -69,7 +76,9 @@ export const NoteModal: React.FC<NoteModalProps> = ({
                     <textarea
                         value={content}
                         onChange={(e) => setContent(e.target.value)}
-                        placeholder="Bu ayet hakkında notunuzu yazın..."
+                        placeholder={labels.notePlaceholder}
+                        aria-label={ui.addNote}
+                        dir="auto"
                         className="w-full p-3 bg-secondary rounded-lg text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/50 min-h-[120px]"
                         autoFocus
                     />
@@ -81,7 +90,7 @@ export const NoteModal: React.FC<NoteModalProps> = ({
                         onClick={onClose}
                         className="flex-1 py-2 px-4 text-sm text-muted-foreground hover:bg-secondary rounded-lg transition-colors"
                     >
-                        İptal
+                        {reading.cancel}
                     </button>
                     <button
                         onClick={() => onSave(content)}
@@ -89,7 +98,7 @@ export const NoteModal: React.FC<NoteModalProps> = ({
                         className="flex-1 py-2 px-4 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                         <Save className="w-4 h-4" />
-                        Kaydet
+                        {ui.cardSave}
                     </button>
                 </div>
             </div>

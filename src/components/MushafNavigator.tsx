@@ -5,6 +5,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { JUZ_DATA, JuzInfo } from '../data/juzData';
 import { getPageForAyah, PAGE_COUNT } from '../data/pageMapping';
 import { Surah } from '../types';
+import { getReadingCenterStrings } from '../i18n/readingCenter';
+import { getUIStrings } from '../i18n/strings';
+import { getAppUiStrings } from '../i18n/appUi';
 
 interface MushafNavigatorProps {
     isOpen: boolean;
@@ -12,6 +15,8 @@ interface MushafNavigatorProps {
     currentPage: number;
     onPageChange: (page: number) => void;
     surahId?: number;
+    pageCount?: number;
+    pageForAyah?: (surahId: number, ayahNumber: number) => number | null;
 }
 
 type Tab = 'page' | 'surah' | 'juz';
@@ -21,12 +26,15 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
     onClose,
     currentPage,
     onPageChange,
-    surahId
+    surahId,
+    pageCount = PAGE_COUNT,
+    pageForAyah = getPageForAyah,
 }) => {
     const [activeTab, setActiveTab] = useState<Tab>('page');
     const [searchTerm, setSearchTerm] = useState('');
     const { currentLanguage } = useLanguage();
     const { quranData } = useQuranData(currentLanguage);
+    const reading = getReadingCenterStrings(currentLanguage), ui = getUIStrings(currentLanguage), labels = getAppUiStrings(currentLanguage);
 
     // Reset state when opening
     React.useEffect(() => {
@@ -38,20 +46,14 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
 
     const handleSurahClick = (surah: Surah) => {
         onClose();
-        // Delay page change to allow drawer to close smoothly without frame drop
-        setTimeout(() => {
-            const page = getPageForAyah(surah.id, 1);
-            onPageChange(page);
-        }, 300);
+        const page = pageForAyah(surah.id, 1);
+        if (page !== null) onPageChange(page);
     };
 
     const handleJuzClick = (juz: JuzInfo) => {
         onClose();
-        // Delay page change to allow drawer to close smoothly without frame drop
-        setTimeout(() => {
-            const page = getPageForAyah(juz.startSurah, juz.startAyah);
-            onPageChange(page);
-        }, 300);
+        const page = pageForAyah(juz.startSurah, juz.startAyah);
+        if (page !== null) onPageChange(page);
     };
 
     const filteredSurahs = useMemo(() => {
@@ -97,7 +99,7 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                             }`}
                     >
                         <FileText className="w-5 h-5" />
-                        Sayfa
+                        {ui.page}
                     </button>
                     <button
                         onClick={() => setActiveTab('surah')}
@@ -107,7 +109,7 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                             }`}
                     >
                         <BookOpen className="w-5 h-5" />
-                        Sureler
+                        {reading.chapters}
                     </button>
                     <button
                         onClick={() => setActiveTab('juz')}
@@ -117,7 +119,7 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                             }`}
                     >
                         <Layers className="w-5 h-5" />
-                        Cüzler
+                        {reading.juz}
                     </button>
                 </div>
 
@@ -127,21 +129,22 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                         <div className="flex flex-col gap-8 py-8 items-center justify-center h-full">
                             <div className="text-center space-y-2">
                                 <h3 className="text-4xl font-bold font-mono">{currentPage}</h3>
-                                <p className="text-muted-foreground">/ {PAGE_COUNT}</p>
+                                <p className="text-muted-foreground">/ {pageCount}</p>
                             </div>
 
                             <div className="w-full max-w-sm px-4">
                                 <input
                                     type="range"
+                                    aria-label={ui.page}
                                     min="1"
-                                    max={PAGE_COUNT}
+                                    max={pageCount}
                                     value={currentPage}
                                     onChange={(e) => onPageChange(Number(e.target.value))}
                                     className="w-full h-2 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary"
                                 />
                                 <div className="flex justify-between mt-2 text-xs text-muted-foreground">
                                     <span>1</span>
-                                    <span>{PAGE_COUNT}</span>
+                                    <span>{pageCount}</span>
                                 </div>
                             </div>
 
@@ -153,10 +156,10 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                                     -10
                                 </button>
                                 <div className="p-3 text-center text-sm font-medium text-muted-foreground">
-                                    Hızlı Geçiş
+                                    {labels.quickJump}
                                 </div>
                                 <button
-                                    onClick={() => onPageChange(Math.min(PAGE_COUNT, currentPage + 10))}
+                                    onClick={() => onPageChange(Math.min(pageCount, currentPage + 10))}
                                     className="p-3 rounded-xl bg-secondary hover:bg-secondary/80 text-sm font-medium transition-colors active:scale-95"
                                 >
                                     +10
@@ -171,7 +174,8 @@ export const MushafNavigator: React.FC<MushafNavigatorProps> = ({
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <input
                                     type="text"
-                                    placeholder="Sure ara..."
+                                    placeholder={ui.searchPlaceholder}
+                                    aria-label={ui.searchPlaceholder}
                                     className="w-full pl-9 pr-4 py-2.5 bg-secondary rounded-lg text-sm outline-none focus:ring-2 focus:ring-primary/20"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Download, Flag } from 'lucide-react';
 import { useSettingsStore } from '../store/settingsStore';
 import { useLanguage } from '../context/LanguageContext';
@@ -8,14 +8,26 @@ import { getUIStrings } from '../i18n/strings';
 import { ReaderDialog } from './ReaderDialog';
 import { BrandMark } from './BrandMark';
 import '../styles/intro.css';
+import { INTRO_REPLAY_EVENT } from '../utils/intro';
 
 export function TutorialOverlay() {
     const { hasSeenTutorial, setHasSeenTutorial } = useSettingsStore();
     const { currentLanguage } = useLanguage();
     const s = getReadingCenterStrings(currentLanguage), labels = getReaderStrings(currentLanguage), ui = getUIStrings(currentLanguage);
     const [step, setStep] = useState(0);
-    const close = useCallback(() => setHasSeenTutorial(true), [setHasSeenTutorial]);
-    if (hasSeenTutorial) return null;
+    const [replaying, setReplaying] = useState(false);
+    useEffect(() => {
+        const replay = () => { setStep(0); setReplaying(true); };
+        window.addEventListener(INTRO_REPLAY_EVENT, replay);
+        return () => window.removeEventListener(INTRO_REPLAY_EVENT, replay);
+    }, []);
+    const close = useCallback(() => {
+        // Replaying the guide must not rewrite the user's saved settings.
+        if (!hasSeenTutorial) setHasSeenTutorial(true);
+        setReplaying(false);
+        setStep(0);
+    }, [hasSeenTutorial, setHasSeenTutorial]);
+    if (hasSeenTutorial && !replaying) return null;
     const steps = [
         { title: s.title, description: s.subtitle, icon: BookOpen },
         { title: s.fixedMarker, description: `${s.markerHint} ${s.noMarkerHint}`, icon: Flag },

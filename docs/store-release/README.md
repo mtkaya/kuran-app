@@ -1,5 +1,7 @@
 # Telefon ve tablet yayın hazırlığı — 16 Aralık 2026
 
+> **Diyanet ayet numarası işaretçisi / (26):** [6236 konumun doğrulaması, regresyonlar ve cihaz durumu](diyanet-ayah-markers-20261219.md). Sabit işaret ayrıdır; metinler/kayıt şeması değişmedi. PR #24 taslak.
+
 > **iPad Dinle sonrası kararma / (24):** [Düzeltme, kayıt kontrolü ve cihaz bağlantı durumu](ipad-spread-visibility-20261219.md).
 
 > **Diyanet Mushaf takibi / iPad (23):** [Doğrulanmış sayfa–ayet indeksi ve test raporu](diyanet-page-index-20261219.md).

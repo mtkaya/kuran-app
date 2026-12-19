@@ -23,6 +23,8 @@ import { getReaderStrings } from '../i18n/readerStrings';
 import { getMushafAudioStrings } from '../i18n/mushafAudio';
 import { getAudioFollowStrings } from '../i18n/audioFollow';
 import { ReaderDialog } from './ReaderDialog';
+import { ayahImageMarker } from '../utils/ayahImageMarkers';
+import { MushafAudioMarker } from './MushafAudioMarker';
 import '../styles/reader.css';
 
 interface MushafImageViewProps {
@@ -166,6 +168,10 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
         ? imagePageForAyah(mushafEdition, currentSurahId, currentAyahNumber, quranData) : null;
     const playingSurah = quranData.find(surah => surah.id === currentSurahId);
     const { isFollowing, setIsFollowing, stopFollowing } = useAudioFollow(audioPage, isPlaying && supportsPageAudio, setCurrentPage, followAudioInitially && supportsPageAudio);
+    const liveMarker = isFollowing && !audioLoading
+        ? ayahImageMarker(mushafEdition, currentSurahId, currentAyahNumber) : null;
+    const renderAudioMarker = (page: number, url: string) => liveMarker?.page === page && imageStates[imageRequestKey(url)] === 'loaded'
+        ? <MushafAudioMarker marker={liveMarker} /> : null;
     const firstVisibleAyah = getPageFirstAyah(firstVisiblePage);
     const pageSurah = quranData.find(surah => surah.id === firstVisibleAyah?.surah);
     const pageFirstAyah = pageSurah?.ayahs.find(ayah => ayah.ayah_number === firstVisibleAyah?.ayah);
@@ -604,6 +610,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                 <div className="pointer-events-auto flex items-center gap-2 bg-black/40 backdrop-blur-md border border-white/10 rounded-full p-1.5 shadow-lg mb-1">
                     <button
                         onClick={handleZoomOut}
+                        aria-label={navigation.zoomOut}
                         disabled={zoom <= MIN_ZOOM}
                         className="p-2.5 rounded-full hover:bg-white/10 text-white transition-colors disabled:opacity-30 active:scale-95"
                     >
@@ -612,6 +619,7 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                     <div className="w-px h-4 bg-white/20" />
                     <button
                         onClick={handleZoomIn}
+                        aria-label={navigation.zoomIn}
                         disabled={zoom >= MAX_ZOOM}
                         className="p-2.5 rounded-full hover:bg-white/10 text-white transition-colors disabled:opacity-30 active:scale-95"
                     >
@@ -845,10 +853,15 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                     </div>
                 ) : showSpread ? (
                     /* Dual Page Mode - Two pages side by side like a real book */
-                    <div className="flex items-center justify-center gap-1 md:gap-2 lg:gap-4 h-full px-2">
+                    <div className="flex items-center justify-center gap-1 md:gap-2 lg:gap-4 h-full px-2"
+                        style={{
+                            transition: isDragging ? 'none' : 'transform 0.2s ease',
+                            transform: `scale(${zoom}) translate(${position.x / zoom}px, ${position.y / zoom}px)`,
+                            transformOrigin: 'center center'
+                        }}>
                         {/* Left Page (higher page number in Quran) */}
                         {displayLeftPage <= pageCount && (
-                            <div className="flex-1 h-full flex items-center justify-center max-w-[48%]">
+                            <div className="relative flex-1 h-full flex items-center justify-center max-w-[48%]">
                                 <img
                                     key={imageRequestKey(leftImageUrl)}
                                     ref={image => observeImage(image, leftImageUrl)}
@@ -863,12 +876,13 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                                         transition: 'opacity 0.3s ease'
                                     }}
                                 />
+                                {renderAudioMarker(displayLeftPage, leftImageUrl)}
                             </div>
                         )}
                         {/* Page Divider / Binding Effect */}
                         <div className="w-px md:w-1 h-[80%] bg-gradient-to-b from-transparent via-border to-transparent opacity-50" />
                         {/* Right Page (lower page number in Quran) */}
-                        <div className="flex-1 h-full flex items-center justify-center max-w-[48%]">
+                        <div className="relative flex-1 h-full flex items-center justify-center max-w-[48%]">
                             <img
                                 key={imageRequestKey(rightImageUrl)}
                                 ref={image => observeImage(image, rightImageUrl, true)}
@@ -883,10 +897,17 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                                     transition: 'opacity 0.3s ease'
                                 }}
                             />
+                            {renderAudioMarker(displayRightPage, rightImageUrl)}
                         </div>
                     </div>
                 ) : (
                     /* Single Page Mode */
+                    <div className="relative flex h-full w-full items-center justify-center"
+                        style={{
+                            transition: isDragging ? 'none' : 'transform 0.2s ease',
+                            transform: `scale(${zoom}) translate(${position.x / zoom}px, ${position.y / zoom}px)`,
+                            transformOrigin: 'center center'
+                        }}>
                     <img
                         key={imageRequestKey(singleImageUrl)}
                         ref={image => observeImage(image, singleImageUrl, true)}
@@ -898,11 +919,11 @@ export const MushafImageView: React.FC<MushafImageViewProps> = ({ surahId, initi
                         className="max-w-full max-h-full object-contain select-none"
                         style={{
                             opacity: imageStates[imageRequestKey(singleImageUrl)] === 'loaded' ? 1 : 0,
-                            transition: isDragging ? 'none' : 'transform 0.2s ease, opacity 0.3s ease',
-                            transform: `scale(${zoom}) translate(${position.x / zoom}px, ${position.y / zoom}px)`,
-                            transformOrigin: 'center center'
+                            transition: 'opacity 0.3s ease'
                         }}
                     />
+                    {renderAudioMarker(currentPage, singleImageUrl)}
+                    </div>
                 )}
             </div>
 

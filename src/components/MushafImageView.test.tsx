@@ -286,6 +286,74 @@ describe('image Mushaf audio following', () => {
         expect(useAudioStore.getState().pause).not.toHaveBeenCalled();
     });
 
+    it('moves the audio cursor for each ayah within the SAME image, without touching the fixed marker', () => {
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: true, currentSurahId: 2, currentAyahNumber: 25, currentAyahId: 32 });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={6} followAudioInitially /></MemoryRouter>);
+        fireEvent.click(screen.getByRole('button', { name: 'Buraya sabit işaret koy' }));
+        const fixed = useReadingStore.getState().readingMarker;
+        expect(document.querySelector('[data-audio-marker]')).toBeNull();
+        fireEvent.load(screen.getByRole('img'));
+        expect(document.querySelector('[data-audio-marker="2:25"]')).toHaveAttribute('data-image-page', '6');
+        expect(document.querySelector('[data-audio-marker] ellipse')).toHaveAttribute('cx', '302.5');
+        const image = screen.getByRole('img');
+        act(() => useAudioStore.setState({ currentAyahNumber: 26, currentAyahId: 33 }));
+        expect(screen.getByRole('img')).toBe(image);
+        expect(document.querySelector('[data-audio-marker="2:25"]')).toBeNull();
+        const cursor = document.querySelector('[data-audio-marker="2:26"]');
+        expect(cursor).toHaveClass('pointer-events-none');
+        expect(cursor).toHaveAttribute('aria-hidden', 'true');
+        expect(cursor?.querySelector('ellipse')).toHaveAttribute('cx', '720.5');
+        expect(cursor?.querySelector('ellipse')).toHaveAttribute('cy', '909.5');
+        act(() => useAudioStore.setState({ isPlaying: false }));
+        expect(document.querySelector('[data-audio-marker="2:26"]')).not.toBeNull();
+        expect(useReadingStore.getState().readingMarker).toEqual(fixed);
+        fireEvent.click(screen.getByRole('button', { name: 'Okunan ayeti takip et' }));
+        expect(document.querySelector('[data-audio-marker]')).toBeNull();
+        expect(useReadingStore.getState().readingMarker).toEqual(fixed);
+    });
+
+    it('moves the cursor between the two spread images and waits for the new image to be ready', () => {
+        fixtures.isLandscape = true;
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: true, currentSurahId: 2, currentAyahNumber: 24, currentAyahId: 31 });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={5} followAudioInitially /></MemoryRouter>);
+        for (const image of screen.getAllByRole('img')) fireEvent.load(image);
+        expect(document.querySelector('[data-audio-marker]')).toHaveAttribute('data-image-page', '5');
+        act(() => useAudioStore.setState({ currentAyahNumber: 25, currentAyahId: 32 }));
+        expect(document.querySelector('[data-audio-marker]')).toBeNull();
+        for (const image of screen.getAllByRole('img')) fireEvent.load(image);
+        expect(document.querySelectorAll('[data-audio-marker]')).toHaveLength(1);
+        expect(document.querySelector('[data-audio-marker]')).toHaveAttribute('data-image-page', '6');
+    });
+
+    it('hides live geometry during buffering and never applies Diyanet coordinates to Medine', () => {
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: true, isLoading: true, currentSurahId: 2, currentAyahNumber: 25, currentAyahId: 32 });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={6} followAudioInitially /></MemoryRouter>);
+        fireEvent.load(screen.getByRole('img'));
+        expect(document.querySelector('[data-audio-marker]')).toBeNull();
+        act(() => useAudioStore.setState({ isLoading: false }));
+        expect(document.querySelector('[data-audio-marker]')).not.toBeNull();
+        act(() => useSettingsStore.setState({ mushafEdition: 'madina' }));
+        for (const image of screen.getAllByRole('img')) fireEvent.load(image);
+        expect(document.querySelector('[data-audio-marker]')).toBeNull();
+    });
+
+    it.each([false, true])('keeps image and audio geometry in the same zoom transform (landscape=%s)', landscape => {
+        fixtures.isLandscape = landscape;
+        useSettingsStore.setState({ mushafEdition: 'diyanet' });
+        useAudioStore.setState({ isPlaying: true, currentSurahId: 2, currentAyahNumber: 25, currentAyahId: 32 });
+        render(<MemoryRouter><MushafImageView surahId={2} initialPage={6} followAudioInitially /></MemoryRouter>);
+        for (const image of screen.getAllByRole('img')) fireEvent.load(image);
+        fireEvent.click(screen.getByRole('button', { name: 'Yakınlaştır' }));
+        const marker = document.querySelector('[data-audio-marker]')!;
+        let ancestor = marker.parentElement;
+        while (ancestor && !ancestor.style.transform) ancestor = ancestor.parentElement;
+        expect(ancestor).toHaveStyle({ transform: 'scale(1.5) translate(0px, 0px)' });
+        expect(ancestor?.querySelectorAll('img')).toHaveLength(landscape ? 2 : 1);
+    });
+
     it('shows each spread image as it loads rather than hiding a ready page behind the other page', () => {
         fixtures.isLandscape = true;
         useAudioStore.setState({ isPlaying: false });

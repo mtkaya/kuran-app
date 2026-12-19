@@ -19,7 +19,7 @@
 ## Gönderim durumu
 
 - **Google Play:** Üretim 1.0.10 (10), mevcut hedef ülkeler ve %100 dağıtım korunarak gönderildi. Dokuz dilde mevcut sürüm notları kullanıldı. Arayüz “1 değişiklik incelemeye gönderildi” onayını verdi; durum “İncelenmekte olan değişiklikler”, otomatik hızlı kontroller sürüyor. Onay veya yayınlandığı iddia edilmez. R8 kapalı olduğundan eksik deobfuscation dosyası uyarısı engelleyici değil; telefon/tablet cihaz desteğinde kayıp yok.
-- **App Store:** Yeni imzalı paket yerelde hazır. Yükleme `Failed to Use Accounts` nedeniyle tamamlanmadı; Xcode hesabına yeniden giriş gerekiyor. Tarayıcı girişi açık. Eski onaylı build 16 yayımlanmadı veya iptal edilmedi. Yeni build henüz seçilmedi/gönderilmedi.
+- **App Store:** Yeni imzalı paket yerelde hazır. Kullanıcının Xcode girişini bildirmesinden sonra yükleme yeniden denendi; `Failed to Use Accounts` hatası sürdü. Hesap yenileme izniyle deneme de aynı hatayı verdi. Xcode → Apple Accounts penceresinde hâlâ “Sign in to your Apple Account.” ve Continue/Cancel düğmeleri olan giriş formu görüldü; parola veya doğrulama kodu okunmadı. Tarayıcı girişi açık. Yeni build seçimini açmak için eski onaylı build 16'nın yayın bekleyişi iptal edildi; sürüm durumu **Developer Rejected** (geliştiricinin iptali, Apple reddi değil), canlı 1.0.9 değişmedi. Yeni build henüz yüklenmedi/seçilmedi/gönderilmedi.
 - Var olan dokuz dil / 72 Apple mağaza görseli önceki gönderimden korunuyor; bu tur yeni görsel yüklenmedi. Tüm içerik haklarına ilişkin bağımsız doğrulama yapılmış sayılmaz; önceki sahip beyanı değiştirilmedi.
 
 Hiçbir anahtar, profil, eski paket, kullanıcı kaydı veya metin silinmedi. İmzalama bilgileri depoya eklenmedi.
